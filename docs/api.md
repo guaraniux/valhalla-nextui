@@ -55,3 +55,13 @@ La visibilidad de la lista de atajos usa `nextui.keybindList.visible`. La aplica
 `CreateWindow` acepta `Responsive` (predeterminado `true`) y `SafeMargin` (predeterminado `12`). Respeta los insets de Roblox, limita el arrastre, ajusta la ventana al viewport mediante una escala exterior y conserva las animaciones interiores. En ventanas estrechas inicia la barra lateral colapsada y presenta las tarjetas por orden de creación en una columna.
 
 `MobileButton = "Auto"` conserva el comportamiento original: aparece en dispositivos táctiles sin teclado. No se cambia la paleta de colores de los temas. Las ventanas auxiliares y overlays conservan sus opciones originales de tamaño y posición.
+
+## Correcciones de la release 1.3.5-valhalla.3
+
+`ExportConfig` conserva todos los valores de getters múltiples, incluidos los rangos. `ApplyConfig` comprueba tipos y reporta también errores de callbacks; rechaza aplicaciones recursivas. Los keybinds con `KeyboardOnly` o `MenuKey` rechazan teclas de ratón incluso al cargar un perfil.
+
+Las opciones registradas cuyo valor sea `nil` usan `{ __t = "Nil" }` en el JSON. Al aplicar ese valor se elimina la asignación; esto permite guardar y restaurar atajos opcionales sin revivir una tecla antigua.
+
+`Destroy()` devuelve `success, failures`. Libera cada recurso de forma independiente; si falla uno, permite reintentar y emite `Destroying` una sola vez. Un fallo del cierre anterior impide que una nueva instancia de la biblioteca lo sustituya.
+
+`RefreshLocalization()` emite `LocalizationChanged` y actualiza buscador y lista de atajos. La aplicación lo llama cuando cambia su idioma. `Window:OpenStyleSettings()` y `Window:OpenFavorites()` abren los paneles nativos mediante métodos públicos sin añadir botones de cabecera.

@@ -1,4 +1,4 @@
-"""-- Propósito: Empaqueta los módulos de NextUI en un archivo independiente."""
+"""Propósito: Empaqueta los módulos de NextUI en un archivo independiente."""
 from pathlib import Path
 import json
 import re

@@ -1,269 +1,392 @@
 -- Propósito: Construye el control Dropdown.
 return function(context)
-local NextUI = context.NextUI
-local T = context.T
-local New = context.New
-local Corner = context.Corner
-local Stroke = context.Stroke
-local List = context.List
-local Pad = context.Pad
-local Tween = context.Tween
-local Text = context.Text
-local Icon = context.Icon
-local safe = context.safe
-local Scroller = context.Scroller
-local lockable = context.lockable
-local self = context.self
-local hgt = context.hgt
-local row = context.row
-local head = context.head
-local right = context.right
-local register = context.register
-	function self:AddDropdown(o)
-		local values, multi = o.Values or {}, o.Multi == true
-		local h = hgt(o)
-		local f = row(h)
-		local _, setTitle = head(f, o, 126, h)
-		local boxStroke = Stroke("Border", 0.3)
-		local box = New("Frame", right(f, 112, 26, { BackgroundColor3 = "$Element" }), { Corner(4), boxStroke })
-		local shown = Text(box, "", {
-			Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -26, 1, 0), TextSize = 11,
-			TextColor3 = "$Sub", TextTruncate = Enum.TextTruncate.AtEnd,
-		})
-		local arrow = Icon(box, "chevron-down", 12, "Sub", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0) })
+    local NextUI = context.NextUI
+    local T = context.T
+    local New = context.New
+    local Corner = context.Corner
+    local Stroke = context.Stroke
+    local List = context.List
+    local Pad = context.Pad
+    local Tween = context.Tween
+    local Text = context.Text
+    local Icon = context.Icon
+    local safe = context.safe
+    local Scroller = context.Scroller
+    local lockable = context.lockable
+    local self = context.self
+    local hgt = context.hgt
+    local row = context.row
+    local head = context.head
+    local right = context.right
+    local register = context.register
+    function self:AddDropdown(o)
+        local values, multi = o.Values or {}, o.Multi == true
+        local h = hgt(o)
+        local f = row(h)
+        local _, setTitle = head(f, o, 126, h)
+        local boxStroke = Stroke("Border", 0.3)
+        local box = New("Frame", right(f, 112, 26, { BackgroundColor3 = "$Element" }), { Corner(4), boxStroke })
+        local shown = Text(box, "", {
+            Position = UDim2.fromOffset(8, 0),
+            Size = UDim2.new(1, -26, 1, 0),
+            TextSize = 11,
+            TextColor3 = "$Sub",
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        })
+        local arrow = Icon(
+            box,
+            "chevron-down",
+            12,
+            "Sub",
+            { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0) }
+        )
 
-		local win = (self._ctx and self._ctx.win) or NextUI.Windows[#NextUI.Windows]
-		local obj, sel, cur, items = {}, {}, nil, {}
-		function obj:SetTitle(title) setTitle(title) end
-		local popup, open = nil, false
-		local ROW, MAXV = 28, 6
+        local win = (self._ctx and self._ctx.win) or NextUI.Windows[#NextUI.Windows]
+        local obj, sel, cur, items = {}, {}, nil, {}
+        function obj:SetTitle(title)
+            setTitle(title)
+        end
+        local popup, open = nil, false
+        local ROW, MAXV = 28, 6
 
-		local function useSearch()
-			if o.Search ~= nil then return o.Search == true end
-			return #values >= 8
-		end
-		local function popHeight(n, withSearch)
-			return 12 + (withSearch and 32 or 0) + math.max(1, math.min(n, MAXV)) * ROW
-		end
-		local function result()
-			if not multi then return cur end
-			local t = {}
-			for _, v in ipairs(values) do if sel[v] then table.insert(t, v) end end
-			return t
-		end
-		local function paint()
-			for v, it in pairs(items) do
-				local on = multi and sel[v] or (cur == v)
-				Tween(it.btn, { BackgroundColor3 = on and T.Hover or T.Element })
-				Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
-				Tween(it.mark, { ImageTransparency = on and 0 or 1 })
-			end
-			if multi then
-				local r = result()
-				shown.Text = #r > 0 and table.concat(r, ", ") or "None"
-			else
-				shown.Text = cur and tostring(cur) or "None"
-			end
-		end
-		local function fire(silent)
-			if o.Flag then NextUI.Flags[o.Flag] = result() end
-			if not silent then safe(o.Callback, result()) end
-		end
+        local function useSearch()
+            if o.Search ~= nil then
+                return o.Search == true
+            end
+            return #values >= 8
+        end
+        local function popHeight(n, withSearch)
+            return 12 + (withSearch and 32 or 0) + math.max(1, math.min(n, MAXV)) * ROW
+        end
+        local function result()
+            if not multi then
+                return cur
+            end
+            local t = {}
+            for _, v in ipairs(values) do
+                if sel[v] then
+                    table.insert(t, v)
+                end
+            end
+            return t
+        end
+        local function paint()
+            for v, it in pairs(items) do
+                local on = multi and sel[v] or (cur == v)
+                Tween(it.btn, { BackgroundColor3 = on and T.Hover or T.Element })
+                Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
+                Tween(it.mark, { ImageTransparency = on and 0 or 1 })
+            end
+            if multi then
+                local r = result()
+                shown.Text = #r > 0 and table.concat(r, ", ") or "None"
+            else
+                shown.Text = cur and tostring(cur) or "None"
+            end
+        end
+        local function fire(silent)
+            if o.Flag then
+                NextUI.Flags[o.Flag] = result()
+            end
+            if not silent then
+                safe(o.Callback, result())
+            end
+        end
 
-		local function close()
-			if not open then return end
-			open = false
-			Tween(arrow, { Rotation = 0 })
-			Tween(boxStroke, { Color = T.Border, Transparency = 0.3 })
-			local p = popup
-			popup, items = nil, {}
-			if p then
-				p.catcher:Destroy()
-				Tween(p.group, { GroupTransparency = 1 }, 0.1)
-				Tween(p.scale, { Scale = 0.96 }, 0.1)
-				Tween(p.shadow, { GroupTransparency = 1 }, 0.1)
-				task.delay(0.12, function() p.holder:Destroy() end)
-			end
-			paint()
-		end
-		local function choose(v)
-			if multi then
-				sel[v] = not sel[v] or nil
-			else
-				cur = v
-			end
-			paint()
-			fire()
-			if not multi then close() end
-		end
+        local function close()
+            if not open then
+                return
+            end
+            open = false
+            Tween(arrow, { Rotation = 0 })
+            Tween(boxStroke, { Color = T.Border, Transparency = 0.3 })
+            local p = popup
+            popup, items = nil, {}
+            if p then
+                p.catcher:Destroy()
+                Tween(p.group, { GroupTransparency = 1 }, 0.1)
+                Tween(p.scale, { Scale = 0.96 }, 0.1)
+                Tween(p.shadow, { GroupTransparency = 1 }, 0.1)
+                task.delay(0.12, function()
+                    p.holder:Destroy()
+                end)
+            end
+            paint()
+        end
+        local function choose(v)
+            if multi then
+                sel[v] = not sel[v] or nil
+            else
+                cur = v
+            end
+            paint()
+            fire()
+            if not multi then
+                close()
+            end
+        end
 
-		local function openPop()
-			local main, sc = win and win._main, win and win._scale
-			if not main then return end
-			open = true
-			local k = sc.Scale
-			local rel = (box.AbsolutePosition - main.AbsolutePosition) / k
-			local bw, bh = box.AbsoluteSize.X / k, box.AbsoluteSize.Y / k
-			local mainW, mainH = main.AbsoluteSize.X / k, main.AbsoluteSize.Y / k
-			local withSearch = useSearch()
-			local popW = math.max(bw, 170)
-			local popH = popHeight(#values, withSearch)
-			local below = rel.Y + bh + 4
-			local flip = below + popH > mainH - 28 and rel.Y - 4 - popH > 8
-			local px = math.clamp(rel.X + bw, math.min(popW + 8, mainW - 8), mainW - 8)
-			local py = flip and (rel.Y - 4) or below
+        local function openPop()
+            local main, sc = win and win._main, win and win._scale
+            if not main then
+                return
+            end
+            open = true
+            local k = sc.Scale
+            local rel = (box.AbsolutePosition - main.AbsolutePosition) / k
+            local bw, bh = box.AbsoluteSize.X / k, box.AbsoluteSize.Y / k
+            local mainW, mainH = main.AbsoluteSize.X / k, main.AbsoluteSize.Y / k
+            local withSearch = useSearch()
+            local popW = math.max(bw, 170)
+            local popH = popHeight(#values, withSearch)
+            local below = rel.Y + bh + 4
+            local flip = below + popH > mainH - 28 and rel.Y - 4 - popH > 8
+            local px = math.clamp(rel.X + bw, math.min(popW + 8, mainW - 8), mainW - 8)
+            local py = flip and (rel.Y - 4) or below
 
-			local catcher = New("TextButton", {
-				Name = "DropCatcher", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "",
-				AutoButtonColor = false, ZIndex = 39, Parent = main,
-			})
-			local holder = New("Frame", {
-				Name = "DropPopup", AnchorPoint = Vector2.new(1, flip and 1 or 0), Position = UDim2.fromOffset(px, py),
-				Size = UDim2.fromOffset(popW, popH), BackgroundTransparency = 1, ZIndex = 40, Parent = main,
-			})
-			local pscale = New("UIScale", { Scale = 0.96, Parent = holder })
-			local shadow = New("CanvasGroup", {
-				Name = "Shadow", Position = UDim2.fromOffset(-16, -10), Size = UDim2.new(1, 32, 1, 32),
-				BackgroundTransparency = 1, GroupTransparency = 1, ZIndex = 40, Parent = holder,
-			})
-			for n = 1, 6 do
-				local inset = (n - 1) * 3
-				New("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.new(1, -inset * 2, 1, -inset * 2), BackgroundColor3 = Color3.new(0, 0, 0),
-					BackgroundTransparency = 0.92, BorderSizePixel = 0, ZIndex = 40, Parent = shadow,
-				}, { New("UICorner", { CornerRadius = UDim.new(0, 6 + (7 - n) * 3) }) })
-			end
-			local group = New("CanvasGroup", {
-				Size = UDim2.fromScale(1, 1), BackgroundColor3 = "$Card", GlassKey = "Popup", GroupTransparency = 1, ZIndex = 41, Parent = holder,
-			}, { Corner(6), Stroke("Border", 0) })
+            local catcher = New("TextButton", {
+                Name = "DropCatcher",
+                Size = UDim2.fromScale(1, 1),
+                BackgroundTransparency = 1,
+                Text = "",
+                AutoButtonColor = false,
+                ZIndex = 39,
+                Parent = main,
+            })
+            local holder = New("Frame", {
+                Name = "DropPopup",
+                AnchorPoint = Vector2.new(1, flip and 1 or 0),
+                Position = UDim2.fromOffset(px, py),
+                Size = UDim2.fromOffset(popW, popH),
+                BackgroundTransparency = 1,
+                ZIndex = 40,
+                Parent = main,
+            })
+            local pscale = New("UIScale", { Scale = 0.96, Parent = holder })
+            local shadow = New("CanvasGroup", {
+                Name = "Shadow",
+                Position = UDim2.fromOffset(-16, -10),
+                Size = UDim2.new(1, 32, 1, 32),
+                BackgroundTransparency = 1,
+                GroupTransparency = 1,
+                ZIndex = 40,
+                Parent = holder,
+            })
+            for n = 1, 6 do
+                local inset = (n - 1) * 3
+                New("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.new(1, -inset * 2, 1, -inset * 2),
+                    BackgroundColor3 = Color3.new(0, 0, 0),
+                    BackgroundTransparency = 0.92,
+                    BorderSizePixel = 0,
+                    ZIndex = 40,
+                    Parent = shadow,
+                }, { New("UICorner", { CornerRadius = UDim.new(0, 6 + (7 - n) * 3) }) })
+            end
+            local group = New("CanvasGroup", {
+                Size = UDim2.fromScale(1, 1),
+                BackgroundColor3 = "$Card",
+                GlassKey = "Popup",
+                GroupTransparency = 1,
+                ZIndex = 41,
+                Parent = holder,
+            }, { Corner(6), Stroke("Border", 0) })
 
-			local searchBox
-			if withSearch then
-				local sbox = New("Frame", {
-					Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 0, 28), BackgroundColor3 = "$Element", Parent = group,
-				}, { Corner(4), Stroke("Border", 0.3) })
-				Icon(sbox, "search", 12, "Sub", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0) })
-				searchBox = New("TextBox", {
-					Position = UDim2.fromOffset(26, 0), Size = UDim2.new(1, -32, 1, 0), BackgroundTransparency = 1, Text = "",
-					PlaceholderText = "Search...", PlaceholderColor3 = "$Sub", Font = T.Font, TextSize = 11, TextColor3 = "$Text",
-					TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, Parent = sbox,
-				})
-			end
-			local listY = 6 + (withSearch and 32 or 0)
-			local list = New("ScrollingFrame", {
-				Position = UDim2.fromOffset(6, listY), Size = UDim2.new(1, -12, 0, popH - listY - 6), BackgroundTransparency = 1,
-				BorderSizePixel = 0, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = group,
-			}, { List(2), Pad(0, 0, 8, 0) })
-			Scroller(list)
+            local searchBox
+            if withSearch then
+                local sbox = New("Frame", {
+                    Position = UDim2.fromOffset(6, 6),
+                    Size = UDim2.new(1, -12, 0, 28),
+                    BackgroundColor3 = "$Element",
+                    Parent = group,
+                }, { Corner(4), Stroke("Border", 0.3) })
+                Icon(
+                    sbox,
+                    "search",
+                    12,
+                    "Sub",
+                    { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0) }
+                )
+                searchBox = New("TextBox", {
+                    Position = UDim2.fromOffset(26, 0),
+                    Size = UDim2.new(1, -32, 1, 0),
+                    BackgroundTransparency = 1,
+                    Text = "",
+                    PlaceholderText = "Search...",
+                    PlaceholderColor3 = "$Sub",
+                    Font = T.Font,
+                    TextSize = 11,
+                    TextColor3 = "$Text",
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    ClearTextOnFocus = false,
+                    Parent = sbox,
+                })
+            end
+            local listY = 6 + (withSearch and 32 or 0)
+            local list = New("ScrollingFrame", {
+                Position = UDim2.fromOffset(6, listY),
+                Size = UDim2.new(1, -12, 0, popH - listY - 6),
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                CanvasSize = UDim2.new(),
+                Parent = group,
+            }, { List(2), Pad(0, 0, 8, 0) })
+            Scroller(list)
 
-			local newItems, order = {}, {}
-			for idx, v in ipairs(values) do
-				local b = New("TextButton", {
-					Size = UDim2.new(1, 0, 0, 26), BackgroundColor3 = "$Element", AutoButtonColor = false, Text = "",
-					LayoutOrder = idx, Parent = list,
-				}, { Corner(4) })
-				local lbl = Text(b, tostring(v), {
-					Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -34, 1, 0), TextSize = 12,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				})
-				local mark = Icon(b, "check", 14, "Accent", {
-					AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), ImageTransparency = 1,
-				})
-				local it = { btn = b, label = lbl, mark = mark, value = v }
-				newItems[v] = it
-				table.insert(order, it)
-				b.MouseEnter:Connect(function()
-					local on = multi and sel[v] or (cur == v)
-					if not on then Tween(b, { BackgroundColor3 = T.Element:Lerp(T.Hover, 0.6) }, 0.08) end
-				end)
-				b.MouseLeave:Connect(function()
-					local on = multi and sel[v] or (cur == v)
-					Tween(b, { BackgroundColor3 = on and T.Hover or T.Element }, 0.08)
-				end)
-				b.MouseButton1Click:Connect(function() choose(v) end)
-			end
-			local empty = Text(list, #values == 0 and "No items" or "No matches", {
-				Size = UDim2.new(1, 0, 0, 26), TextColor3 = "$Sub", TextSize = 12, LayoutOrder = 99999, Visible = #values == 0,
-			})
-			Pad(10, 0, 0, 0).Parent = empty
+            local newItems, order = {}, {}
+            for idx, v in ipairs(values) do
+                local b = New("TextButton", {
+                    Size = UDim2.new(1, 0, 0, 26),
+                    BackgroundColor3 = "$Element",
+                    AutoButtonColor = false,
+                    Text = "",
+                    LayoutOrder = idx,
+                    Parent = list,
+                }, { Corner(4) })
+                local lbl = Text(b, tostring(v), {
+                    Position = UDim2.fromOffset(10, 0),
+                    Size = UDim2.new(1, -34, 1, 0),
+                    TextSize = 12,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                })
+                local mark = Icon(b, "check", 14, "Accent", {
+                    AnchorPoint = Vector2.new(1, 0.5),
+                    Position = UDim2.new(1, -8, 0.5, 0),
+                    ImageTransparency = 1,
+                })
+                local it = { btn = b, label = lbl, mark = mark, value = v }
+                newItems[v] = it
+                table.insert(order, it)
+                b.MouseEnter:Connect(function()
+                    local on = multi and sel[v] or (cur == v)
+                    if not on then
+                        Tween(b, { BackgroundColor3 = T.Element:Lerp(T.Hover, 0.6) }, 0.08)
+                    end
+                end)
+                b.MouseLeave:Connect(function()
+                    local on = multi and sel[v] or (cur == v)
+                    Tween(b, { BackgroundColor3 = on and T.Hover or T.Element }, 0.08)
+                end)
+                b.MouseButton1Click:Connect(function()
+                    choose(v)
+                end)
+            end
+            local empty = Text(list, #values == 0 and "No items" or "No matches", {
+                Size = UDim2.new(1, 0, 0, 26),
+                TextColor3 = "$Sub",
+                TextSize = 12,
+                LayoutOrder = 99999,
+                Visible = #values == 0,
+            })
+            Pad(10, 0, 0, 0).Parent = empty
 
-			local function applyFilter(q)
-				q = q:lower():match("^%s*(.-)%s*$")
-				local n = 0
-				for _, it in ipairs(order) do
-					local show = q == "" or tostring(it.value):lower():find(q, 1, true) ~= nil
-					it.btn.Visible = show
-					if show then n = n + 1 end
-				end
-				empty.Visible = n == 0
-				list.CanvasPosition = Vector2.zero
-				local newH = popHeight(n, withSearch)
-				Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
-				Tween(list, { Size = UDim2.new(1, -12, 0, newH - listY - 6) }, 0.12)
-			end
-			if searchBox then
-				searchBox:GetPropertyChangedSignal("Text"):Connect(function() applyFilter(searchBox.Text) end)
-				searchBox.FocusLost:Connect(function(enter)
-					if not enter then return end
-					for _, it in ipairs(order) do
-						if it.btn.Visible then
-							choose(it.value)
-							break
-						end
-					end
-				end)
-			end
+            local function applyFilter(q)
+                q = q:lower():match("^%s*(.-)%s*$")
+                local n = 0
+                for _, it in ipairs(order) do
+                    local show = q == "" or tostring(it.value):lower():find(q, 1, true) ~= nil
+                    it.btn.Visible = show
+                    if show then
+                        n = n + 1
+                    end
+                end
+                empty.Visible = n == 0
+                list.CanvasPosition = Vector2.zero
+                local newH = popHeight(n, withSearch)
+                Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
+                Tween(list, { Size = UDim2.new(1, -12, 0, newH - listY - 6) }, 0.12)
+            end
+            if searchBox then
+                searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+                    applyFilter(searchBox.Text)
+                end)
+                searchBox.FocusLost:Connect(function(enter)
+                    if not enter then
+                        return
+                    end
+                    for _, it in ipairs(order) do
+                        if it.btn.Visible then
+                            choose(it.value)
+                            break
+                        end
+                    end
+                end)
+            end
 
-			popup = { holder = holder, catcher = catcher, group = group, scale = pscale, shadow = shadow }
-			items = newItems
-			paint()
-			catcher.MouseButton1Click:Connect(close)
-			Tween(group, { GroupTransparency = 0 }, 0.14)
-			Tween(pscale, { Scale = 1 }, 0.14)
-			Tween(shadow, { GroupTransparency = 0 }, 0.14)
-			Tween(arrow, { Rotation = 180 })
-			Tween(boxStroke, { Color = T.Accent, Transparency = 0 })
-			if searchBox then
-				task.defer(function() if searchBox.Parent then searchBox:CaptureFocus() end end)
-			end
-		end
+            popup = { holder = holder, catcher = catcher, group = group, scale = pscale, shadow = shadow }
+            items = newItems
+            paint()
+            catcher.MouseButton1Click:Connect(close)
+            Tween(group, { GroupTransparency = 0 }, 0.14)
+            Tween(pscale, { Scale = 1 }, 0.14)
+            Tween(shadow, { GroupTransparency = 0 }, 0.14)
+            Tween(arrow, { Rotation = 180 })
+            Tween(boxStroke, { Color = T.Accent, Transparency = 0 })
+            if searchBox then
+                task.defer(function()
+                    if searchBox.Parent then
+                        searchBox:CaptureFocus()
+                    end
+                end)
+            end
+        end
 
-		local function toggle(force)
-			local want
-			if force == nil then want = not open else want = force end
-			if want == open then return open end
-			if want then openPop() else close() end
-			return open
-		end
-		NextUI._drops[f] = toggle
+        local function toggle(force)
+            local want
+            if force == nil then
+                want = not open
+            else
+                want = force
+            end
+            if want == open then
+                return open
+            end
+            if want then
+                openPop()
+            else
+                close()
+            end
+            return open
+        end
+        NextUI._drops[f] = toggle
 
-		function obj:Set(v, silent)
-			sel, cur = {}, nil
-			if multi then
-				for _, x in ipairs(type(v) == "table" and v or {}) do sel[x] = true end
-			else
-				cur = v
-			end
-			paint()
-			fire(silent)
-		end
-		function obj:Get() return result() end
-		function obj:Refresh(newValues)
-			values, sel, cur = newValues or {}, {}, nil
-			close()
-			paint()
-			fire(true)
-		end
+        function obj:Set(v, silent)
+            sel, cur = {}, nil
+            if multi then
+                for _, x in ipairs(type(v) == "table" and v or {}) do
+                    sel[x] = true
+                end
+            else
+                cur = v
+            end
+            paint()
+            fire(silent)
+        end
+        function obj:Get()
+            return result()
+        end
+        function obj:Refresh(newValues)
+            values, sel, cur = newValues or {}, {}, nil
+            close()
+            paint()
+            fire(true)
+        end
 
-		New("TextButton", { Size = UDim2.new(1, 0, 0, h), BackgroundTransparency = 1, Text = "", Parent = f }).MouseButton1Click:Connect(function()
-			NextUI._toggleDrop(f)
-		end)
-		NextUI:_AddPaint(paint, f)
-		paint()
-		register(o.Flag, obj, multi and {} or nil)
-		if o.Default ~= nil then obj:Set(o.Default, true) end
-		lockable(f, o, obj)
-		return obj
-	end
+        New("TextButton", { Size = UDim2.new(1, 0, 0, h), BackgroundTransparency = 1, Text = "", Parent = f }).MouseButton1Click:Connect(
+            function()
+                NextUI._toggleDrop(f)
+            end
+        )
+        NextUI:_AddPaint(paint, f)
+        paint()
+        register(o.Flag, obj, multi and {} or nil)
+        if o.Default ~= nil then
+            obj:Set(o.Default, true)
+        end
+        lockable(f, o, obj)
+        return obj
+    end
 end

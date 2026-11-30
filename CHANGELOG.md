@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.3.5-valhalla.3
+
+- Exportación completa de rangos y validación de tipos en configuraciones.
+- Reporte de errores de callbacks y rechazo de cargas recursivas.
+- Validación de keybinds cargados desde perfiles.
+- Cierre independiente por recurso y reintentos ante fallos.
+- Actualización de textos nativos de búsqueda y atajos.
+- Acceso público a paneles de estilo y favoritos.
+- Formato uniforme, aliases innecesarios eliminados y verificaciones reproducibles.
+
 ## 1.3.5-valhalla.2
 
 - Fuentes separadas por responsabilidad y controles reutilizables; distribución en un solo bundle.
