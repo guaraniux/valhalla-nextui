@@ -40,7 +40,7 @@ def build_bundle() -> str:
 def main() -> None:
     destination = ROOT / "dist" / "nextui.lua"
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(build_bundle(), encoding="utf-8")
+    destination.write_text(build_bundle(), encoding="utf-8", newline="\n")
     print(f"Built standalone NextUI: {destination}")
 
 
