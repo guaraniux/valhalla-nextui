@@ -1,0 +1,18 @@
+# Cambios
+
+## 1.3.5-valhalla.2
+
+- Fuentes separadas por responsabilidad y controles reutilizables; distribución en un solo bundle.
+- Eventos públicos y cierre idempotente con `OnDestroy`.
+- API de apariencia, flags neutrales y silenciamiento de notificaciones.
+- Exportación y aplicación de configuraciones independientes de los archivos, con reporte de fallos.
+- Serialización de enums compatible con perfiles antiguos y tablas anidadas.
+- Tecla de menú configurable sin forzar Insert.
+- Ajuste de la ventana principal al área segura y columna única en espacios estrechos.
+- Corrección de `GothamSemibold` a `GothamMedium`, disponible en Roblox.
+- Eliminación de bloques duplicados de limpieza y funciones de desenfoque sin uso.
+- Documentación propia y pruebas de contratos con servicios simulados.
+
+## 1.3.5-valhalla.1
+
+- Primer bundle independiente con iconos, NextNotify, hooks de localización, actualización de títulos, visibilidad de toggles y grupos de botones.

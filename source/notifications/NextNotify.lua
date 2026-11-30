@@ -69,7 +69,7 @@ local Config = {
 	GlyphColor = Color3.fromRGB(20, 20, 24),
 	TitleColor = Color3.fromRGB(255, 255, 255),
 	TextColor = Color3.fromRGB(160, 160, 172),
-	TitleFont = Enum.Font.GothamSemibold,
+	TitleFont = Enum.Font.GothamMedium,
 	TextFont = Enum.Font.Gotham,
 }
 
