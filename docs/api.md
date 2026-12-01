@@ -4,7 +4,7 @@ Contrato público `ApiVersion = 2`. La API original se conserva salvo los cambio
 
 ## Eventos y cierre
 
-`NextUI:On(eventName, callback)` devuelve una función para cancelar la suscripción. Eventos disponibles: `AppearanceChanged(appearance)`, `ConfigApplied(success, failures)` y `Destroying()`. `NextUI:OnDestroy(callback)` es el acceso específico a `Destroying`.
+`NextUI:On(eventName, callback)` devuelve una función para cancelar la suscripción. Eventos disponibles: `AppearanceChanged(appearance)`, `ConfigApplied(success, failures)`, `FlagChanged(flag, value, previous)`, `LocalizationChanged()` y `Destroying()`. `NextUI:OnDestroy(callback)` es el acceso específico a `Destroying`.
 
 Los observadores se ejecutan de forma síncrona y aislada con `pcall`. El cierre es idempotente y tolera llamadas recursivas. Los observadores se invocan una vez, antes de liberar la UI, para permitir que la aplicación guarde el perfil. La aplicación conserva la responsabilidad de detener sus módulos.
 
@@ -49,6 +49,36 @@ La visibilidad de la lista de atajos usa `nextui.keybindList.visible`. La aplica
 `AddButtonGroup({ Title, Values, Default, Flag, Icon, Callback })` ofrece opciones en una fila. `Values` admite textos o `{ Title, Value }`. El handle expone `Set(value, silent)`, `Get`, `SetTitle` y `SetVisible`. `Icon` utiliza el catálogo de iconos. Los toggles exponen también `SetVisible`; un toggle oculto queda fuera de la búsqueda.
 
 `AddKeybind` acepta `Required`, `KeyboardOnly`, `ShowInList`, `ListeningText`, `ChangedCallback`, `MenuKey` y `KeepInsert`. Con `MenuKey = true` administra la tecla de menú. `KeepInsert = false` utiliza solo la tecla elegida; si se omite, conserva Insert como acceso adicional. `SetMenuKey(key, keepInsert)` ofrece el mismo comportamiento.
+
+## Visibilidad condicional
+
+Desde `1.3.5-valhalla.5`, `VisibleWhen = "example.enabled"` muestra una fila cuando esa flag vale `true`. La forma `{ Flag = "example.mode", Equals = "Advanced" }` permite comparar otro valor; `Equals = false` también es válido. Sin `Equals`, se compara con `true`.
+
+```lua
+section:AddToggle({ Title = "Indicator", Flag = "example.enabled", Default = true })
+section:AddToggle({
+    Title = "FPS",
+    Flag = "example.fps",
+    Default = true,
+    VisibleWhen = "example.enabled",
+})
+```
+
+Disponible en toggles, sliders, rangos, entradas numéricas, dropdowns, multiselects, textboxes, keybinds, ambos selectores de color, barras de progreso y grupos de botones. No se aplica a pestañas, secciones ni contenido estático. En toggles y grupos de botones, `SetVisible(false)` mantiene la fila oculta aunque se cumpla la condición; `SetVisible(true)` vuelve a respetar la condición.
+
+Las condiciones se actualizan al construir controles, usar sus setters, aplicar perfiles o llamar `NextUI:SetFlag(flag, value)`, incluso con setters silenciosos. `SetFlag` actualiza el estado y emite `FlagChanged` si cambia el valor; no ejecuta setters ni callbacks del control asociado. Para modificar ese control, usa `NextUI.Options[flag]:Set(value)`. Escribir directamente en `NextUI.Flags` no emite eventos.
+
+Una fila oculta no aparece en la búsqueda. Su valor sigue registrado y se exporta normalmente; ocultarla no equivale a desactivarla. Los observadores se liberan al destruir la fila.
+
+## Identidad del ejecutor
+
+`NextUI:GetExecutorInfo(refresh)` devuelve una copia de `{ name, version }`; ambos campos pueden faltar. Prueba `identifyexecutor` y después `getexecutorname`, aceptando una tupla nombre/versión o una tabla con `Name`/`Version` o `name`/`version`. Si falta la versión, consulta `getexecutorversion`. Las llamadas están protegidas; las cadenas se normalizan y limitan a 32 caracteres de nombre y 20 de versión, respetando UTF-8.
+
+El resultado se almacena en caché. `GetExecutorInfo(true)` fuerza una nueva detección. Si el entorno no publica estas APIs, devuelve una tabla vacía; la biblioteca no inventa nombre ni versión.
+
+`watermark:AddExecutor({ Name, UnknownText })` agrega un elemento nativo con nombre y versión disponibles. Las opciones son opcionales. También se admite `CreateWatermark({ Items = { "FPS", "Ping", "Executor" } })`; los elementos predeterminados siguen siendo FPS y ping.
+
+El elemento ofrece los métodos normales del indicador, incluidos `SetVisible` y `Remove`. Resuelve las claves de localización `executor` y `executorUnknown`, con respaldos `Executor` y `Not detected`; `RefreshLocalization()` actualiza ambos textos inmediatamente. `Name` y `UnknownText` permiten fijar textos propios. Retirar el elemento o destruir el indicador libera su suscripción.
 
 ## Adaptación de la ventana principal
 

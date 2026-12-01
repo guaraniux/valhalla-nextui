@@ -17,6 +17,7 @@ return function(context)
     local attachTip = context.attachTip
     local inside = context.inside
     local safe = context.safe
+    local bindVisibility = context.bindVisibility
 
     local function Elements(self, getParent)
         local function hgt(o)
@@ -54,6 +55,7 @@ return function(context)
             local tipEntry = attachTip(label, TC(o.Title or o.Name or ""))
             attachBadge(label, badge, 0, 20)
             local searchEntry = index(o.Title or o.Name, o.Description, f)
+            local setVisible = bindVisibility(f, o.VisibleWhen, searchEntry)
             if d then
                 attachTip(
                     Text(f, o.Description, {
@@ -77,7 +79,8 @@ return function(context)
                         searchEntry.title = translatedTitle
                     end
                 end,
-                searchEntry
+                searchEntry,
+                setVisible
         end
 
         local function right(f, w, ht, props)
@@ -95,7 +98,7 @@ return function(context)
 
         local function register(flag, obj, value)
             if flag then
-                NextUI.Flags[flag] = value
+                NextUI:SetFlag(flag, value)
                 NextUI.Options[flag] = obj
             end
         end

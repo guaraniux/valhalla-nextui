@@ -62,7 +62,7 @@ return function(context)
             Tween(fill, { Size = UDim2.fromScale(a, 1) }, 0.06)
             val.Text = tostring(v) .. (o.Suffix or "")
             if o.Flag then
-                NextUI.Flags[o.Flag] = v
+                NextUI:SetFlag(o.Flag, v)
             end
             if not silent then
                 safe(o.Callback, v)
@@ -87,7 +87,7 @@ return function(context)
             toggled = v and true or false
             paintToggle()
             if tflag then
-                NextUI.Flags[tflag] = toggled
+                NextUI:SetFlag(tflag, toggled)
             end
             if not silent then
                 safe(o.ToggleCallback, toggled)

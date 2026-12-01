@@ -86,7 +86,7 @@ return function(context)
         end
         local function fire(silent)
             if o.Flag then
-                NextUI.Flags[o.Flag] = result()
+                NextUI:SetFlag(o.Flag, result())
             end
             if not silent then
                 safe(o.Callback, result())

@@ -66,11 +66,11 @@ return function(context)
                 if result == false then
                     return false
                 end
-                self.Flags[flag] = getter()
+                self:SetFlag(flag, getter())
                 return true
             end,
         }
-        self.Flags[flag] = getter()
+        self:SetFlag(flag, getter())
     end
 
     function NextUI:ExportConfig()

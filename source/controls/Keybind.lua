@@ -68,7 +68,7 @@ return function(context)
             NextUI._listening = false
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = k
+                NextUI:SetFlag(o.Flag, k)
             end
             if o.MenuKey then
                 NextUI:SetMenuKey(k, o.KeepInsert)

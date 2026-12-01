@@ -175,7 +175,7 @@ return function(context)
         end
         function kl:SetVisible(v)
             kl.Visible = v and true or false
-            NextUI.Flags[KEYBIND_LIST_VISIBLE_FLAG] = kl.Visible
+            NextUI:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, kl.Visible)
             update()
         end
         function kl:Toggle()
@@ -210,7 +210,7 @@ return function(context)
         end)
 
         self.KeybindList = kl
-        self.Flags[KEYBIND_LIST_VISIBLE_FLAG] = kl.Visible
+        self:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, kl.Visible)
         update()
         return kl
     end
@@ -220,7 +220,7 @@ return function(context)
         local list = self.KeybindList
         if not list or list._dead then
             if not visible then
-                self.Flags[KEYBIND_LIST_VISIBLE_FLAG] = false
+                self:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, false)
                 return true
             end
 
@@ -229,11 +229,11 @@ return function(context)
             list:SetVisible(visible)
         end
 
-        self.Flags[KEYBIND_LIST_VISIBLE_FLAG] = visible
+        self:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, visible)
         return true
     end
 
-    NextUI.Flags[KEYBIND_LIST_VISIBLE_FLAG] = false
+    NextUI:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, false)
     NextUI.Options[KEYBIND_LIST_VISIBLE_FLAG] = {
         Set = function(_, visible)
             return NextUI:SetKeybindListVisible(visible)

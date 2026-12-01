@@ -32,9 +32,9 @@ return function(context)
             self._appearanceDisconnect()
         end
         self._appearanceDisconnect = self:On("AppearanceChanged", function(appearance)
-            self.Flags[themeFlag] = appearance.theme
-            self.Flags[glassFlag] = appearance.glass
-            self.Flags[blurFlag] = appearance.glassBlur
+            self:SetFlag(themeFlag, appearance.theme)
+            self:SetFlag(glassFlag, appearance.glass)
+            self:SetFlag(blurFlag, appearance.glassBlur)
         end)
     end
 end

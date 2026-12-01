@@ -113,6 +113,10 @@ return function(width, height, touch)
         return self._focused == true
     end
     function methods:Destroy()
+        if self._destroyed then
+            return
+        end
+        self.Destroying:Fire()
         for _, child in ipairs(self:GetChildren()) do
             child:Destroy()
         end

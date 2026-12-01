@@ -1,5 +1,6 @@
 -- Propósito: Construye el indicador y sus elementos genéricos.
 return function(context)
+    local installExecutorItem = require("overlays.ExecutorItem")(context)
     local Players = context.Players
     local RunService = context.RunService
     local INTRO_ICON = context.INTRO_ICON
@@ -276,6 +277,9 @@ return function(context)
                 return
             end
             wm._dead = true
+            for _, item in ipairs(table.clone(items)) do
+                item:Remove()
+            end
             pcall(function()
                 fpsConn:Disconnect()
             end)
@@ -285,7 +289,9 @@ return function(context)
             end
         end
 
-        local builtin = { FPS = wm.AddFPS, Ping = wm.AddPing, Time = wm.AddTime, Player = wm.AddPlayer }
+        installExecutorItem(wm)
+        local builtin =
+            { FPS = wm.AddFPS, Ping = wm.AddPing, Executor = wm.AddExecutor, Time = wm.AddTime, Player = wm.AddPlayer }
         for _, e in ipairs(o.Items or { "FPS", "Ping" }) do
             if type(e) == "string" and builtin[e] then
                 builtin[e](wm)

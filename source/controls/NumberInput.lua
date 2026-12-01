@@ -65,7 +65,7 @@ return function(context)
             value = v
             box.Text = tostring(v) .. (o.Suffix or "")
             if o.Flag then
-                NextUI.Flags[o.Flag] = v
+                NextUI:SetFlag(o.Flag, v)
             end
             if not silent then
                 safe(o.Callback, v)

@@ -74,7 +74,7 @@ return function(context)
             hcur.Position = UDim2.new(0.5, 0, hh, 0)
             preview.BackgroundColor3 = color
             if o.Flag then
-                NextUI.Flags[o.Flag] = color
+                NextUI:SetFlag(o.Flag, color)
             end
             if not silent then
                 safe(o.Callback, color)

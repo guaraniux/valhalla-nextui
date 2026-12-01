@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.4`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.5`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -10,6 +10,10 @@ Versión `1.3.5-valhalla.4`, contrato público `2`. El punto de entrada obtiene 
 | `core/Metadata` | Centralizar versión, contrato y presentación |
 | `core/Instance` | Crear la instancia pública y cerrar la anterior |
 | `core/Events` | Suscribir y notificar observadores |
+| `state/Flags` | Publicar cambios de flags mediante `SetFlag` |
+| `state/Visibility` | Combinar visibilidad manual y condiciones de flags |
+| `runtime/ExecutorInfo` | Detectar, normalizar y almacenar en caché la identidad del ejecutor |
+| `overlays/ExecutorItem` | Componer y localizar el elemento nativo del ejecutor |
 | `core/Registry` | Retirar referencias visuales destruidas |
 | `core/Lifecycle` | Liberar recursos y permitir reintentos de cierre |
 | `appearance/Palette` | Definir colores, orden y fuentes iniciales |
@@ -27,6 +31,8 @@ Versión `1.3.5-valhalla.4`, contrato público `2`. El punto de entrada obtiene 
 | `core/Callbacks` | Aislar callbacks y registrar sus errores |
 
 `core/Primitives` conserva su ruta interna y compone estas herramientas; sus implementaciones viven en los módulos especializados. Los controles reutilizan ese contexto mediante `controls/Factory`.
+
+`VisibleWhen` observa `FlagChanged` sin sondeo. La fábrica enlaza filas y búsqueda con una condición; el grupo de botones reutiliza el mismo enlace. La conexión se retira al destruir el control. Ocultar una fila no cambia su valor ni modifica su perfil. `overlays/Watermark` compone el elemento del ejecutor y libera sus suscripciones al retirarlo. La aplicación elige qué elementos mostrar y aporta sus traducciones.
 
 ## Ventana principal
 
@@ -62,3 +68,5 @@ El scope comparte referencias estables a GUI, contenedores y funciones. El estad
 `tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, obtenido de la release `.3` antes de la extracción.
 
 `python tools/check.py` verifica que el bundle corresponda a las fuentes y ejecuta las pruebas de contratos y composición. La referencia no representa una captura de píxeles ni sustituye una revisión en ejecutores reales. Un cambio visual intencional debe revisar y actualizar la referencia de forma explícita.
+
+`tests/NativeFeatures.luau` verifica APIs de identidad, alternativas ante fallos, texto UTF-8, caché, traducción inmediata del indicador, condiciones verdaderas y falsas, setters silenciosos, perfiles, búsqueda y liberación de observadores. Las funciones nuevas son opcionales y conservan la referencia visual anterior.

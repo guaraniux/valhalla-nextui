@@ -46,7 +46,7 @@ return function(context)
                 box.Text = tostring(tonumber(box.Text) or "")
             end
             if o.Flag then
-                NextUI.Flags[o.Flag] = box.Text
+                NextUI:SetFlag(o.Flag, box.Text)
             end
             if o.Finished == false or enter then
                 safe(o.Callback, box.Text, enter)
@@ -56,7 +56,7 @@ return function(context)
         function obj:Set(s)
             box.Text = s
             if o.Flag then
-                NextUI.Flags[o.Flag] = s
+                NextUI:SetFlag(o.Flag, s)
             end
         end
         function obj:Get()

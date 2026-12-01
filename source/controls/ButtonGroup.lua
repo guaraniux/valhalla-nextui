@@ -16,6 +16,7 @@ return function(context)
     local getParent = context.getParent
     local index = context.index
     local register = context.register
+    local bindVisibility = context.bindVisibility
     function self:AddButtonGroup(o)
         o = o or {}
         local values, valueIndexes = {}, {}
@@ -134,6 +135,7 @@ return function(context)
         end
 
         local searchEntry = index(title, o.Description, holder)
+        local setVisible = bindVisibility(holder, o.VisibleWhen, searchEntry)
         function obj:Set(value, silent)
             if not valueIndexes[value] then
                 return false
@@ -141,7 +143,7 @@ return function(context)
             selected = value
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = value
+                NextUI:SetFlag(o.Flag, value)
             end
             if not silent then
                 safe(o.Callback, value)
@@ -167,11 +169,7 @@ return function(context)
             end
         end
         function obj:SetVisible(visible)
-            visible = visible and true or false
-            holder.Visible = visible
-            if searchEntry then
-                searchEntry.visible = visible
-            end
+            setVisible(visible)
         end
         NextUI:_AddPaint(function()
             paint(true)

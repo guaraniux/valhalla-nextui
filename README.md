@@ -1,12 +1,12 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.4`, contrato público `ApiVersion = 2`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.5`, contrato público `ApiVersion = 2`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
 ## Responsabilidades
 
-La biblioteca administra controles, ventanas, temas, Glass, comportamiento táctil, traducciones internas mediante un traductor inyectado y limpieza de sus recursos. Expone valores genéricos para que cada aplicación pueda persistirlos. Los textos de producto, políticas, rutas, migraciones, identidad del ejecutor y ciclo de vida del hub pertenecen a la aplicación.
+La biblioteca administra controles, dependencias de visibilidad, ventanas, temas, Glass, comportamiento táctil, detección del ejecutor, traducciones internas mediante un traductor inyectado y limpieza de sus recursos. Expone valores genéricos para que cada aplicación pueda persistirlos. Los textos de producto, selección de indicadores, políticas, rutas, migraciones y ciclo de vida del hub pertenecen a la aplicación.
 
 ## Estructura
 
@@ -23,11 +23,14 @@ source/
   overlays/               # Watermark y lista de atajos
   persistence/            # Serialización, archivos opcionales y datos nativos
   rendering/              # Primitivas visuales, insignias, tooltips y feedback
+  runtime/                # Detección de identidad del ejecutor
+  state/                  # Cambios de flags y dependencias de visibilidad
   text/                   # Medición y capitalización
   windows/                # Composición y componentes de ventanas
     navigation/           # Categorías, pestañas, recorrido y secciones
     popups/               # Host, temas, estilos y favoritos
 tests/Contract.luau
+tests/NativeFeatures.luau
 tests/WindowComposition.luau
 tools/build.py
 dist/nextui.lua
@@ -47,7 +50,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.4/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.5/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.

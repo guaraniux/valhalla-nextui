@@ -78,7 +78,7 @@ return function(context)
             lo, hi = a, b
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = { lo, hi }
+                NextUI:SetFlag(o.Flag, { lo, hi })
             end
             if not silent then
                 safe(o.Callback, lo, hi)

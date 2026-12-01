@@ -570,9 +570,9 @@ return function(context)
             self._appearanceDisconnect()
         end
         self._appearanceDisconnect = self:On("AppearanceChanged", function(appearance)
-            self.Flags[themeFlag] = appearance.theme
-            self.Flags[glassFlag] = appearance.glass
-            self.Flags[blurFlag] = appearance.glassBlur
+            self:SetFlag(themeFlag, appearance.theme)
+            self:SetFlag(glassFlag, appearance.glass)
+            self:SetFlag(blurFlag, appearance.glassBlur)
         end)
     end
 end
@@ -1553,6 +1553,7 @@ return function(context)
     local getParent = context.getParent
     local index = context.index
     local register = context.register
+    local bindVisibility = context.bindVisibility
     function self:AddButtonGroup(o)
         o = o or {}
         local values, valueIndexes = {}, {}
@@ -1671,6 +1672,7 @@ return function(context)
         end
 
         local searchEntry = index(title, o.Description, holder)
+        local setVisible = bindVisibility(holder, o.VisibleWhen, searchEntry)
         function obj:Set(value, silent)
             if not valueIndexes[value] then
                 return false
@@ -1678,7 +1680,7 @@ return function(context)
             selected = value
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = value
+                NextUI:SetFlag(o.Flag, value)
             end
             if not silent then
                 safe(o.Callback, value)
@@ -1704,11 +1706,7 @@ return function(context)
             end
         end
         function obj:SetVisible(visible)
-            visible = visible and true or false
-            holder.Visible = visible
-            if searchEntry then
-                searchEntry.visible = visible
-            end
+            setVisible(visible)
         end
         NextUI:_AddPaint(function()
             paint(true)
@@ -1948,8 +1946,8 @@ return function(context)
                 end
             end
             if o.Flag then
-                NextUI.Flags[o.Flag] = color
-                NextUI.Flags[o.Flag .. "_alpha"] = aa
+                NextUI:SetFlag(o.Flag, color)
+                NextUI:SetFlag(o.Flag .. "_alpha", aa)
             end
             if not silent then
                 safe(o.Callback, color, aa)
@@ -1960,7 +1958,7 @@ return function(context)
             rainbow = v and true or false
             paintRb(rainbow)
             if o.Flag then
-                NextUI.Flags[o.Flag .. "_rainbow"] = rainbow
+                NextUI:SetFlag(o.Flag .. "_rainbow", rainbow)
             end
             if rbConn then
                 rbConn:Disconnect()
@@ -2335,7 +2333,7 @@ return function(context)
             hcur.Position = UDim2.new(0.5, 0, hh, 0)
             preview.BackgroundColor3 = color
             if o.Flag then
-                NextUI.Flags[o.Flag] = color
+                NextUI:SetFlag(o.Flag, color)
             end
             if not silent then
                 safe(o.Callback, color)
@@ -2605,7 +2603,7 @@ return function(context)
         end
         local function fire(silent)
             if o.Flag then
-                NextUI.Flags[o.Flag] = result()
+                NextUI:SetFlag(o.Flag, result())
             end
             if not silent then
                 safe(o.Callback, result())
@@ -2931,6 +2929,7 @@ return function(context)
     local attachTip = context.attachTip
     local inside = context.inside
     local safe = context.safe
+    local bindVisibility = context.bindVisibility
 
     local function Elements(self, getParent)
         local function hgt(o)
@@ -2968,6 +2967,7 @@ return function(context)
             local tipEntry = attachTip(label, TC(o.Title or o.Name or ""))
             attachBadge(label, badge, 0, 20)
             local searchEntry = index(o.Title or o.Name, o.Description, f)
+            local setVisible = bindVisibility(f, o.VisibleWhen, searchEntry)
             if d then
                 attachTip(
                     Text(f, o.Description, {
@@ -2991,7 +2991,8 @@ return function(context)
                         searchEntry.title = translatedTitle
                     end
                 end,
-                searchEntry
+                searchEntry,
+                setVisible
         end
 
         local function right(f, w, ht, props)
@@ -3009,7 +3010,7 @@ return function(context)
 
         local function register(flag, obj, value)
             if flag then
-                NextUI.Flags[flag] = value
+                NextUI:SetFlag(flag, value)
                 NextUI.Options[flag] = obj
             end
         end
@@ -3485,7 +3486,7 @@ return function(context)
             NextUI._listening = false
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = k
+                NextUI:SetFlag(o.Flag, k)
             end
             if o.MenuKey then
                 NextUI:SetMenuKey(k, o.KeepInsert)
@@ -3800,7 +3801,7 @@ return function(context)
         fire = function(silent)
             local r = result()
             if o.Flag then
-                NextUI.Flags[o.Flag] = r
+                NextUI:SetFlag(o.Flag, r)
             end
             if not silent then
                 safe(o.Callback, r)
@@ -3950,7 +3951,7 @@ return function(context)
             value = v
             box.Text = tostring(v) .. (o.Suffix or "")
             if o.Flag then
-                NextUI.Flags[o.Flag] = v
+                NextUI:SetFlag(o.Flag, v)
             end
             if not silent then
                 safe(o.Callback, v)
@@ -4504,7 +4505,7 @@ return function(context)
                 val.Text = tostring(math.floor(a * 100 + 0.5)) .. "%"
             end
             if o.Flag then
-                NextUI.Flags[o.Flag] = value
+                NextUI:SetFlag(o.Flag, value)
             end
             if not silent then
                 safe(o.Callback, value)
@@ -4601,7 +4602,7 @@ return function(context)
             lo, hi = a, b
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = { lo, hi }
+                NextUI:SetFlag(o.Flag, { lo, hi })
             end
             if not silent then
                 safe(o.Callback, lo, hi)
@@ -4753,7 +4754,7 @@ return function(context)
             Tween(fill, { Size = UDim2.fromScale(a, 1) }, 0.06)
             val.Text = tostring(v) .. (o.Suffix or "")
             if o.Flag then
-                NextUI.Flags[o.Flag] = v
+                NextUI:SetFlag(o.Flag, v)
             end
             if not silent then
                 safe(o.Callback, v)
@@ -4778,7 +4779,7 @@ return function(context)
             toggled = v and true or false
             paintToggle()
             if tflag then
-                NextUI.Flags[tflag] = toggled
+                NextUI:SetFlag(tflag, toggled)
             end
             if not silent then
                 safe(o.ToggleCallback, toggled)
@@ -5097,7 +5098,7 @@ return function(context)
                 box.Text = tostring(tonumber(box.Text) or "")
             end
             if o.Flag then
-                NextUI.Flags[o.Flag] = box.Text
+                NextUI:SetFlag(o.Flag, box.Text)
             end
             if o.Finished == false or enter then
                 safe(o.Callback, box.Text, enter)
@@ -5107,7 +5108,7 @@ return function(context)
         function obj:Set(s)
             box.Text = s
             if o.Flag then
-                NextUI.Flags[o.Flag] = s
+                NextUI:SetFlag(o.Flag, s)
             end
         end
         function obj:Get()
@@ -5172,7 +5173,7 @@ return function(context)
         local hasBind = o.Keybind ~= nil or o.Bind == true
         local boxW = o.Style == "Switch" and 34 or 20
         local extraW = (o.Options ~= nil and 28 or 0) + (o.Color ~= nil and 28 or 0)
-        local label, setTitle, searchEntry = head(f, o, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
+        local label, setTitle, _, setVisible = head(f, o, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
         local paintBox
         if o.Style == "Switch" then
             paintBox = Switch(right(f, 34, 18, { BackgroundColor3 = "$Off" }))
@@ -5184,11 +5185,7 @@ return function(context)
             setTitle(title)
         end
         function obj:SetVisible(visible)
-            visible = visible and true or false
-            f.Visible = visible
-            if searchEntry then
-                searchEntry.visible = visible
-            end
+            setVisible(visible)
         end
         local function paint()
             paintBox(state)
@@ -5198,7 +5195,7 @@ return function(context)
             state = v and true or false
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = state
+                NextUI:SetFlag(o.Flag, state)
             end
             if not silent then
                 safe(o.Callback, state)
@@ -5235,7 +5232,7 @@ return function(context)
                 NextUI._listening = false
                 paintKey()
                 if o.Flag then
-                    NextUI.Flags[o.Flag .. "_key"] = k
+                    NextUI:SetFlag(o.Flag .. "_key", k)
                 end
             end
             function obj:SetKey(k)
@@ -8259,7 +8256,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.4", apiVersion = 2 }
+    context.metadata = { version = "1.3.5-valhalla.5", apiVersion = 2 }
     context.INTRO_ICON = "https://diser.me/nextui/next.png"
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -8519,11 +8516,14 @@ require("core.Metadata")(context)
 require("appearance.Palette")(context)
 require("core.Instance")(context)
 require("core.Events")(context)
+require("state.Flags")(context)
+require("runtime.ExecutorInfo")(context)
 require("localization.Localizer")(context)
 require("text.TitleFormatter")(context)
 require("appearance.Blur")(context)
 require("core.Assets")(context)
 require("core.Primitives")(context)
+require("state.Visibility")(context)
 require("appearance.Theme")(context)
 require("appearance.Preferences")(context)
 require("notifications.Notifications")(context)
@@ -9945,6 +9945,45 @@ return function(context)
 end
 end
 
+__modules["overlays.ExecutorItem"] = function(require)
+-- Propósito: Añade identidad y versión del ejecutor como elemento nativo del indicador.
+return function(context)
+    local nextUI = context.NextUI
+    return function(watermark)
+        function watermark:AddExecutor(options)
+            options = options or {}
+            local item = self:Add(nil, function()
+                local info = nextUI:GetExecutorInfo()
+                if not info.name then
+                    return options.UnknownText or nextUI:Localize("executorUnknown", "Not detected")
+                end
+                local version = info.version and (" · " .. info.version) or ""
+                return info.name .. version
+            end)
+            local function updateLabel()
+                if not self._dead then
+                    item:SetName(options.Name or nextUI:Localize("executor", "Executor"))
+                    item._refresh()
+                end
+            end
+            updateLabel()
+            local disconnect = nextUI:On("LocalizationChanged", updateLabel)
+            local remove = item.Remove
+            local removed = false
+            function item:Remove()
+                if removed then
+                    return
+                end
+                removed = true
+                disconnect()
+                remove(self)
+            end
+            return item
+        end
+    end
+end
+end
+
 __modules["overlays.KeybindList"] = function(require)
 -- Propósito: Administra la lista visible de atajos.
 return function(context)
@@ -10123,7 +10162,7 @@ return function(context)
         end
         function kl:SetVisible(v)
             kl.Visible = v and true or false
-            NextUI.Flags[KEYBIND_LIST_VISIBLE_FLAG] = kl.Visible
+            NextUI:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, kl.Visible)
             update()
         end
         function kl:Toggle()
@@ -10158,7 +10197,7 @@ return function(context)
         end)
 
         self.KeybindList = kl
-        self.Flags[KEYBIND_LIST_VISIBLE_FLAG] = kl.Visible
+        self:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, kl.Visible)
         update()
         return kl
     end
@@ -10168,7 +10207,7 @@ return function(context)
         local list = self.KeybindList
         if not list or list._dead then
             if not visible then
-                self.Flags[KEYBIND_LIST_VISIBLE_FLAG] = false
+                self:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, false)
                 return true
             end
 
@@ -10177,11 +10216,11 @@ return function(context)
             list:SetVisible(visible)
         end
 
-        self.Flags[KEYBIND_LIST_VISIBLE_FLAG] = visible
+        self:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, visible)
         return true
     end
 
-    NextUI.Flags[KEYBIND_LIST_VISIBLE_FLAG] = false
+    NextUI:SetFlag(KEYBIND_LIST_VISIBLE_FLAG, false)
     NextUI.Options[KEYBIND_LIST_VISIBLE_FLAG] = {
         Set = function(_, visible)
             return NextUI:SetKeybindListVisible(visible)
@@ -10197,6 +10236,7 @@ end
 __modules["overlays.Watermark"] = function(require)
 -- Propósito: Construye el indicador y sus elementos genéricos.
 return function(context)
+    local installExecutorItem = require("overlays.ExecutorItem")(context)
     local Players = context.Players
     local RunService = context.RunService
     local INTRO_ICON = context.INTRO_ICON
@@ -10473,6 +10513,9 @@ return function(context)
                 return
             end
             wm._dead = true
+            for _, item in ipairs(table.clone(items)) do
+                item:Remove()
+            end
             pcall(function()
                 fpsConn:Disconnect()
             end)
@@ -10482,7 +10525,9 @@ return function(context)
             end
         end
 
-        local builtin = { FPS = wm.AddFPS, Ping = wm.AddPing, Time = wm.AddTime, Player = wm.AddPlayer }
+        installExecutorItem(wm)
+        local builtin =
+            { FPS = wm.AddFPS, Ping = wm.AddPing, Executor = wm.AddExecutor, Time = wm.AddTime, Player = wm.AddPlayer }
         for _, e in ipairs(o.Items or { "FPS", "Ping" }) do
             if type(e) == "string" and builtin[e] then
                 builtin[e](wm)
@@ -10578,11 +10623,11 @@ return function(context)
                 if result == false then
                     return false
                 end
-                self.Flags[flag] = getter()
+                self:SetFlag(flag, getter())
                 return true
             end,
         }
-        self.Flags[flag] = getter()
+        self:SetFlag(flag, getter())
     end
 
     function NextUI:ExportConfig()
@@ -11225,6 +11270,125 @@ return function(context)
     context.cutText = cutText
     context.attachTip = attachTip
     context.setupTooltip = setupTooltip
+end
+end
+
+__modules["runtime.ExecutorInfo"] = function(require)
+-- Propósito: Detecta y normaliza la identidad del ejecutor sin depender de una aplicación.
+return function(context)
+    local nextUI = context.NextUI
+    local cached
+    local function normalize(value, maxLength)
+        if type(value) == "number" then
+            value = tostring(value)
+        end
+        if type(value) ~= "string" then
+            return nil
+        end
+        value = value:gsub("[%c<>]", ""):match("^%s*(.-)%s*$")
+        local length = utf8.len(value)
+        if value == "" or not length then
+            return nil
+        end
+        if length > maxLength then
+            value = value:sub(1, utf8.offset(value, maxLength + 1) - 1)
+        end
+        return value
+    end
+    local function resolve(name)
+        return context.genv[name] or _G[name]
+    end
+    local function detect()
+        for _, apiName in ipairs({ "identifyexecutor", "getexecutorname" }) do
+            local identifier = resolve(apiName)
+            if type(identifier) == "function" then
+                local ok, name, version = pcall(identifier)
+                if ok then
+                    if type(name) == "table" then
+                        version = name.Version or name.version or version
+                        name = name.Name or name.name
+                    end
+                    name, version = normalize(name, 32), normalize(version, 20)
+                    if name then
+                        local getVersion = resolve("getexecutorversion")
+                        if not version and type(getVersion) == "function" then
+                            local versionOk, value = pcall(getVersion)
+                            if versionOk then
+                                version = normalize(value, 20)
+                            end
+                        end
+                        return { name = name, version = version }
+                    end
+                end
+            end
+        end
+        return {}
+    end
+    function nextUI:GetExecutorInfo(refresh)
+        if not cached or refresh == true then
+            cached = detect()
+        end
+        return table.clone(cached)
+    end
+end
+end
+
+__modules["state.Flags"] = function(require)
+-- Propósito: Publica cambios de flags para dependencias nativas de controles.
+return function(context)
+    local nextUI = context.NextUI
+    function nextUI:SetFlag(flag, value)
+        assert(type(flag) == "string" and flag ~= "", "Flag must be a nonempty string")
+        local previous = self.Flags[flag]
+        self.Flags[flag] = value
+        if previous ~= value then
+            self:_Emit("FlagChanged", flag, value, previous)
+        end
+    end
+end
+end
+
+__modules["state.Visibility"] = function(require)
+-- Propósito: Combina visibilidad manual y condición de una flag sin modificar sus valores.
+return function(context)
+    local nextUI = context.NextUI
+    local connect = context.connect
+    context.bindVisibility = function(frame, rule, searchEntry)
+        local manualVisible = true
+        local flag, expected
+        if rule ~= nil then
+            if type(rule) == "string" then
+                flag, expected = rule, true
+            else
+                assert(type(rule) == "table", "VisibleWhen must be a flag or rule table")
+                flag, expected = rule.Flag, rule.Equals
+                if expected == nil then
+                    expected = true
+                end
+            end
+            assert(type(flag) == "string" and flag ~= "", "VisibleWhen requires a flag")
+        end
+        local function update()
+            local visible = manualVisible and (flag == nil or nextUI.Flags[flag] == expected)
+            frame.Visible = visible
+            if searchEntry then
+                searchEntry.visible = visible
+            end
+        end
+        if flag then
+            local disconnect = nextUI:On("FlagChanged", function(changed)
+                if changed == flag then
+                    update()
+                end
+            end)
+            connect(frame.Destroying, disconnect)
+            update()
+        end
+        return function(visible)
+            manualVisible = visible and true or false
+            update()
+        end
+    end
 end
 end
 
@@ -13412,7 +13576,7 @@ return function(context)
                     v = v and true or false
                     local changed = v ~= collapsed
                     collapsed = v
-                    NextUI.Flags[collapseKey] = v
+                    NextUI:SetFlag(collapseKey, v)
                     local h = v and 0 or body.AbsoluteSize.Y
                     local rot = v and -90 or 0
                     if instant then
@@ -13487,7 +13651,7 @@ return function(context)
                     state = v and true or false
                     paint2()
                     if co.Flag then
-                        NextUI.Flags[co.Flag] = state
+                        NextUI:SetFlag(co.Flag, state)
                     end
                     if not silent then
                         safe(co.Callback, state)
@@ -13509,7 +13673,7 @@ return function(context)
                 end)
                 NextUI:_AddPaint(paint2, header2)
                 if co.Flag then
-                    NextUI.Flags[co.Flag] = false
+                    NextUI:SetFlag(co.Flag, false)
                     NextUI.Options[co.Flag] = sec
                 end
                 sec:Set(co.Default or false, true)

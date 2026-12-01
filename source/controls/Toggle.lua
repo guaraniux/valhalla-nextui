@@ -27,7 +27,7 @@ return function(context)
         local hasBind = o.Keybind ~= nil or o.Bind == true
         local boxW = o.Style == "Switch" and 34 or 20
         local extraW = (o.Options ~= nil and 28 or 0) + (o.Color ~= nil and 28 or 0)
-        local label, setTitle, searchEntry = head(f, o, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
+        local label, setTitle, _, setVisible = head(f, o, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
         local paintBox
         if o.Style == "Switch" then
             paintBox = Switch(right(f, 34, 18, { BackgroundColor3 = "$Off" }))
@@ -39,11 +39,7 @@ return function(context)
             setTitle(title)
         end
         function obj:SetVisible(visible)
-            visible = visible and true or false
-            f.Visible = visible
-            if searchEntry then
-                searchEntry.visible = visible
-            end
+            setVisible(visible)
         end
         local function paint()
             paintBox(state)
@@ -53,7 +49,7 @@ return function(context)
             state = v and true or false
             paint()
             if o.Flag then
-                NextUI.Flags[o.Flag] = state
+                NextUI:SetFlag(o.Flag, state)
             end
             if not silent then
                 safe(o.Callback, state)
@@ -90,7 +86,7 @@ return function(context)
                 NextUI._listening = false
                 paintKey()
                 if o.Flag then
-                    NextUI.Flags[o.Flag .. "_key"] = k
+                    NextUI:SetFlag(o.Flag .. "_key", k)
                 end
             end
             function obj:SetKey(k)

@@ -159,7 +159,7 @@ return function(context)
                     v = v and true or false
                     local changed = v ~= collapsed
                     collapsed = v
-                    NextUI.Flags[collapseKey] = v
+                    NextUI:SetFlag(collapseKey, v)
                     local h = v and 0 or body.AbsoluteSize.Y
                     local rot = v and -90 or 0
                     if instant then
@@ -234,7 +234,7 @@ return function(context)
                     state = v and true or false
                     paint2()
                     if co.Flag then
-                        NextUI.Flags[co.Flag] = state
+                        NextUI:SetFlag(co.Flag, state)
                     end
                     if not silent then
                         safe(co.Callback, state)
@@ -256,7 +256,7 @@ return function(context)
                 end)
                 NextUI:_AddPaint(paint2, header2)
                 if co.Flag then
-                    NextUI.Flags[co.Flag] = false
+                    NextUI:SetFlag(co.Flag, false)
                     NextUI.Options[co.Flag] = sec
                 end
                 sec:Set(co.Default or false, true)

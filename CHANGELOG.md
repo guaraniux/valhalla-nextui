@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.3.5-valhalla.5
+
+- Detección nativa de nombre y versión del ejecutor con `GetExecutorInfo`, alternativas protegidas y caché.
+- Elemento `AddExecutor` del watermark con traducción inmediata y liberación de suscripciones.
+- Condiciones declarativas `VisibleWhen` reutilizables en controles de fila y grupos de botones.
+- Cambios centralizados mediante `SetFlag` y evento `FlagChanged`, incluidos setters silenciosos y carga de perfiles.
+- Valores y búsqueda coherentes al ocultar controles; las preferencias individuales se conservan.
+- Pruebas de identidad, UTF-8, idioma, perfiles y limpieza; referencia de composición PC/móvil conservada.
+- Extensiones compatibles con API 2; los indicadores predeterminados no cambian.
+
 ## 1.3.5-valhalla.4
 
 - Entrada dedicada a composición; paleta, metadatos, instancia, traductor y formato de títulos separados.

@@ -52,7 +52,7 @@ return function(context)
                 val.Text = tostring(math.floor(a * 100 + 0.5)) .. "%"
             end
             if o.Flag then
-                NextUI.Flags[o.Flag] = value
+                NextUI:SetFlag(o.Flag, value)
             end
             if not silent then
                 safe(o.Callback, value)

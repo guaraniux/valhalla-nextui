@@ -221,8 +221,8 @@ return function(context)
                 end
             end
             if o.Flag then
-                NextUI.Flags[o.Flag] = color
-                NextUI.Flags[o.Flag .. "_alpha"] = aa
+                NextUI:SetFlag(o.Flag, color)
+                NextUI:SetFlag(o.Flag .. "_alpha", aa)
             end
             if not silent then
                 safe(o.Callback, color, aa)
@@ -233,7 +233,7 @@ return function(context)
             rainbow = v and true or false
             paintRb(rainbow)
             if o.Flag then
-                NextUI.Flags[o.Flag .. "_rainbow"] = rainbow
+                NextUI:SetFlag(o.Flag .. "_rainbow", rainbow)
             end
             if rbConn then
                 rbConn:Disconnect()
