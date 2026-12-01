@@ -18,29 +18,6 @@ return function(context)
     end
 
     local function loadIcon(icon, id)
-        if type(id) == "string" and id:match("^https?://") then
-            local a, why = urlAsset(id)
-            if not a then
-                warn("[NextUI] Image link failed (" .. id .. "): " .. tostring(why))
-                icon.Image = ""
-                return false
-            end
-            icon.Image = a
-            local done = false
-            task.spawn(function()
-                pcall(function()
-                    ContentProvider:PreloadAsync({ icon })
-                end)
-                done = true
-            end)
-            local waited = 0
-            while not done and waited < 5 do
-                task.wait(0.05)
-                waited = waited + 0.05
-            end
-            Cache.release()
-            return true
-        end
         local num = (type(id) == "number" or tostring(id):match("^%d+$")) and tostring(id):match("%d+") or nil
         local candidates = { imageSrc(id) }
         if num then
@@ -74,6 +51,21 @@ return function(context)
                 return true
             end
             return false
+        end
+
+        if type(id) == "string" and id:match("^https?://") then
+            local asset, why = urlAsset(id)
+            if not asset then
+                warn("[NextUI] Image link failed (" .. id .. "): " .. tostring(why))
+                icon.Image = ""
+                return false
+            end
+            local loaded = try(asset)
+            Cache.release()
+            if not loaded then
+                icon.Image = ""
+            end
+            return loaded
         end
 
         for _, c in ipairs(candidates) do

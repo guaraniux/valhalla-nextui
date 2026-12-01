@@ -1,10 +1,12 @@
 -- Propósito: Presenta imágenes y datos explícitos en tarjetas reutilizables, sin consultar datos del juego.
 local InfoGridLayout = require("rendering.InfoGridLayout")
+local createImageFallback = require("assets.ImageFallback")
 
 return function(context)
     local nextUI = context.NextUI
     local New, Text, Icon = context.New, context.Text, context.Icon
     local Corner, Stroke = context.Corner, context.Stroke
+    local bindImageFallback = createImageFallback(context)
 
     function context.self:AddInfoGrid(options)
         local fields = options.Fields
@@ -21,7 +23,7 @@ return function(context)
             BorderSizePixel = 0,
             Parent = context.getParent(),
         })
-        local alive, generation, busy, lastSource = true, 0, false, nil
+        local alive, busy = true, false
         local connections, records, byId = {}, {}, {}
         local function card(name)
             return New("Frame", {
@@ -41,14 +43,12 @@ return function(context)
             Image = "",
             Parent = photo,
         }, { Corner(6) })
-        local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 32, "Sub", {
+        local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 24, "Sub", {
             Name = "Placeholder",
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
         })
-        local function updateImageState()
-            placeholder.Visible = image.Image == "" or not image.IsLoaded
-        end
+        local imageFallback = bindImageFallback(image, placeholder)
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
             local iconBox = New("Frame", {
@@ -57,7 +57,7 @@ return function(context)
                 BorderSizePixel = 0,
                 Parent = frame,
             }, { Corner(6) })
-            Icon(iconBox, field.Icon or "info-circle", 20, "Accent", {
+            Icon(iconBox, field.Icon or "info-circle", 16, "Accent", {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0.5, 0.5),
             })
@@ -172,40 +172,14 @@ return function(context)
             return true
         end
         function object:SetImage(source)
-            if not alive then
-                return false
-            end
-            source = context.imageSrc(source)
-            if source == lastSource then
-                return true
-            end
-            lastSource = source
-            generation = generation + 1
-            local current = generation
-            image.Image = source:match("^https?://") and "" or source
-            updateImageState()
-            if source:match("^https?://") then
-                task.spawn(function()
-                    if not alive or current ~= generation then
-                        return
-                    end
-                    local staged = New("ImageLabel", { Image = "" })
-                    local ok, loaded = pcall(context.loadIcon, staged, source)
-                    if alive and current == generation and ok and loaded then
-                        image.Image = staged.Image
-                        updateImageState()
-                    end
-                    staged:Destroy()
-                end)
-            end
-            return true
+            return imageFallback:Set(source)
         end
         local function dispose()
             if not alive then
                 return
             end
             alive = false
-            generation = generation + 1
+            imageFallback:Destroy()
             for _, connection in ipairs(connections) do
                 connection:Disconnect()
             end
@@ -216,7 +190,6 @@ return function(context)
             root:Destroy()
         end
         table.insert(connections, root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
-        table.insert(connections, image:GetPropertyChangedSignal("IsLoaded"):Connect(updateImageState))
         table.insert(connections, root.Destroying:Connect(dispose))
         nextUI:BindLocalization(root, refresh)
         object:SetImage(options.Image)

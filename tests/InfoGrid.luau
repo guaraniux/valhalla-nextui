@@ -93,6 +93,13 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     end
     grid:SetImage("rbxthumb://explicit-image")
     assert(find(grid.Gui, "Image").Image == "rbxthumb://explicit-image")
+    assert(find(grid.Gui, "Image").Visible and not find(grid.Gui, "Placeholder").Visible)
+    grid:SetImage(nil)
+    assert(not find(grid.Gui, "Image").Visible and find(grid.Gui, "Placeholder").Visible)
+    assert(find(grid.Gui, "Placeholder").Size.X.Offset == 24)
+    local firstIcon = find(grid.Gui, "firstCard"):FindFirstChildOfClass("Frame"):FindFirstChildOfClass("ImageLabel")
+    assert(firstIcon.Size.X.Offset == 16)
+    grid:SetImage("rbxthumb://explicit-image")
     grid:SetImage("https://example.test/old.png")
     local late = jobs[#jobs]
     grid:SetImage("rbxassetid://42")

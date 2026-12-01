@@ -12,4 +12,6 @@ Las notificaciones usan el mismo catálogo mediante un resolver de imágenes iny
 
 Las paletas y geometrías de controles se conservan. La referencia de composición `.10` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 34 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
 
+La escala visual distingue funciones: marcas compactas de 12 píxeles, ayudas y flechas secundarias de 14, acciones y secciones de 16 y navegación principal de 18. Desde `.13`, los datos de InfoGrid utilizan también 16 y las reservas de imagen 24; se retiran los tamaños desproporcionados de 20 y 32 de ese control. Los logotipos y las imágenes de contenido conservan sus medidas propias. La paleta y el grosor original de los SVG Tabler no cambian.
+
 La procedencia, licencia y ampliación del catálogo están en [sus fuentes](../assets/icons/tabler/README.md). API 4 afecta nombres y registro de iconos; las flags y los perfiles conservan sus formatos.

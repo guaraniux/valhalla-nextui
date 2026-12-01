@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.13
+
+- InfoGrid utiliza una reserva exclusivamente cuando falta la imagen o falla su carga; nunca la superpone a una imagen válida.
+- ImageFallback administra estados, confirmación de carga, respuestas antiguas y cierre; ImageLoader valida también la precarga de URL.
+- Iconos de datos de 16 píxeles, coherentes con las secciones; reservas de 24 píxeles.
+- AddTime admite Format, conservando el formato predeterminado y API 4.
+- Pruebas de estados de imagen, fallos de URL, cierre e integración; paletas y referencia de composición `.10` conservadas.
+
 ## 1.3.5-valhalla.12
 
 - API 4: catálogo mínimo de 34 iconos Tabler en lugar de los 2533 registros anteriores, sin alias Lucide.

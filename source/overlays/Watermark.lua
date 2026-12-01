@@ -234,9 +234,10 @@ return function(context)
         function wm:AddPing()
             return self:Add("Ping", ping)
         end
-        function wm:AddTime()
+        function wm:AddTime(options)
+            local format = options and options.Format or "%H:%M:%S"
             return self:Add(nil, function()
-                return os.date("%H:%M:%S")
+                return os.date(format)
             end)
         end
         function wm:AddFlag(name, flag)

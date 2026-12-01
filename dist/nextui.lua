@@ -1273,6 +1273,73 @@ return function(context, catalog)
 end
 end
 
+__modules["assets.ImageFallback"] = function(require)
+-- Propósito: Alterna imagen y reserva según la carga vigente, sin superponerlas.
+return function(context)
+    return function(image, placeholder)
+        local alive, generation, lastSource = true, 0, nil
+        local state = "failed"
+        local function refresh()
+            if not alive then
+                return
+            end
+            if image.Image ~= "" and image.IsLoaded then
+                state = "ready"
+            end
+            image.Visible = state == "ready"
+            placeholder.Visible = state == "failed" and placeholder.Image ~= ""
+        end
+        local connection = image:GetPropertyChangedSignal("IsLoaded"):Connect(refresh)
+        local controller = {}
+        function controller:Set(source)
+            if not alive then
+                return false
+            end
+            source = context.imageSrc(source)
+            if source == lastSource then
+                return true
+            end
+            lastSource = source
+            generation = generation + 1
+            local current = generation
+            state = source == "" and "failed" or "loading"
+            image.Image = source:match("^https?://") and "" or source
+            refresh()
+            if source == "" or state == "ready" then
+                return true
+            end
+            task.spawn(function()
+                if not alive or current ~= generation then
+                    return
+                end
+                local staged = context.New("ImageLabel", { Image = "" })
+                local ok, loaded = pcall(context.loadIcon, staged, source)
+                if alive and current == generation then
+                    if ok and loaded and staged.Image ~= "" then
+                        image.Image = staged.Image
+                        state = "ready"
+                    else
+                        state = "failed"
+                    end
+                    refresh()
+                end
+                staged:Destroy()
+            end)
+            return true
+        end
+        function controller:Destroy()
+            if not alive then
+                return
+            end
+            alive = false
+            generation = generation + 1
+            connection:Disconnect()
+        end
+        return controller
+    end
+end
+end
+
 __modules["assets.ImageLoader"] = function(require)
 -- Propósito: Carga imágenes y resuelve alternativas de assets.
 return function(context)
@@ -1294,29 +1361,6 @@ return function(context)
     end
 
     local function loadIcon(icon, id)
-        if type(id) == "string" and id:match("^https?://") then
-            local a, why = urlAsset(id)
-            if not a then
-                warn("[NextUI] Image link failed (" .. id .. "): " .. tostring(why))
-                icon.Image = ""
-                return false
-            end
-            icon.Image = a
-            local done = false
-            task.spawn(function()
-                pcall(function()
-                    ContentProvider:PreloadAsync({ icon })
-                end)
-                done = true
-            end)
-            local waited = 0
-            while not done and waited < 5 do
-                task.wait(0.05)
-                waited = waited + 0.05
-            end
-            Cache.release()
-            return true
-        end
         local num = (type(id) == "number" or tostring(id):match("^%d+$")) and tostring(id):match("%d+") or nil
         local candidates = { imageSrc(id) }
         if num then
@@ -1350,6 +1394,21 @@ return function(context)
                 return true
             end
             return false
+        end
+
+        if type(id) == "string" and id:match("^https?://") then
+            local asset, why = urlAsset(id)
+            if not asset then
+                warn("[NextUI] Image link failed (" .. id .. "): " .. tostring(why))
+                icon.Image = ""
+                return false
+            end
+            local loaded = try(asset)
+            Cache.release()
+            if not loaded then
+                icon.Image = ""
+            end
+            return loaded
         end
 
         for _, c in ipairs(candidates) do
@@ -3578,11 +3637,13 @@ end
 __modules["controls.InfoGrid"] = function(require)
 -- Propósito: Presenta imágenes y datos explícitos en tarjetas reutilizables, sin consultar datos del juego.
 local InfoGridLayout = require("rendering.InfoGridLayout")
+local createImageFallback = require("assets.ImageFallback")
 
 return function(context)
     local nextUI = context.NextUI
     local New, Text, Icon = context.New, context.Text, context.Icon
     local Corner, Stroke = context.Corner, context.Stroke
+    local bindImageFallback = createImageFallback(context)
 
     function context.self:AddInfoGrid(options)
         local fields = options.Fields
@@ -3599,7 +3660,7 @@ return function(context)
             BorderSizePixel = 0,
             Parent = context.getParent(),
         })
-        local alive, generation, busy, lastSource = true, 0, false, nil
+        local alive, busy = true, false
         local connections, records, byId = {}, {}, {}
         local function card(name)
             return New("Frame", {
@@ -3619,14 +3680,12 @@ return function(context)
             Image = "",
             Parent = photo,
         }, { Corner(6) })
-        local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 32, "Sub", {
+        local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 24, "Sub", {
             Name = "Placeholder",
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
         })
-        local function updateImageState()
-            placeholder.Visible = image.Image == "" or not image.IsLoaded
-        end
+        local imageFallback = bindImageFallback(image, placeholder)
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
             local iconBox = New("Frame", {
@@ -3635,7 +3694,7 @@ return function(context)
                 BorderSizePixel = 0,
                 Parent = frame,
             }, { Corner(6) })
-            Icon(iconBox, field.Icon or "info-circle", 20, "Accent", {
+            Icon(iconBox, field.Icon or "info-circle", 16, "Accent", {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0.5, 0.5),
             })
@@ -3750,40 +3809,14 @@ return function(context)
             return true
         end
         function object:SetImage(source)
-            if not alive then
-                return false
-            end
-            source = context.imageSrc(source)
-            if source == lastSource then
-                return true
-            end
-            lastSource = source
-            generation = generation + 1
-            local current = generation
-            image.Image = source:match("^https?://") and "" or source
-            updateImageState()
-            if source:match("^https?://") then
-                task.spawn(function()
-                    if not alive or current ~= generation then
-                        return
-                    end
-                    local staged = New("ImageLabel", { Image = "" })
-                    local ok, loaded = pcall(context.loadIcon, staged, source)
-                    if alive and current == generation and ok and loaded then
-                        image.Image = staged.Image
-                        updateImageState()
-                    end
-                    staged:Destroy()
-                end)
-            end
-            return true
+            return imageFallback:Set(source)
         end
         local function dispose()
             if not alive then
                 return
             end
             alive = false
-            generation = generation + 1
+            imageFallback:Destroy()
             for _, connection in ipairs(connections) do
                 connection:Disconnect()
             end
@@ -3794,7 +3827,6 @@ return function(context)
             root:Destroy()
         end
         table.insert(connections, root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
-        table.insert(connections, image:GetPropertyChangedSignal("IsLoaded"):Connect(updateImageState))
         table.insert(connections, root.Destroying:Connect(dispose))
         nextUI:BindLocalization(root, refresh)
         object:SetImage(options.Image)
@@ -6157,7 +6189,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.12", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.13", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -8735,9 +8767,10 @@ return function(context)
         function wm:AddPing()
             return self:Add("Ping", ping)
         end
-        function wm:AddTime()
+        function wm:AddTime(options)
+            local format = options and options.Format or "%H:%M:%S"
             return self:Add(nil, function()
-                return os.date("%H:%M:%S")
+                return os.date(format)
             end)
         end
         function wm:AddFlag(name, flag)

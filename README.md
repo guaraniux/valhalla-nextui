@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.12`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.13`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -34,6 +34,7 @@ tests/Branding.luau
 tests/Contract.luau
 tests/HeaderTitle.luau
 tests/InfoGrid.luau
+tests/ImageFallback.luau
 tests/Icons.luau
 tests/Localization.luau
 tests/NativeFeatures.luau
@@ -57,7 +58,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.12/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.13/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -79,5 +80,7 @@ Las opciones `Version`, `Logo`, `Intro` y `Background` permiten presentar la mar
 Desde `.9` (API 3), no hay tarjeta lateral de usuario, `Watermark:AddPlayer` ni identidad automática en variables de ventanas auxiliares. La aplicación aporta sus datos mediante controles y variables genéricas. Los perfiles de configuración y los indicadores del ejecutor conservan sus responsabilidades. Consulta la migración en [la API](docs/api.md).
 
 Desde `.11`, `AddInfoGrid` compone una imagen y tarjetas responsive con iconos, etiquetas y valores explícitos. La aplicación sigue siendo responsable de obtener y actualizar sus datos. Consulta [la cuadrícula de información](docs/info-grid.md).
+
+Desde `.13`, las reservas de InfoGrid aparecen únicamente ante una fuente ausente o una carga fallida. Los iconos de datos miden 16 píxeles y las reservas 24. `watermark:AddTime({ Format = "%H:%M" })` permite mostrar hora local de 24 horas; sin opciones conserva `%H:%M:%S`. La selección, el orden y las preferencias de indicadores corresponden a la aplicación.
 
 API 4 reemplaza el catálogo anterior por 34 pictogramas Tabler. El bundle incluye sus PNG verificados y los materializa bajo demanda; la aplicación configura IconsFolder. Las notificaciones utilizan el mismo catálogo. Consulta [iconos y migración](docs/icons.md). Para regenerar fuentes, ejecutar primero `npm ci --prefix tools/icons --ignore-scripts` y `npm run build --prefix tools/icons`.

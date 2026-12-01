@@ -94,6 +94,8 @@ El resultado se almacena en caché. `GetExecutorInfo(true)` fuerza una nueva det
 
 El elemento ofrece los métodos normales del indicador, incluidos `SetVisible` y `Remove`. Resuelve las claves de localización `executor` y `executorUnknown`, con respaldos `Executor` y `Not detected`; `RefreshLocalization()` actualiza ambos textos inmediatamente. `Name` y `UnknownText` permiten fijar textos propios. Retirar el elemento o destruir el indicador libera su suscripción.
 
+`watermark:AddTime()` presenta hora local en formato `%H:%M:%S`. Desde `.13`, acepta `{ Format = "%H:%M" }` para omitir segundos; conserva el handle estándar, el refresco compartido y API 4. `Items = { "FPS", "Ping", "Executor", "Time" }` usa el formato predeterminado. La aplicación elige el orden, formato y visibilidad; la biblioteca no guarda esas preferencias por su cuenta.
+
 ## Adaptación de la ventana principal
 
 `CreateWindow` acepta `Responsive` (predeterminado `true`) y `SafeMargin` (predeterminado `12`). Respeta los insets de Roblox, limita el arrastre, ajusta la ventana al viewport mediante una escala exterior y conserva las animaciones interiores. En ventanas estrechas inicia la barra lateral colapsada y presenta las tarjetas por orden de creación en una columna.
