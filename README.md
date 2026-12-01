@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.6`, contrato público `ApiVersion = 2`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.7`, contrato público `ApiVersion = 2`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -28,8 +28,9 @@ source/
   state/                  # Cambios de flags y dependencias de visibilidad
   text/                   # Medición y capitalización
   windows/                # Composición y componentes de ventanas
-    navigation/           # Categorías, pestañas, recorrido y secciones
+    navigation/           # Categorías, pestañas y secciones
     popups/               # Host, temas, estilos y favoritos
+tests/Branding.luau
 tests/Contract.luau
 tests/Localization.luau
 tests/NativeFeatures.luau
@@ -47,12 +48,12 @@ python tools/build.py
 python tools/check.py
 ```
 
-Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con una referencia aprobada de la release `.3`, incluyendo geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La disposición y los gestos deben revisarse también en Roblox real.
+Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con la referencia `.7`, revisada contra `.6` al retirar los breadcrumbs y nombrar nodos de logo. Comprueba geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La introducción conserva una traza de animación de `.6`. La disposición y los gestos deben revisarse también en Roblox real.
 
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.6/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.7/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -68,3 +69,5 @@ Los módulos usan PascalCase, los directorios minúsculas y kebab-case y la entr
 La auditoría verifica regresiones de perfiles, rangos, validación de teclas y cierre recuperable. Las pruebas usan servicios simulados; queda pendiente la comprobación visual en un ejecutor PC y móvil.
 
 La localización utiliza un proveedor compartido y catálogos propios de la biblioteca. Consulta [el contrato de traducciones](docs/localization.md) para claves declarativas, parámetros, paneles abiertos y limpieza.
+
+Las opciones `Version`, `Logo`, `Intro` y `Background` permiten presentar la marca de la aplicación. La versión solo aparece con la barra expandida y la cabecera central no utiliza breadcrumbs. Consulta [presentación de ventanas](docs/branding.md).

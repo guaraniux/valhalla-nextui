@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.3.5-valhalla.7
+
+- Versión junto al nombre en la barra lateral, visible solo cuando está expandida.
+- Logo y textos de introducción configurables por ventana.
+- Fondo opcional con recorte y tinte adaptado al tema.
+- Eliminación de breadcrumbs y observadores de scroll asociados; búsqueda y favoritos conservan sus contextos.
+- Secuencia y curvas de introducción contrastadas con una traza de `.6`.
+- Referencia de composición `.7` revisada contra `.6`, con cambios limitados a etiquetas retiradas y nombres de nodos de logo.
+- Pruebas locales de presentación en PC/móvil y los doce temas.
+- API 2 conservada; los recursos privados de las aplicaciones se reciben mediante opciones.
+
 ## 1.3.5-valhalla.6
 
 - Proveedor compartido mediante `SetLocalization`, compatible con `SetLocalizer`.

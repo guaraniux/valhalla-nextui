@@ -2,6 +2,8 @@
 return function(context)
     local TC = context.TC
     local T = context.T
+    local textWidth = context.textWidth
+    local imageSrc = context.imageSrc
     local Players = context.Players
     local INTRO_ICON = context.INTRO_ICON
     local New = context.New
@@ -91,23 +93,54 @@ return function(context)
         })
         New("UIStroke", { Color = "$Accent", Transparency = 0.8, Thickness = 1, Parent = logoText })
         local logoFull = TC(o.Title or o.Name or "NextUI")
+        local versionLabel
+        if o.Version ~= nil and o.Version ~= false then
+            local version = "v" .. tostring(o.Version):gsub("^v", "")
+            local versionWidth = math.ceil(textWidth(version, context.fs(12), T.Font))
+            local titleWidth = math.min(
+                math.ceil(textWidth(logoFull, context.fs(22), o.LogoFont or T.FontBold)),
+                math.max(0, fullW - versionWidth - 38)
+            )
+            logoText.Size = UDim2.fromOffset(titleWidth, 64)
+            logoText.TextTruncate = Enum.TextTruncate.AtEnd
+            versionLabel = Text(logoClip, version, {
+                Name = "BrandVersion",
+                Position = UDim2.fromOffset(18 + titleWidth + 8, 0),
+                Size = UDim2.new(1, -(18 + titleWidth + 8 + 8), 1, 0),
+                TextSize = 12,
+                TextColor3 = "$Sub",
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+        end
+        local logoSource = o.Logo
+        if logoSource == nil then
+            logoSource = INTRO_ICON
+        end
+        local localLogo = type(logoSource) == "string" and not logoSource:match("^https?://")
+        local initialLogo = localLogo and imageSrc(logoSource) or ""
         local logoImg = New("ImageLabel", {
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
             Size = UDim2.fromOffset(36, 36),
+            Name = "BrandLogo",
+            Image = initialLogo,
+            ImageColor3 = o.Logo and "$Accent" or Color3.new(1, 1, 1),
             BackgroundTransparency = 1,
             ScaleType = Enum.ScaleType.Fit,
             Visible = false,
             Parent = logoClip,
         })
-        local logoImgOk = false
+        local logoImgOk = initialLogo ~= ""
         local function applyLogo()
             local showImg = collapsed and logoImgOk
             logoImg.Visible = showImg
             logoText.Visible = not showImg
         end
         task.spawn(function()
-            logoImgOk = loadIcon(logoImg, INTRO_ICON)
+            if logoSource == false then
+                return
+            end
+            logoImgOk = loadIcon(logoImg, logoSource)
             applyLogo()
         end)
 
@@ -194,6 +227,12 @@ return function(context)
                 logoText.TextXAlignment = Enum.TextXAlignment.Left
                 logoText.Position = UDim2.fromOffset(18, 0)
                 logoText.Size = UDim2.new(1, -18, 1, 0)
+            end
+            if versionLabel then
+                versionLabel.Visible = not collapsed
+            end
+            if versionLabel and not collapsed then
+                logoText.Size = UDim2.fromOffset(math.max(0, versionLabel.Position.X.Offset - 26), 64)
             end
             applyLogo()
             if profileInfo then

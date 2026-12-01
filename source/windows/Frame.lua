@@ -53,14 +53,6 @@ return function(context)
             Parent = header,
         })
         local searchW = o.Search ~= false and (o.SearchWidth or 180) or 0
-        local headerTitle = Text(header, "", {
-            Position = UDim2.fromOffset(52, 0),
-            Size = UDim2.new(1, -(148 + searchW), 1, 0),
-            TextColor3 = "$Sub",
-            TextSize = 15,
-            RichText = true,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-        })
         if o.Collapsible ~= false then
             local cbtn = New("TextButton", {
                 AnchorPoint = Vector2.new(0, 0.5),
@@ -181,7 +173,6 @@ return function(context)
 
         scope.header = header
         scope.searchW = searchW
-        scope.headerTitle = headerTitle
         scope.content = content
     end
 end

@@ -13,6 +13,7 @@ return function(context)
     local loadIcon = context.loadIcon
     return function(scope)
         local gui = scope.gui
+        local options = type(scope.o.Intro) == "table" and scope.o.Intro or {}
         local win = scope.win
         local IntroFallbackIcons = { "lucide-sparkles", "lucide-zap", "lucide-star", "sparkles", "zap", "star" }
 
@@ -20,8 +21,12 @@ return function(context)
             pcall(function()
                 local edge, stageH = 12, 76
                 local iconSize = 76
-                local titleText = INTRO_TITLE
-                local subText = INTRO_SUBTITLE
+                local titleText = NextUI:ResolveText(options.Title or INTRO_TITLE)
+                local subText = NextUI:ResolveText(options.SubTitle or INTRO_SUBTITLE)
+                local iconSource = options.Icon
+                if iconSource == nil then
+                    iconSource = INTRO_ICON
+                end
                 local function fx(obj, props, t, style, dir)
                     TS
                         :Create(
@@ -47,13 +52,16 @@ return function(context)
                     BackgroundTransparency = 1,
                     ScaleType = Enum.ScaleType.Fit,
                     ImageTransparency = 1,
+                    ImageColor3 = options.Tint or Color3.new(1, 1, 1),
                     ZIndex = 3,
                     Parent = dim,
                 })
 
-                local hasIcon = loadIcon(icon, INTRO_ICON)
+                local hasIcon = iconSource ~= false and loadIcon(icon, iconSource)
                 if not hasIcon then
-                    warn("[NextUI] Intro icon could not be loaded: " .. tostring(INTRO_ICON))
+                    if iconSource ~= false then
+                        warn("[NextUI] Intro icon could not be loaded: " .. tostring(iconSource))
+                    end
                     for _, key in ipairs(IntroFallbackIcons) do
                         local id = IconAssets[key]
                         if type(id) == "string" then
@@ -69,7 +77,8 @@ return function(context)
                     iconSize, edge = 0, 0
                 end
 
-                local fullW = math.ceil(textWidth(titleText, 30, T.FontBlack)) + 6
+                local fullW = math.ceil(math.max(textWidth(titleText, 30, T.FontBlack), textWidth(subText, 14, T.Font)))
+                    + 6
                 local totalW = iconSize + edge + fullW
                 local startX = (totalW - iconSize) / 2
                 local tx = iconSize + edge
@@ -152,7 +161,9 @@ return function(context)
             end
         end
         task.spawn(function()
-            playIntro(gui)
+            if options.Enabled ~= false then
+                playIntro(gui)
+            end
             local waited = 0
             while not NextUI._iconsReady and waited < 10 do
                 task.wait(0.1)

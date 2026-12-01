@@ -49,4 +49,4 @@ Sin proveedor, la biblioteca conserva los respaldos de texto de la API anterior.
 
 ## Verificación
 
-`tests/Localization.luau` comprueba paridad de claves y parámetros, cobertura de claves nativas literales, rollback de proveedor, actualización de controles y paneles abiertos, búsqueda, tooltips, favoritos y limpieza. `tests/WindowComposition.luau` mantiene la referencia PC/móvil anterior para consumidores sin proveedor. Estas pruebas usan servicios simulados; la revisión visual en ejecutores reales sigue siendo necesaria.
+`tests/Localization.luau` comprueba paridad de claves y parámetros, cobertura de claves nativas literales, rollback de proveedor, actualización de controles y paneles abiertos, búsqueda, tooltips, favoritos y limpieza. `tests/WindowComposition.luau` verifica la referencia PC/móvil `.7`, actualizada tras retirar los breadcrumbs. Estas pruebas usan servicios simulados; la revisión visual en ejecutores reales sigue siendo necesaria.

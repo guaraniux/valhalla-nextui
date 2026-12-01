@@ -28,8 +28,6 @@ return function(context)
         local side = scope.side
         local content = scope.content
         local nextOrder = scope.nextOrder
-        local setCrumb = scope.setCrumb
-        local updateCrumb = scope.updateCrumb
         local installSections = require("windows.navigation.Sections")(context)
         function win:AddTab(a, icon, parent)
             if type(a) == "table" then
@@ -134,14 +132,8 @@ return function(context)
                 page.Position = UDim2.fromOffset(0, SUBH)
                 page.Size = UDim2.new(1, 0, 1, -SUBH)
             end
-            tab._sections = {}
+            tab._sectionContexts = {}
             Scroller(page)
-            page:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-                updateCrumb(tab)
-            end)
-            page:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(function()
-                updateCrumb(tab)
-            end)
             local full = New("Frame", {
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
@@ -212,14 +204,13 @@ return function(context)
                 for _, sub in ipairs(subs) do
                     sub._ctx.tabName = tostring(name) .. " > " .. tostring(sub._name)
                 end
-                for _, section in ipairs(tab._sections) do
-                    if section.ctx then
-                        section.ctx.tabName = tab._ctx.tabName
-                    end
+                for _, sectionContext in ipairs(tab._sectionContexts) do
+                    sectionContext.tabName = tab._ctx.tabName
                 end
-                local current = win._current
-                if current == tab or (current and current._parent == tab) then
-                    setCrumb(current == tab and name or (name .. " > " .. tostring(current._name)), nil)
+                for _, sub in ipairs(subs) do
+                    for _, sectionContext in ipairs(sub._sectionContexts) do
+                        sectionContext.tabName = sub._ctx.tabName
+                    end
                 end
             end
 
@@ -248,10 +239,6 @@ return function(context)
                     s._setPage(s == view)
                 end
                 win._current = view
-                setCrumb(view == tab and name or (tostring(name) .. " > " .. tostring(view._name)), nil)
-                task.defer(function()
-                    updateCrumb(view)
-                end)
                 paintBar()
             end
 
@@ -431,7 +418,6 @@ return function(context)
                 colR = colR,
                 columnCards = columnCards,
                 layoutColumns = layoutColumns,
-                updateCrumb = updateCrumb,
             })
             local default
             Elements(tab, function()

@@ -1,4 +1,4 @@
--- Propósito: Compone categorías, pestañas y recorrido de navegación.
+-- Propósito: Compone categorías y pestañas de navegación.
 return function(context)
     local NextUI = context.NextUI
     return function(scope)
@@ -18,7 +18,6 @@ return function(context)
         end
 
         scope.nextOrder = nextOrder
-        require("windows.navigation.Breadcrumbs")(context)(scope)
         require("windows.navigation.Categories")(context)(scope)
         require("windows.navigation.Tabs")(context)(scope)
     end

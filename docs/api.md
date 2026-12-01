@@ -99,3 +99,7 @@ Las opciones registradas cuyo valor sea `nil` usan `{ __t = "Nil" }` en el JSON.
 `Destroy()` devuelve `success, failures`. Libera cada recurso de forma independiente; si falla uno, permite reintentar y emite `Destroying` una sola vez. Un fallo del cierre anterior impide que una nueva instancia de la biblioteca lo sustituya.
 
 `RefreshLocalization()` emite `LocalizationChanged` y actualiza buscador y lista de atajos. La aplicación lo llama cuando cambia su idioma. `Window:OpenStyleSettings()` y `Window:OpenFavorites()` abren los paneles nativos mediante métodos públicos sin añadir botones de cabecera.
+
+## Presentación desde 1.3.5-valhalla.7
+
+`CreateWindow` acepta `Version`, `Logo`, `Intro` y `Background`. La versión se oculta al colapsar la barra; la cabecera central deja de mostrar breadcrumbs. Las opciones completas y los contratos de animación están en [presentación de ventanas](branding.md). El contrato público se mantiene en API 2.

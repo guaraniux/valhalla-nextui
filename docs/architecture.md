@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.6`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.7`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -44,7 +44,8 @@ Versión `1.3.5-valhalla.6`, contrato público `2`. El punto de entrada obtiene 
 | --- | --- |
 | `windows/Gui` | Crear la superficie y preparar tooltips |
 | `windows/Viewport` | Ajustar escala, tamaño y área segura |
-| `windows/Sidebar` | Construir y colapsar la barra lateral |
+| `windows/Sidebar` | Construir y colapsar la barra lateral con nombre, versión y logo |
+| `windows/Background` | Dibujar un fondo decorativo adaptado al tema |
 | `windows/Frame` | Construir cabecera, contenido y pie |
 | `windows/Stars` | Animar y configurar el fondo |
 | `windows/Interaction` | Gestionar arrastre y redimensionamiento |
@@ -54,7 +55,6 @@ Versión `1.3.5-valhalla.6`, contrato público `2`. El punto de entrada obtiene 
 | `windows/MobileButton` | Gestionar el acceso flotante táctil |
 | `windows/Intro` | Presentar la introducción y abrir la ventana |
 | `windows/Navigation` | Componer la navegación y su orden |
-| `windows/navigation/Breadcrumbs` | Mostrar pestaña y sección activa |
 | `windows/navigation/Categories` | Construir categorías laterales |
 | `windows/navigation/Tabs` | Construir pestañas y subpestañas |
 | `windows/navigation/Sections` | Construir tarjetas y su estado colapsable |
@@ -67,12 +67,16 @@ El scope comparte referencias estables a GUI, contenedores y funciones. El estad
 
 ## Verificación del comportamiento
 
-`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, obtenido de la release `.3` antes de la extracción.
+`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, actualizado a `.7` tras revisar la retirada de breadcrumbs y el nombre de los nodos de logo contra `.6`.
 
 `python tools/check.py` verifica que el bundle corresponda a las fuentes y ejecuta las pruebas de contratos y composición. La referencia no representa una captura de píxeles ni sustituye una revisión en ejecutores reales. Un cambio visual intencional debe revisar y actualizar la referencia de forma explícita.
 
-`tests/NativeFeatures.luau` verifica APIs de identidad, alternativas ante fallos, texto UTF-8, caché, traducción inmediata del indicador, condiciones verdaderas y falsas, setters silenciosos, perfiles, búsqueda y liberación de observadores. Las funciones nuevas son opcionales y conservan la referencia visual anterior.
+`tests/NativeFeatures.luau` verifica APIs de identidad, alternativas ante fallos, texto UTF-8, caché, traducción inmediata del indicador, condiciones verdaderas y falsas, setters silenciosos, perfiles, búsqueda y liberación de observadores. Estas pruebas mantienen los contratos de identidad y visibilidad.
 
 ## Localización reactiva
 
 La aplicación conserva la autoridad de idioma desde el arranque. La biblioteca registra sus catálogos en el proveedor y construye vínculos declarativos. Las primitivas visuales resuelven descriptores; los componentes mantienen metadatos de búsqueda, ayudas y navegación. Las claves de favoritos de controles declarativos usan identidad estable. Los textos de marca y cierre del producto se reciben mediante opciones de diálogo. El contrato se detalla en [localización](localization.md).
+
+## Presentación de marca
+
+La biblioteca recibe imágenes y textos mediante opciones de ventana. Los recursos privados de la aplicación no se incluyen en este repositorio. La versión acompaña al nombre solo cuando la barra lateral está expandida. La cabecera central no tiene observadores de scroll ni lógica de breadcrumbs. Los contextos de sección conservan nombres e IDs para búsqueda y favoritos, sin mantener geometrías para rastrear encabezados. Consulta [presentación de ventanas](branding.md).

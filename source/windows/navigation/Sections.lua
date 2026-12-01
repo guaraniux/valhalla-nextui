@@ -60,11 +60,7 @@ return function(context)
                 sectionId = co.TitleKey or co.Title,
                 tabId = tab._ctx.tabId,
             }
-            local sectionEntry
-            if co.Title then
-                sectionEntry = { frame = card, title = co.Title, ctx = sec._ctx }
-                table.insert(tab._sections, sectionEntry)
-            end
+            table.insert(tab._sectionContexts, sec._ctx)
             local header2, divider
             local secLabel
             local collapsible = (co.Title and co.Collapsible) and true or false
@@ -276,9 +272,6 @@ return function(context)
                 if secLabel then
                     secLabel.Text = co.TitleKey and translatedTitle or TC(translatedTitle)
                 end
-                if sectionEntry then
-                    sectionEntry.title = translatedTitle
-                end
                 sec._ctx.section = translatedTitle
             end
             Elements(sec, function()
@@ -286,7 +279,6 @@ return function(context)
             end)
             context.bindOption(card, co, "Title", function(title)
                 sec:SetTitle(title)
-                scope.updateCrumb(tab)
             end)
             return sec
         end

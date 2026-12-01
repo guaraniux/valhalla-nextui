@@ -8360,7 +8360,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.6", apiVersion = 2 }
+    context.metadata = { version = "1.3.5-valhalla.7", apiVersion = 2 }
     context.INTRO_ICON = "https://diser.me/nextui/next.png"
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -11967,6 +11967,39 @@ return function(context)
 end
 end
 
+__modules["windows.Background"] = function(require)
+-- Propósito: Presenta un fondo opcional adaptado al tema sin modificar su paleta.
+return function(context)
+    local New = context.New
+    return function(scope)
+        local options = scope.o.Background
+        if type(options) ~= "table" or not options.Image then
+            return
+        end
+        local image = New("ImageLabel", {
+            Name = "BackgroundImage",
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            Image = context.imageSrc(options.Image),
+            ImageColor3 = options.Tint or "$Accent",
+            ImageTransparency = 1 - math.clamp(tonumber(options.Opacity) or 0.18, 0, 1),
+            ScaleType = Enum.ScaleType.Crop,
+            Active = false,
+            ZIndex = 0,
+            Parent = scope.content,
+        })
+        task.spawn(function()
+            local loaded = context.loadIcon(image, options.Image)
+            if not loaded and image.Parent then
+                image.Visible = false
+            end
+        end)
+        -- Nota: El color ya está enlazado mediante New; no se cambia ningún token del tema.
+        scope.win.BackgroundImage = image
+    end
+end
+end
+
 __modules["windows.Dialog"] = function(require)
 -- Propósito: Compone el diálogo modal de una ventana.
 return function(context)
@@ -13106,14 +13139,6 @@ return function(context)
             Parent = header,
         })
         local searchW = o.Search ~= false and (o.SearchWidth or 180) or 0
-        local headerTitle = Text(header, "", {
-            Position = UDim2.fromOffset(52, 0),
-            Size = UDim2.new(1, -(148 + searchW), 1, 0),
-            TextColor3 = "$Sub",
-            TextSize = 15,
-            RichText = true,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-        })
         if o.Collapsible ~= false then
             local cbtn = New("TextButton", {
                 AnchorPoint = Vector2.new(0, 0.5),
@@ -13234,7 +13259,6 @@ return function(context)
 
         scope.header = header
         scope.searchW = searchW
-        scope.headerTitle = headerTitle
         scope.content = content
     end
 end
@@ -13491,6 +13515,7 @@ return function(context)
     local loadIcon = context.loadIcon
     return function(scope)
         local gui = scope.gui
+        local options = type(scope.o.Intro) == "table" and scope.o.Intro or {}
         local win = scope.win
         local IntroFallbackIcons = { "lucide-sparkles", "lucide-zap", "lucide-star", "sparkles", "zap", "star" }
 
@@ -13498,8 +13523,12 @@ return function(context)
             pcall(function()
                 local edge, stageH = 12, 76
                 local iconSize = 76
-                local titleText = INTRO_TITLE
-                local subText = INTRO_SUBTITLE
+                local titleText = NextUI:ResolveText(options.Title or INTRO_TITLE)
+                local subText = NextUI:ResolveText(options.SubTitle or INTRO_SUBTITLE)
+                local iconSource = options.Icon
+                if iconSource == nil then
+                    iconSource = INTRO_ICON
+                end
                 local function fx(obj, props, t, style, dir)
                     TS
                         :Create(
@@ -13525,13 +13554,16 @@ return function(context)
                     BackgroundTransparency = 1,
                     ScaleType = Enum.ScaleType.Fit,
                     ImageTransparency = 1,
+                    ImageColor3 = options.Tint or Color3.new(1, 1, 1),
                     ZIndex = 3,
                     Parent = dim,
                 })
 
-                local hasIcon = loadIcon(icon, INTRO_ICON)
+                local hasIcon = iconSource ~= false and loadIcon(icon, iconSource)
                 if not hasIcon then
-                    warn("[NextUI] Intro icon could not be loaded: " .. tostring(INTRO_ICON))
+                    if iconSource ~= false then
+                        warn("[NextUI] Intro icon could not be loaded: " .. tostring(iconSource))
+                    end
                     for _, key in ipairs(IntroFallbackIcons) do
                         local id = IconAssets[key]
                         if type(id) == "string" then
@@ -13547,7 +13579,8 @@ return function(context)
                     iconSize, edge = 0, 0
                 end
 
-                local fullW = math.ceil(textWidth(titleText, 30, T.FontBlack)) + 6
+                local fullW = math.ceil(math.max(textWidth(titleText, 30, T.FontBlack), textWidth(subText, 14, T.Font)))
+                    + 6
                 local totalW = iconSize + edge + fullW
                 local startX = (totalW - iconSize) / 2
                 local tx = iconSize + edge
@@ -13630,7 +13663,9 @@ return function(context)
             end
         end
         task.spawn(function()
-            playIntro(gui)
+            if options.Enabled ~= false then
+                playIntro(gui)
+            end
             local waited = 0
             while not NextUI._iconsReady and waited < 10 do
                 task.wait(0.1)
@@ -13659,6 +13694,7 @@ return function(context)
     local installViewport = require("windows.Viewport")(context)
     local installSidebar = require("windows.Sidebar")(context)
     local installFrame = require("windows.Frame")(context)
+    local installBackground = require("windows.Background")(context)
     local installStars = require("windows.Stars")(context)
     local installInteraction = require("windows.Interaction")(context)
     local installHost = require("windows.popups.Host")(context)
@@ -13699,6 +13735,7 @@ return function(context)
         table.insert(self.Windows, win)
         installSidebar(scope)
         installFrame(scope)
+        installBackground(scope)
         installStars(scope)
         scope.setCollapsed(o.Collapsed == true or (o.Responsive ~= false and scope.startFit.X < 640), true)
         installInteraction(scope)
@@ -13807,66 +13844,6 @@ return function(context)
                 end)
             end
         end
-    end
-end
-end
-
-__modules["windows.navigation.Breadcrumbs"] = function(require)
--- Propósito: Actualiza el recorrido de pestaña y sección activa.
-return function(context)
-    local NextUI = context.NextUI
-    local TC = context.TC
-    local T = context.T
-    return function(scope)
-        local win = scope.win
-        local scale = scope.scale
-        local headerTitle = scope.headerTitle
-        local function richEsc(x)
-            return (tostring(x):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
-        end
-        local crumbTab, crumbSec = "", nil
-        local function renderCrumb()
-            if crumbSec then
-                local sub, txt = "#" .. T.Sub:ToHex(), "#" .. T.Text:ToHex()
-                headerTitle.Text = string.format(
-                    '<font color="%s">%s  &gt;</font>  <font color="%s">%s</font>',
-                    sub,
-                    richEsc(TC(crumbTab)),
-                    txt,
-                    richEsc(TC(crumbSec))
-                )
-            else
-                headerTitle.Text = richEsc(TC(crumbTab))
-            end
-        end
-        NextUI:_AddPaint(renderCrumb, headerTitle)
-        local function setCrumb(tabName, secName)
-            crumbTab, crumbSec = tabName, secName
-            renderCrumb()
-        end
-        local function updateCrumb(tab)
-            if win._current ~= tab or not tab._sections then
-                return
-            end
-            local top = tab._page.AbsolutePosition.Y + 6 * scale.Scale
-            local best, bestY
-            for _, sct in ipairs(tab._sections) do
-                local fr = sct.frame
-                if fr.Parent then
-                    local y = fr.AbsolutePosition.Y
-                    if y <= top and y + fr.AbsoluteSize.Y > top and (not bestY or y > bestY) then
-                        best, bestY = sct, y
-                    end
-                end
-            end
-            local name = best and best.title or nil
-            if name ~= crumbSec then
-                setCrumb(crumbTab, name)
-            end
-        end
-
-        scope.setCrumb = setCrumb
-        scope.updateCrumb = updateCrumb
     end
 end
 end
@@ -13983,11 +13960,7 @@ return function(context)
                 sectionId = co.TitleKey or co.Title,
                 tabId = tab._ctx.tabId,
             }
-            local sectionEntry
-            if co.Title then
-                sectionEntry = { frame = card, title = co.Title, ctx = sec._ctx }
-                table.insert(tab._sections, sectionEntry)
-            end
+            table.insert(tab._sectionContexts, sec._ctx)
             local header2, divider
             local secLabel
             local collapsible = (co.Title and co.Collapsible) and true or false
@@ -14199,9 +14172,6 @@ return function(context)
                 if secLabel then
                     secLabel.Text = co.TitleKey and translatedTitle or TC(translatedTitle)
                 end
-                if sectionEntry then
-                    sectionEntry.title = translatedTitle
-                end
                 sec._ctx.section = translatedTitle
             end
             Elements(sec, function()
@@ -14209,7 +14179,6 @@ return function(context)
             end)
             context.bindOption(card, co, "Title", function(title)
                 sec:SetTitle(title)
-                scope.updateCrumb(tab)
             end)
             return sec
         end
@@ -14250,8 +14219,6 @@ return function(context)
         local side = scope.side
         local content = scope.content
         local nextOrder = scope.nextOrder
-        local setCrumb = scope.setCrumb
-        local updateCrumb = scope.updateCrumb
         local installSections = require("windows.navigation.Sections")(context)
         function win:AddTab(a, icon, parent)
             if type(a) == "table" then
@@ -14356,14 +14323,8 @@ return function(context)
                 page.Position = UDim2.fromOffset(0, SUBH)
                 page.Size = UDim2.new(1, 0, 1, -SUBH)
             end
-            tab._sections = {}
+            tab._sectionContexts = {}
             Scroller(page)
-            page:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-                updateCrumb(tab)
-            end)
-            page:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(function()
-                updateCrumb(tab)
-            end)
             local full = New("Frame", {
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
@@ -14434,14 +14395,13 @@ return function(context)
                 for _, sub in ipairs(subs) do
                     sub._ctx.tabName = tostring(name) .. " > " .. tostring(sub._name)
                 end
-                for _, section in ipairs(tab._sections) do
-                    if section.ctx then
-                        section.ctx.tabName = tab._ctx.tabName
-                    end
+                for _, sectionContext in ipairs(tab._sectionContexts) do
+                    sectionContext.tabName = tab._ctx.tabName
                 end
-                local current = win._current
-                if current == tab or (current and current._parent == tab) then
-                    setCrumb(current == tab and name or (name .. " > " .. tostring(current._name)), nil)
+                for _, sub in ipairs(subs) do
+                    for _, sectionContext in ipairs(sub._sectionContexts) do
+                        sectionContext.tabName = sub._ctx.tabName
+                    end
                 end
             end
 
@@ -14470,10 +14430,6 @@ return function(context)
                     s._setPage(s == view)
                 end
                 win._current = view
-                setCrumb(view == tab and name or (tostring(name) .. " > " .. tostring(view._name)), nil)
-                task.defer(function()
-                    updateCrumb(view)
-                end)
                 paintBar()
             end
 
@@ -14653,7 +14609,6 @@ return function(context)
                 colR = colR,
                 columnCards = columnCards,
                 layoutColumns = layoutColumns,
-                updateCrumb = updateCrumb,
             })
             local default
             Elements(tab, function()
@@ -14687,7 +14642,7 @@ end
 end
 
 __modules["windows.Navigation"] = function(require)
--- Propósito: Compone categorías, pestañas y recorrido de navegación.
+-- Propósito: Compone categorías y pestañas de navegación.
 return function(context)
     local NextUI = context.NextUI
     return function(scope)
@@ -14707,7 +14662,6 @@ return function(context)
         end
 
         scope.nextOrder = nextOrder
-        require("windows.navigation.Breadcrumbs")(context)(scope)
         require("windows.navigation.Categories")(context)(scope)
         require("windows.navigation.Tabs")(context)(scope)
     end
@@ -15837,6 +15791,8 @@ __modules["windows.Sidebar"] = function(require)
 return function(context)
     local TC = context.TC
     local T = context.T
+    local textWidth = context.textWidth
+    local imageSrc = context.imageSrc
     local Players = context.Players
     local INTRO_ICON = context.INTRO_ICON
     local New = context.New
@@ -15926,23 +15882,54 @@ return function(context)
         })
         New("UIStroke", { Color = "$Accent", Transparency = 0.8, Thickness = 1, Parent = logoText })
         local logoFull = TC(o.Title or o.Name or "NextUI")
+        local versionLabel
+        if o.Version ~= nil and o.Version ~= false then
+            local version = "v" .. tostring(o.Version):gsub("^v", "")
+            local versionWidth = math.ceil(textWidth(version, context.fs(12), T.Font))
+            local titleWidth = math.min(
+                math.ceil(textWidth(logoFull, context.fs(22), o.LogoFont or T.FontBold)),
+                math.max(0, fullW - versionWidth - 38)
+            )
+            logoText.Size = UDim2.fromOffset(titleWidth, 64)
+            logoText.TextTruncate = Enum.TextTruncate.AtEnd
+            versionLabel = Text(logoClip, version, {
+                Name = "BrandVersion",
+                Position = UDim2.fromOffset(18 + titleWidth + 8, 0),
+                Size = UDim2.new(1, -(18 + titleWidth + 8 + 8), 1, 0),
+                TextSize = 12,
+                TextColor3 = "$Sub",
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+        end
+        local logoSource = o.Logo
+        if logoSource == nil then
+            logoSource = INTRO_ICON
+        end
+        local localLogo = type(logoSource) == "string" and not logoSource:match("^https?://")
+        local initialLogo = localLogo and imageSrc(logoSource) or ""
         local logoImg = New("ImageLabel", {
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
             Size = UDim2.fromOffset(36, 36),
+            Name = "BrandLogo",
+            Image = initialLogo,
+            ImageColor3 = o.Logo and "$Accent" or Color3.new(1, 1, 1),
             BackgroundTransparency = 1,
             ScaleType = Enum.ScaleType.Fit,
             Visible = false,
             Parent = logoClip,
         })
-        local logoImgOk = false
+        local logoImgOk = initialLogo ~= ""
         local function applyLogo()
             local showImg = collapsed and logoImgOk
             logoImg.Visible = showImg
             logoText.Visible = not showImg
         end
         task.spawn(function()
-            logoImgOk = loadIcon(logoImg, INTRO_ICON)
+            if logoSource == false then
+                return
+            end
+            logoImgOk = loadIcon(logoImg, logoSource)
             applyLogo()
         end)
 
@@ -16029,6 +16016,12 @@ return function(context)
                 logoText.TextXAlignment = Enum.TextXAlignment.Left
                 logoText.Position = UDim2.fromOffset(18, 0)
                 logoText.Size = UDim2.new(1, -18, 1, 0)
+            end
+            if versionLabel then
+                versionLabel.Visible = not collapsed
+            end
+            if versionLabel and not collapsed then
+                logoText.Size = UDim2.fromOffset(math.max(0, versionLabel.Position.X.Offset - 26), 64)
             end
             applyLogo()
             if profileInfo then

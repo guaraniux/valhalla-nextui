@@ -1,0 +1,37 @@
+# Presentación de ventanas
+
+Desde `1.3.5-valhalla.7`, la barra lateral admite versión y logo configurables. La cabecera del contenido conserva sus controles, pero no contiene breadcrumbs ni observa el scroll para mostrar secciones. Los contextos de pestaña y sección se conservan únicamente para búsqueda, traducciones y favoritos.
+
+## Opciones
+
+```lua
+local window = NextUI:CreateWindow({
+    Title = "Example",
+    Version = "1.0.0",
+    Logo = "rbxasset://local-logo.png",
+    Intro = {
+        Title = "Example",
+        SubTitle = "Custom subtitle",
+        Icon = "rbxasset://local-logo.png",
+        Tint = "$Accent",
+    },
+    Background = {
+        Image = "rbxasset://local-background.png",
+        Opacity = 0.22,
+    },
+})
+```
+
+`Version` aparece como `v1.0.0` junto al título y solo es visible con la barra expandida. Si se omite o vale `false`, no se crea esa etiqueta. Su distribución mide las fuentes escaladas y reserva espacio para la versión. Al colapsar se muestra el logo disponible; si no puede cargarse, se conserva la inicial del título.
+
+`Logo` admite las fuentes existentes del cargador: URI, ID o URL. `Logo = false` evita el recurso predeterminado. La aplicación resuelve sus archivos locales mediante las APIs de su entorno y entrega una URI a la biblioteca; NextUI no escribe ni publica esos recursos propios.
+
+`Intro.Title` y `SubTitle` aceptan texto o descriptores `Message`. `Icon` reemplaza la imagen; `Icon = false` conserva la alternativa de iconos integrada. `Tint` admite un color o token de tema. `Enabled = false` omite la introducción. Los valores omitidos conservan la presentación predeterminada. La anchura considera título y subtítulo para evitar recortar el texto nuevo. La secuencia de efectos, tiempos y curvas se mantiene.
+
+`Background.Image` crea una capa decorativa detrás de los contenidos. Usa `Crop`, no captura entrada y respeta el recorte del contenedor. `Opacity` se limita al intervalo 0–1 y vale `0.18` por defecto. `Tint` vale `$Accent` por defecto y se actualiza con el tema. La imagen no modifica los tokens de la paleta ni las propiedades de los controles. Sin `Background.Image`, no se crea la capa.
+
+## Responsabilidades y verificación
+
+`windows/Sidebar` compone nombre, versión y logo; `windows/Intro` presenta las opciones mediante sus efectos existentes; `windows/Background` dibuja la imagen adaptada al tema. `windows/navigation/Tabs` y `Sections` mantienen contextos de búsqueda sin rastrear secciones por scroll.
+
+`tests/Branding.luau` comprueba PC/móvil, visibilidad al colapsar, fondo en los doce temas y una traza de tweens obtenida de `.6`. La traza conserva clases de objetos, propiedades animadas, duración y curvas. La referencia de composición `.7` se revisó contra `.6`: solo cambian las etiquetas retiradas de breadcrumbs y el nombre interno de los nodos de logo. Las pruebas son locales y utilizan servicios simulados.
