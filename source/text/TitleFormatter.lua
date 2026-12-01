@@ -27,6 +27,9 @@ return function(context)
         ["if"] = true,
     }
     local function TC(s)
+        if type(s) == "table" and s.__nextUIText then
+            return s
+        end
         s = tostring(s == nil and "" or s)
         if NextUI.TitleCase == false then
             return s

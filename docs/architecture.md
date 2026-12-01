@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.5`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.6`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -17,7 +17,9 @@ Versión `1.3.5-valhalla.5`, contrato público `2`. El punto de entrada obtiene 
 | `core/Registry` | Retirar referencias visuales destruidas |
 | `core/Lifecycle` | Liberar recursos y permitir reintentos de cierre |
 | `appearance/Palette` | Definir colores, orden y fuentes iniciales |
-| `localization/Localizer` | Proteger y resolver el traductor inyectado |
+| `localization/Localizer` | Conectar el proveedor y proteger la resolución de textos |
+| `localization/Bindings` | Enlazar propiedades y metadatos y liberar sus observadores |
+| `locales/es`, `locales/en` | Definir los textos nativos por idioma |
 | `text/TitleFormatter` | Aplicar la política de capitalización |
 | `text/Metrics` | Medir texto |
 | `rendering/Instances` | Construir instancias visuales enlazadas al tema |
@@ -70,3 +72,7 @@ El scope comparte referencias estables a GUI, contenedores y funciones. El estad
 `python tools/check.py` verifica que el bundle corresponda a las fuentes y ejecuta las pruebas de contratos y composición. La referencia no representa una captura de píxeles ni sustituye una revisión en ejecutores reales. Un cambio visual intencional debe revisar y actualizar la referencia de forma explícita.
 
 `tests/NativeFeatures.luau` verifica APIs de identidad, alternativas ante fallos, texto UTF-8, caché, traducción inmediata del indicador, condiciones verdaderas y falsas, setters silenciosos, perfiles, búsqueda y liberación de observadores. Las funciones nuevas son opcionales y conservan la referencia visual anterior.
+
+## Localización reactiva
+
+La aplicación conserva la autoridad de idioma desde el arranque. La biblioteca registra sus catálogos en el proveedor y construye vínculos declarativos. Las primitivas visuales resuelven descriptores; los componentes mantienen metadatos de búsqueda, ayudas y navegación. Las claves de favoritos de controles declarativos usan identidad estable. Los textos de marca y cierre del producto se reciben mediante opciones de diálogo. El contrato se detalla en [localización](localization.md).

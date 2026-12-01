@@ -53,17 +53,17 @@ return function(context)
         })
         local buttonTip = attachTip(btnLabel, TC(o.Title or o.Name or ""), false, NextUI.ButtonTipLength)
         attachBadge(btnLabel, badge, 12, d and 19 or h / 2)
-        local searchEntry = index(o.Title or o.Name, o.Description, f)
+        local searchEntry = index(o.Title or o.Name, o.Description, f, o.TitleKey and (o.Flag or o.TitleKey))
         if d then
             attachTip(
-                Text(f, o.Description, {
+                Text(f, context.optionText(o, "Description"), {
                     Position = UDim2.fromOffset(12, 32),
                     Size = UDim2.new(1, -44, 0, 16),
                     TextSize = 12,
                     TextColor3 = "$Sub",
                     TextTruncate = Enum.TextTruncate.AtEnd,
                 }),
-                o.Description,
+                context.optionText(o, "Description"),
                 true
             )
         end
@@ -79,7 +79,7 @@ return function(context)
 
         local obj, loading, auto = {}, false, false
         function obj:SetTitle(title)
-            local translatedTitle = TC(tostring(title or ""))
+            local translatedTitle = o.TitleKey and tostring(title or "") or TC(tostring(title or ""))
             o.Title = tostring(title or "")
             btnLabel.Text = translatedTitle
             buttonTip.text = translatedTitle
@@ -200,6 +200,14 @@ return function(context)
         if o.Loading then
             obj:SetLoading(true)
         end
+        context.bindOption(f, o, "Title", function(title)
+            obj:SetTitle(title)
+        end)
+        context.bindOption(f, o, "Description", function(description)
+            if searchEntry then
+                searchEntry.desc = description
+            end
+        end)
         lockable(f, o, obj)
         return obj
     end

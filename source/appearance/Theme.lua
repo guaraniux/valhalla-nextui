@@ -552,7 +552,7 @@ return function(context)
             Tween(sc, { Scale = 1 }, 0.14)
             local title = Text(
                 panel,
-                NextUI:Localize("customThemesTitle", "Custom themes"),
+                NextUI:Message("ui.customThemesTitle", "Custom themes"),
                 { Size = UDim2.new(1, 0, 0, 24), Font = T.FontBold, TextSize = 12, TextColor3 = "$Sub", ZIndex = 32 }
             )
             Pad(8, 0, 0, 0).Parent = title
@@ -595,7 +595,7 @@ return function(context)
                     end
                     Text(
                         item,
-                        NextUI:Localize("themeNames." .. name, name),
+                        NextUI:Message("ui.themeNames." .. name, name),
                         { Position = UDim2.fromOffset(58, 0), Size = UDim2.new(1, -80, 1, 0), ZIndex = 33 }
                     )
                     local check = Icon(item, "check", 14, "Accent", {

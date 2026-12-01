@@ -32,6 +32,9 @@ return function(context)
         local updateCrumb = scope.updateCrumb
         local installSections = require("windows.navigation.Sections")(context)
         function win:AddTab(a, icon, parent)
+            if type(a) == "table" then
+                a = context.localizeOptions(a)
+            end
             local name = type(a) == "table" and (a.Title or a.Name) or a
             if type(a) == "table" then
                 icon = a.Icon
@@ -42,6 +45,8 @@ return function(context)
             tab._ctx = {
                 win = win,
                 tab = tab,
+                tabId = (parent and (tostring(parent._ctx.tabId) .. ">") or "")
+                    .. tostring(type(a) == "table" and a.TitleKey or name),
                 tabName = parent and (tostring(parent._name) .. " > " .. tostring(name)) or name,
             }
             local btn = New("TextButton", {
@@ -200,7 +205,7 @@ return function(context)
                 name = tostring(title or "")
                 tab._name = name
                 tab._ctx.tabName = parent and (tostring(parent._name) .. " > " .. name) or name
-                plainText = TC(name)
+                plainText = type(a) == "table" and a.TitleKey and name or TC(name)
                 firstChar = (plainText:match("^" .. utf8.charpattern) or "?"):upper()
                 label.Text = tipEntry.cut and firstChar or plainText
                 tipEntry.text = plainText
@@ -426,6 +431,7 @@ return function(context)
                 colR = colR,
                 columnCards = columnCards,
                 layoutColumns = layoutColumns,
+                updateCrumb = updateCrumb,
             })
             local default
             Elements(tab, function()
@@ -440,6 +446,11 @@ return function(context)
                 return createCard(co)
             end
 
+            if type(a) == "table" then
+                context.bindOption(btn, a, "Title", function(title)
+                    tab:SetTitle(title)
+                end)
+            end
             if parent then
                 return tab
             end

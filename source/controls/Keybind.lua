@@ -47,6 +47,10 @@ return function(context)
             paint()
         end
 
+        context.bindOption(f, o, "ListeningText", function(text)
+            obj:SetListeningText(text)
+        end)
+        NextUI:BindLocalization(f, paint)
         function obj:Set(k, silent)
             if k == nil and o.Required then
                 k = o.Default

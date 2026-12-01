@@ -59,12 +59,13 @@ return function(context)
             ZIndex = 1,
             Parent = box,
         })
-        local placeholder = Text(box, o.Placeholder or "Select...", {
-            Size = UDim2.new(1, -24, 0, 26),
-            TextColor3 = "$Sub",
-            TextSize = 12,
-            ZIndex = 2,
-        })
+        local placeholder =
+            Text(box, context.optionText(o, "Placeholder", NextUI:Message("ui.selectPlaceholder", "Select...")), {
+                Size = UDim2.new(1, -24, 0, 26),
+                TextColor3 = "$Sub",
+                TextSize = 12,
+                ZIndex = 2,
+            })
         local arrow = Icon(box, "chevron-down", 12, "Sub", {
             AnchorPoint = Vector2.new(1, 0),
             Position = UDim2.new(1, 0, 0, 7),

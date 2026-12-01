@@ -46,7 +46,7 @@ return function(context)
             Tween(sc, { Scale = 1 }, 0.14)
             local title = Text(
                 pop,
-                NextUI:Localize("themeTitle", "Theme"),
+                NextUI:Message("ui.themeTitle", "Theme"),
                 { Size = UDim2.new(1, 0, 0, 24), Font = T.FontBold, TextSize = 12, TextColor3 = "$Sub", ZIndex = 32 }
             )
             Pad(8, 0, 0, 0).Parent = title
@@ -104,7 +104,7 @@ return function(context)
                     end
                     Text(
                         item,
-                        NextUI:Localize("themeNames." .. name, name),
+                        NextUI:Message("ui.themeNames." .. name, name),
                         { Position = UDim2.fromOffset(58, 0), Size = UDim2.new(1, -86, 1, 0), ZIndex = 33 }
                     )
                     if active then
@@ -154,7 +154,7 @@ return function(context)
             )
             Text(
                 glassRow,
-                NextUI:Localize("glass", "Glass"),
+                NextUI:Message("ui.glass", "Glass"),
                 { Position = UDim2.fromOffset(36, 0), Size = UDim2.new(1, -90, 1, 0), ZIndex = 33 }
             )
             local gTrack = New("Frame", {

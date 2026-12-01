@@ -17,8 +17,9 @@ return function(context)
             BackgroundColor3 = "$Element",
             Parent = getParent(),
         }, { Corner(5), Stroke("Border", 0.3), Pad(12, 10, 12, 12), List(4) })
-        local title = Text(f, TC(o.Title or ""), { Size = UDim2.new(1, 0, 0, 18), Font = T.FontBold })
-        local body = Text(f, o.Content or "", {
+        local title =
+            Text(f, TC(context.optionText(o, "Title", "")), { Size = UDim2.new(1, 0, 0, 18), Font = T.FontBold })
+        local body = Text(f, context.optionText(o, "Content", ""), {
             Size = UDim2.new(1, 0, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             TextWrapped = true,

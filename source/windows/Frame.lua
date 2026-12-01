@@ -109,7 +109,11 @@ return function(context)
             cbtn.MouseButton1Click:Connect(function()
                 setCollapsed(not scope.isCollapsed())
             end)
-            table.insert(NextUI._tips, { label = cbtn, text = "Collapse Sidebar", cut = true })
+            local collapseTip = { label = cbtn, text = "Collapse Sidebar", cut = true }
+            table.insert(NextUI._tips, collapseTip)
+            NextUI:BindLocalization(cbtn, function()
+                collapseTip.text = NextUI:Localize("collapseSidebar", "Collapse Sidebar")
+            end)
         end
 
         local content = New("Frame", {
@@ -144,7 +148,7 @@ return function(context)
             "Frame",
             { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "$Border", BorderSizePixel = 0, Parent = footer }
         )
-        local footerSubtitleLabel = Text(footer, o.SubTitle or "", {
+        local footerSubtitleLabel = Text(footer, context.optionText(o, "SubTitle", ""), {
             Size = UDim2.fromScale(1, 1),
             TextXAlignment = Enum.TextXAlignment.Center,
             TextColor3 = "$Sub",

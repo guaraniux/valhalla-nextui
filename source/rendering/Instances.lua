@@ -15,6 +15,8 @@ return function(context)
         local raw = props and props.RawSize
         for k, v in pairs(props or {}) do
             if k == "RawSize" or k == "GlassKey" then
+            elseif type(v) == "table" and v.__nextUIText then
+                context.bindText(o, k, v)
             elseif k == "TextSize" and type(v) == "number" and not raw then
                 o[k] = fs(v)
             elseif type(v) == "string" and v:sub(1, 1) == "$" and k:find("Color") then

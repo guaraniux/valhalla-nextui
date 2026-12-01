@@ -30,7 +30,7 @@ end
 
 local library = luau.load(fs.readFile("dist/nextui.lua"), { environment = env, injectGlobals = true })()
 assert(library.ApiVersion == 2)
-assert(library.Version == "1.3.5-valhalla.5")
+assert(library.Version == "1.3.5-valhalla.6")
 assert(library._localizer == nil)
 library:SetLocalizer(function(key)
     return "ES:" .. key
@@ -151,8 +151,9 @@ local keybindContext = {
         return 40
     end,
     row = function()
-        return {}
+        return { Destroying = signal }
     end,
+    bindOption = function() end,
     head = function()
         return {}, function() end
     end,

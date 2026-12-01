@@ -79,9 +79,9 @@ return function(context)
             end
             if multi then
                 local r = result()
-                shown.Text = #r > 0 and table.concat(r, ", ") or "None"
+                shown.Text = #r > 0 and table.concat(r, ", ") or NextUI:Localize("none", "None")
             else
-                shown.Text = cur and tostring(cur) or "None"
+                shown.Text = cur and tostring(cur) or NextUI:Localize("none", "None")
             end
         end
         local function fire(silent)
@@ -214,7 +214,11 @@ return function(context)
                     Size = UDim2.new(1, -32, 1, 0),
                     BackgroundTransparency = 1,
                     Text = "",
-                    PlaceholderText = "Search...",
+                    PlaceholderText = context.optionText(
+                        o,
+                        "Placeholder",
+                        NextUI:Message("ui.searchPlaceholder", "Search...")
+                    ),
                     PlaceholderColor3 = "$Sub",
                     Font = T.Font,
                     TextSize = 11,
@@ -274,13 +278,18 @@ return function(context)
                     choose(v)
                 end)
             end
-            local empty = Text(list, #values == 0 and "No items" or "No matches", {
-                Size = UDim2.new(1, 0, 0, 26),
-                TextColor3 = "$Sub",
-                TextSize = 12,
-                LayoutOrder = 99999,
-                Visible = #values == 0,
-            })
+            local empty = Text(
+                list,
+                #values == 0 and NextUI:Message("ui.noItems", "No items")
+                    or NextUI:Message("ui.noMatches", "No matches"),
+                {
+                    Size = UDim2.new(1, 0, 0, 26),
+                    TextColor3 = "$Sub",
+                    TextSize = 12,
+                    LayoutOrder = 99999,
+                    Visible = #values == 0,
+                }
+            )
             Pad(10, 0, 0, 0).Parent = empty
 
             local function applyFilter(q)
@@ -380,6 +389,7 @@ return function(context)
                 NextUI._toggleDrop(f)
             end
         )
+        NextUI:BindLocalization(f, paint)
         NextUI:_AddPaint(paint, f)
         paint()
         register(o.Flag, obj, multi and {} or nil)

@@ -13,6 +13,7 @@ return function(context)
     local safe = context.safe
     return function(win, main)
         function win:Dialog(d)
+            d = context.localizeOptions(d)
             local ov = New("TextButton", {
                 Size = UDim2.fromScale(1, 1),
                 BackgroundColor3 = Color3.new(0, 0, 0),
@@ -32,8 +33,12 @@ return function(context)
                 GlassKey = "Popup",
                 Parent = ov,
             }, { Corner(6), Stroke("Border", 0), Pad(18, 16, 18, 16), List(10) })
-            Text(card, TC(d.Title or "Dialog"), { Size = UDim2.new(1, 0, 0, 22), Font = T.FontBold, TextSize = 16 })
-            Text(card, d.Content or "", {
+            Text(
+                card,
+                TC(context.optionText(d, "Title", context.NextUI:Message("ui.dialog", "Dialog"))),
+                { Size = UDim2.new(1, 0, 0, 22), Font = T.FontBold, TextSize = 16 }
+            )
+            Text(card, context.optionText(d, "Content", ""), {
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
                 TextWrapped = true,
@@ -51,11 +56,21 @@ return function(context)
                     BackgroundColor3 = "$Card",
                     Parent = crow,
                 })
-                Text(crow, TC(d.Check.Title or "Don't ask again"), {
-                    Position = UDim2.fromOffset(28, 0),
-                    Size = UDim2.new(1, -28, 1, 0),
-                    TextColor3 = "$Sub",
-                })
+                Text(
+                    crow,
+                    TC(
+                        context.optionText(
+                            d.Check,
+                            "Title",
+                            context.NextUI:Message("ui.dontAskAgain", "Don't ask again")
+                        )
+                    ),
+                    {
+                        Position = UDim2.fromOffset(28, 0),
+                        Size = UDim2.new(1, -28, 1, 0),
+                        TextColor3 = "$Sub",
+                    }
+                )
                 paintCheck(checked)
                 New(
                     "TextButton",
@@ -79,12 +94,12 @@ return function(context)
                     ov:Destroy()
                 end)
             end
-            for _, b in ipairs(d.Buttons or { { Title = "OK", Primary = true } }) do
+            for _, b in ipairs(d.Buttons or { { Title = context.NextUI:Message("ui.ok", "OK"), Primary = true } }) do
                 local btn = New("TextButton", {
                     Size = UDim2.fromOffset(92, 32),
                     BackgroundColor3 = b.Primary and "$Accent" or "$Element",
                     AutoButtonColor = false,
-                    Text = TC(b.Title or "OK"),
+                    Text = TC(context.optionText(b, "Title", context.NextUI:Message("ui.ok", "OK"))),
                     Font = T.FontBold,
                     TextSize = 12,
                     TextColor3 = b.Primary and "$OnAccent" or "$Text",

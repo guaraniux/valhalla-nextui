@@ -27,6 +27,7 @@ return function(context)
         local layoutColumns = scope.layoutColumns
         local counter = 0
         local function createCard(co)
+            co = context.localizeOptions(co)
             local target
             if co.Side == "Full" then
                 target = full
@@ -51,7 +52,14 @@ return function(context)
                 layoutColumns()
             end
             local sec = {}
-            sec._ctx = { win = win, tab = tab, tabName = tab._ctx.tabName, section = co.Title }
+            sec._ctx = {
+                win = win,
+                tab = tab,
+                tabName = tab._ctx.tabName,
+                section = co.Title,
+                sectionId = co.TitleKey or co.Title,
+                tabId = tab._ctx.tabId,
+            }
             local sectionEntry
             if co.Title then
                 sectionEntry = { frame = card, title = co.Title, ctx = sec._ctx }
@@ -61,7 +69,9 @@ return function(context)
             local secLabel
             local collapsible = (co.Title and co.Collapsible) and true or false
             local collapseKey = collapsible
-                    and (co.CollapseFlag or ("section:" .. tostring(tab._ctx.tabName) .. ":" .. tostring(co.Title)))
+                    and (co.CollapseFlag or ("section:" .. tostring(co.TitleKey and tab._ctx.tabId or tab._ctx.tabName) .. ":" .. tostring(
+                        co.TitleKey or co.Title
+                    )))
                 or nil
             local arrow, setCollapsed
             if co.Title then
@@ -264,7 +274,7 @@ return function(context)
             function sec:SetTitle(title)
                 local translatedTitle = tostring(title or "")
                 if secLabel then
-                    secLabel.Text = TC(translatedTitle)
+                    secLabel.Text = co.TitleKey and translatedTitle or TC(translatedTitle)
                 end
                 if sectionEntry then
                     sectionEntry.title = translatedTitle
@@ -273,6 +283,10 @@ return function(context)
             end
             Elements(sec, function()
                 return body
+            end)
+            context.bindOption(card, co, "Title", function(title)
+                sec:SetTitle(title)
+                scope.updateCrumb(tab)
             end)
             return sec
         end

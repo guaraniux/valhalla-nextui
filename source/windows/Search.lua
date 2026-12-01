@@ -24,11 +24,12 @@ return function(context)
         local content = scope.content
         local searchW = scope.searchW
         local searchBox
-        NextUI:On("LocalizationChanged", function()
+        local disconnectLocalization = NextUI:On("LocalizationChanged", function()
             if searchBox and searchBox.Parent then
                 searchBox.PlaceholderText = NextUI:Localize("searchPlaceholder", "Search...")
             end
         end)
+        connect(main.Destroying, disconnectLocalization)
         if o.Search ~= false then
             local boxStroke = Stroke("Border", 0.3)
             local collapsedW = 30
@@ -112,7 +113,7 @@ return function(context)
                     expanded = want
                     Tween(box, { Size = UDim2.fromOffset(expanded and searchW or collapsedW, 30) }, 0.22)
                 end
-                searchBox.PlaceholderText = expanded and "Search..." or ""
+                searchBox.PlaceholderText = expanded and NextUI:Localize("searchPlaceholder", "Search...") or ""
                 clear.Visible = expanded and searchBox.Text ~= ""
                 hint.Visible = expanded and searchBox.Text == "" and not searchBox:IsFocused()
             end
@@ -289,7 +290,7 @@ return function(context)
                     end
                 end
                 if n == 0 then
-                    Text(results, 'No results for "' .. raw .. '"', {
+                    Text(results, NextUI:Message("ui.searchNoResults", 'No results for "{query}"', { query = raw }), {
                         Size = UDim2.new(1, 0, 0, 30),
                         TextColor3 = "$Sub",
                         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -299,6 +300,8 @@ return function(context)
                 end
             end
 
+            local disconnectResults = NextUI:On("LocalizationChanged", refresh)
+            connect(searchBox.Destroying, disconnectResults)
             local swallowUntil = 0
             searchBox:GetPropertyChangedSignal("Text"):Connect(function()
                 if os.clock() < swallowUntil and searchBox.Text == "/" then

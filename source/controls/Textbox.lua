@@ -26,7 +26,7 @@ return function(context)
             Size = UDim2.new(1, -16, 1, 0),
             BackgroundTransparency = 1,
             Text = o.Default or "",
-            PlaceholderText = o.Placeholder or "Type here",
+            PlaceholderText = context.optionText(o, "Placeholder", NextUI:Message("ui.typeHere", "Type here")),
             PlaceholderColor3 = "$Sub",
             TextColor3 = "$Text",
             Font = T.Font,

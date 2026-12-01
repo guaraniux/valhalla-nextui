@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.3.5-valhalla.6
+
+- Proveedor compartido mediante `SetLocalization`, compatible con `SetLocalizer`.
+- Catálogos nativos español e inglés separados del producto, sin descargas adicionales.
+- Claves declarativas y descriptores reactivos en controles, navegación, pie, diálogos y paneles.
+- Actualización de búsqueda y tooltips sin modificar flags ni ejecutar callbacks de negocio.
+- IDs estables y migración de favoritos de controles localizados.
+- Traducción de ConfigManager, placeholders, estados vacíos, favoritos y modos visuales nativos.
+- Registro de vínculos ordenado, errores aislados y limpieza de owners separados de la GUI.
+- Pruebas de cobertura de claves, parámetros, cambio de idioma y paneles abiertos.
+- API 2 y referencia de composición PC/móvil anterior conservadas.
+
 ## 1.3.5-valhalla.5
 
 - Detección nativa de nombre y versión del ejecutor con `GetExecutorInfo`, alternativas protegidas y caché.

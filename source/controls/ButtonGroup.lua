@@ -29,7 +29,12 @@ return function(context)
                 value, title = item, item
             end
             if value ~= nil then
-                table.insert(values, { Value = value, Title = tostring(title or value) })
+                table.insert(values, {
+                    Value = value,
+                    Title = tostring(title or value),
+                    TitleKey = type(item) == "table" and item.TitleKey or nil,
+                    TitleValues = type(item) == "table" and item.TitleValues or nil,
+                })
                 valueIndexes[value] = #values
             end
         end
@@ -110,7 +115,7 @@ return function(context)
                 Position = UDim2.new(0, 8, 0.5, -6),
                 ZIndex = 3,
             })
-            local label = Text(button, TC(item.Title), {
+            local label = Text(button, TC(context.optionText(item, "Title")), {
                 Size = UDim2.fromScale(1, 1),
                 TextXAlignment = Enum.TextXAlignment.Center,
                 TextSize = 12,
@@ -134,7 +139,7 @@ return function(context)
             end)
         end
 
-        local searchEntry = index(title, o.Description, holder)
+        local searchEntry = index(title, o.Description, holder, o.TitleKey and (o.Flag or o.TitleKey))
         local setVisible = bindVisibility(holder, o.VisibleWhen, searchEntry)
         function obj:Set(value, silent)
             if not valueIndexes[value] then
@@ -154,7 +159,7 @@ return function(context)
             return selected
         end
         function obj:SetTitle(title)
-            local translatedTitle = TC(tostring(title or ""))
+            local translatedTitle = o.TitleKey and tostring(title or "") or TC(tostring(title or ""))
             if not titleLabel then
                 titleLabel = Text(
                     holder,
@@ -171,6 +176,9 @@ return function(context)
         function obj:SetVisible(visible)
             setVisible(visible)
         end
+        context.bindOption(holder, o, "Title", function(title)
+            obj:SetTitle(title)
+        end)
         NextUI:_AddPaint(function()
             paint(true)
         end, f)

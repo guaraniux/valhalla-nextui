@@ -16,7 +16,7 @@ return function(context)
         local openPanel, switchRow = popup.open, popup.switchRow
         local function openSettings()
             openPanel(350, function(pop)
-                local title = Text(pop, NextUI:Localize("settingsTitle", "Settings"), {
+                local title = Text(pop, NextUI:Message("ui.settingsTitle", "Settings"), {
                     Size = UDim2.new(1, 0, 0, 24),
                     Font = T.FontBold,
                     TextSize = 12,
@@ -80,7 +80,7 @@ return function(context)
                         end
                         Text(
                             item,
-                            NextUI:Localize("themeNames." .. name, name),
+                            NextUI:Message("ui.themeNames." .. name, name),
                             { Position = UDim2.fromOffset(58, 0), Size = UDim2.new(1, -86, 1, 0), ZIndex = 33 }
                         )
                         local check = Icon(item, "check", 14, "Accent", {
@@ -117,18 +117,18 @@ return function(context)
                 end
 
                 local paintAll
-                local pGlass = switchRow(pop, "layers", NextUI:Localize("glass", "Glass"), 2, function()
+                local pGlass = switchRow(pop, "layers", NextUI:Message("ui.glass", "Glass"), 2, function()
                     return NextUI._glassEnabled
                 end, function()
                     NextUI:SetGlass(not NextUI._glassEnabled)
                 end)
-                local pBlur = switchRow(pop, "droplet", NextUI:Localize("glassBlur", "Glass Blur"), 3, function()
+                local pBlur = switchRow(pop, "droplet", NextUI:Message("ui.glassBlur", "Glass Blur"), 3, function()
                     return NextUI.GlassBlur ~= false
                 end, function()
                     NextUI:SetGlassBlur(not (NextUI.GlassBlur ~= false))
                     paintAll()
                 end)
-                local pKeys = switchRow(pop, "keyboard", NextUI:Localize("keybindList", "Keybind List"), 4, function()
+                local pKeys = switchRow(pop, "keyboard", NextUI:Message("ui.keybindList", "Keybind List"), 4, function()
                     local k = NextUI.KeybindList
                     return k ~= nil and not k._dead and k.Visible
                 end, function()
@@ -171,7 +171,7 @@ return function(context)
                     "Accent",
                     { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 33 }
                 )
-                Text(dc, NextUI:Localize("copyDiscordInvite", "Copy Discord Invite"), {
+                Text(dc, NextUI:Message("ui.copyDiscordInvite", "Copy Discord Invite"), {
                     Position = UDim2.fromOffset(36, 0),
                     Size = UDim2.new(1, -48, 1, 0),
                     TextColor3 = "$Accent",

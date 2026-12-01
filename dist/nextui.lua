@@ -1133,7 +1133,7 @@ return function(context)
             Tween(sc, { Scale = 1 }, 0.14)
             local title = Text(
                 panel,
-                NextUI:Localize("customThemesTitle", "Custom themes"),
+                NextUI:Message("ui.customThemesTitle", "Custom themes"),
                 { Size = UDim2.new(1, 0, 0, 24), Font = T.FontBold, TextSize = 12, TextColor3 = "$Sub", ZIndex = 32 }
             )
             Pad(8, 0, 0, 0).Parent = title
@@ -1176,7 +1176,7 @@ return function(context)
                     end
                     Text(
                         item,
-                        NextUI:Localize("themeNames." .. name, name),
+                        NextUI:Message("ui.themeNames." .. name, name),
                         { Position = UDim2.fromOffset(58, 0), Size = UDim2.new(1, -80, 1, 0), ZIndex = 33 }
                     )
                     local check = Icon(item, "check", 14, "Accent", {
@@ -1381,17 +1381,17 @@ return function(context)
         })
         local buttonTip = attachTip(btnLabel, TC(o.Title or o.Name or ""), false, NextUI.ButtonTipLength)
         attachBadge(btnLabel, badge, 12, d and 19 or h / 2)
-        local searchEntry = index(o.Title or o.Name, o.Description, f)
+        local searchEntry = index(o.Title or o.Name, o.Description, f, o.TitleKey and (o.Flag or o.TitleKey))
         if d then
             attachTip(
-                Text(f, o.Description, {
+                Text(f, context.optionText(o, "Description"), {
                     Position = UDim2.fromOffset(12, 32),
                     Size = UDim2.new(1, -44, 0, 16),
                     TextSize = 12,
                     TextColor3 = "$Sub",
                     TextTruncate = Enum.TextTruncate.AtEnd,
                 }),
-                o.Description,
+                context.optionText(o, "Description"),
                 true
             )
         end
@@ -1407,7 +1407,7 @@ return function(context)
 
         local obj, loading, auto = {}, false, false
         function obj:SetTitle(title)
-            local translatedTitle = TC(tostring(title or ""))
+            local translatedTitle = o.TitleKey and tostring(title or "") or TC(tostring(title or ""))
             o.Title = tostring(title or "")
             btnLabel.Text = translatedTitle
             buttonTip.text = translatedTitle
@@ -1528,6 +1528,14 @@ return function(context)
         if o.Loading then
             obj:SetLoading(true)
         end
+        context.bindOption(f, o, "Title", function(title)
+            obj:SetTitle(title)
+        end)
+        context.bindOption(f, o, "Description", function(description)
+            if searchEntry then
+                searchEntry.desc = description
+            end
+        end)
         lockable(f, o, obj)
         return obj
     end
@@ -1566,7 +1574,12 @@ return function(context)
                 value, title = item, item
             end
             if value ~= nil then
-                table.insert(values, { Value = value, Title = tostring(title or value) })
+                table.insert(values, {
+                    Value = value,
+                    Title = tostring(title or value),
+                    TitleKey = type(item) == "table" and item.TitleKey or nil,
+                    TitleValues = type(item) == "table" and item.TitleValues or nil,
+                })
                 valueIndexes[value] = #values
             end
         end
@@ -1647,7 +1660,7 @@ return function(context)
                 Position = UDim2.new(0, 8, 0.5, -6),
                 ZIndex = 3,
             })
-            local label = Text(button, TC(item.Title), {
+            local label = Text(button, TC(context.optionText(item, "Title")), {
                 Size = UDim2.fromScale(1, 1),
                 TextXAlignment = Enum.TextXAlignment.Center,
                 TextSize = 12,
@@ -1671,7 +1684,7 @@ return function(context)
             end)
         end
 
-        local searchEntry = index(title, o.Description, holder)
+        local searchEntry = index(title, o.Description, holder, o.TitleKey and (o.Flag or o.TitleKey))
         local setVisible = bindVisibility(holder, o.VisibleWhen, searchEntry)
         function obj:Set(value, silent)
             if not valueIndexes[value] then
@@ -1691,7 +1704,7 @@ return function(context)
             return selected
         end
         function obj:SetTitle(title)
-            local translatedTitle = TC(tostring(title or ""))
+            local translatedTitle = o.TitleKey and tostring(title or "") or TC(tostring(title or ""))
             if not titleLabel then
                 titleLabel = Text(
                     holder,
@@ -1708,6 +1721,9 @@ return function(context)
         function obj:SetVisible(visible)
             setVisible(visible)
         end
+        context.bindOption(holder, o, "Title", function(title)
+            obj:SetTitle(title)
+        end)
         NextUI:_AddPaint(function()
             paint(true)
         end, f)
@@ -1840,7 +1856,7 @@ return function(context)
             ClearTextOnFocus = false,
             Parent = hexFrame,
         })
-        Text(f, "Rainbow", {
+        Text(f, NextUI:Message("ui.rainbow", "Rainbow"), {
             AnchorPoint = Vector2.new(1, 0),
             Position = UDim2.new(1, -46, 0, h + 135),
             Size = UDim2.fromOffset(70, 18),
@@ -2402,14 +2418,18 @@ return function(context)
     function self:AddConfigManager(o)
         o = o or {}
         local list = self:AddDropdown({
+            TitleKey = o.TitleKey or (not o.Title and "ui.config.title"),
             Title = o.Title or "Config",
+            DescriptionKey = o.DescriptionKey or (not o.Description and "ui.config.description"),
             Description = o.Description or "Saved configs in your workspace",
             Flag = o.Flag or "_config_select",
             Values = NextUI:ListConfigs(),
         })
         table.insert(NextUI._configLists, list)
         local nameBox = self:AddTextbox({
+            TitleKey = "ui.config.newName",
             Title = "New config name",
+            DescriptionKey = "ui.config.nameHint",
             Description = "Existing names get (1), (2) and so on",
             Flag = (o.Flag and (o.Flag .. "_name")) or "_config_name",
             Placeholder = "my config",
@@ -2417,26 +2437,36 @@ return function(context)
         local function selected()
             local name = list:Get()
             if not name then
-                NextUI:Warning("No config", "Select a config first.")
+                NextUI:Warning(
+                    NextUI:Localize("config.noConfig", "No config"),
+                    NextUI:Localize("config.selectFirst", "Select a config first.")
+                )
             end
             return name
         end
 
         self:AddButton({
+            TitleKey = "ui.config.save",
             Title = "Save config",
+            DescriptionKey = "ui.config.saveHint",
             Description = "Creates a new config from the name above",
             Callback = function()
                 local name = NextUI:CreateConfig(nameBox:Get())
                 if name then
                     nameBox:Set("")
-                    NextUI:Success("Config saved", name)
+                    NextUI:Success(NextUI:Localize("config.saved", "Config saved"), name)
                 else
-                    NextUI:Error("Could not save", "Your executor has no file access.")
+                    NextUI:Error(
+                        NextUI:Localize("config.saveFailed", "Could not save"),
+                        NextUI:Localize("config.noFileAccess", "Your executor has no file access.")
+                    )
                 end
             end,
         })
         self:AddButton({
+            TitleKey = "ui.config.update",
             Title = "Update config",
+            DescriptionKey = "ui.config.updateHint",
             Description = "Overwrites the selected config with your current settings",
             Callback = function()
                 local name = selected()
@@ -2444,13 +2474,17 @@ return function(context)
                     return
                 end
                 if NextUI:UpdateConfig(name) then
-                    NextUI:Success("Config updated", name)
+                    NextUI:Success(NextUI:Localize("config.updated", "Config updated"), name)
                 else
-                    NextUI:Error("Could not update", "Your executor has no file access.")
+                    NextUI:Error(
+                        NextUI:Localize("config.updateFailed", "Could not update"),
+                        NextUI:Localize("config.noFileAccess", "Your executor has no file access.")
+                    )
                 end
             end,
         })
         self:AddButton({
+            TitleKey = "ui.config.load",
             Title = "Load config",
             Callback = function()
                 local name = selected()
@@ -2458,14 +2492,18 @@ return function(context)
                     return
                 end
                 if NextUI:LoadConfig(name) then
-                    NextUI:Success("Config loaded", name)
+                    NextUI:Success(NextUI:Localize("config.loaded", "Config loaded"), name)
                 else
-                    NextUI:Warning("Not found", "That config no longer exists.")
+                    NextUI:Warning(
+                        NextUI:Localize("config.notFound", "Not found"),
+                        NextUI:Localize("config.missing", "That config no longer exists.")
+                    )
                     NextUI:RefreshConfigs()
                 end
             end,
         })
         self:AddButton({
+            TitleKey = "ui.config.delete",
             Title = "Delete config",
             Callback = function()
                 local name = selected()
@@ -2474,19 +2512,25 @@ return function(context)
                 end
                 local win = NextUI.Windows[#NextUI.Windows]
                 win:Dialog({
+                    TitleKey = "ui.config.deleteTitle",
                     Title = "Delete config?",
-                    Content = '"' .. name .. '" will be removed from your workspace.',
+                    Content = NextUI:Message(
+                        "ui.config.deleteContent",
+                        '"{name}" will be removed from your workspace.',
+                        { name = name }
+                    ),
                     Buttons = {
                         {
+                            TitleKey = "ui.config.deleteButton",
                             Title = "Delete",
                             Primary = true,
                             Callback = function()
                                 if NextUI:DeleteConfig(name) then
-                                    NextUI:Info("Deleted", name)
+                                    NextUI:Info(NextUI:Localize("config.deleted", "Deleted"), name)
                                 end
                             end,
                         },
-                        { Title = "Cancel" },
+                        { TitleKey = "ui.config.cancel", Title = "Cancel" },
                     },
                 })
             end,
@@ -2596,9 +2640,9 @@ return function(context)
             end
             if multi then
                 local r = result()
-                shown.Text = #r > 0 and table.concat(r, ", ") or "None"
+                shown.Text = #r > 0 and table.concat(r, ", ") or NextUI:Localize("none", "None")
             else
-                shown.Text = cur and tostring(cur) or "None"
+                shown.Text = cur and tostring(cur) or NextUI:Localize("none", "None")
             end
         end
         local function fire(silent)
@@ -2731,7 +2775,11 @@ return function(context)
                     Size = UDim2.new(1, -32, 1, 0),
                     BackgroundTransparency = 1,
                     Text = "",
-                    PlaceholderText = "Search...",
+                    PlaceholderText = context.optionText(
+                        o,
+                        "Placeholder",
+                        NextUI:Message("ui.searchPlaceholder", "Search...")
+                    ),
                     PlaceholderColor3 = "$Sub",
                     Font = T.Font,
                     TextSize = 11,
@@ -2791,13 +2839,18 @@ return function(context)
                     choose(v)
                 end)
             end
-            local empty = Text(list, #values == 0 and "No items" or "No matches", {
-                Size = UDim2.new(1, 0, 0, 26),
-                TextColor3 = "$Sub",
-                TextSize = 12,
-                LayoutOrder = 99999,
-                Visible = #values == 0,
-            })
+            local empty = Text(
+                list,
+                #values == 0 and NextUI:Message("ui.noItems", "No items")
+                    or NextUI:Message("ui.noMatches", "No matches"),
+                {
+                    Size = UDim2.new(1, 0, 0, 26),
+                    TextColor3 = "$Sub",
+                    TextSize = 12,
+                    LayoutOrder = 99999,
+                    Visible = #values == 0,
+                }
+            )
             Pad(10, 0, 0, 0).Parent = empty
 
             local function applyFilter(q)
@@ -2897,6 +2950,7 @@ return function(context)
                 NextUI._toggleDrop(f)
             end
         )
+        NextUI:BindLocalization(f, paint)
         NextUI:_AddPaint(paint, f)
         paint()
         register(o.Flag, obj, multi and {} or nil)
@@ -2945,10 +2999,29 @@ return function(context)
             })
         end
 
-        local function index(title, desc, frame)
+        local function index(title, desc, frame, identity)
             local ctx = self._ctx
             if ctx and title and title ~= "" then
-                local entry = { title = TC(title), desc = desc, frame = frame, ctx = ctx }
+                local translatedTitle = NextUI:ResolveText(TC(title))
+                local entry = {
+                    title = translatedTitle,
+                    desc = desc and NextUI:ResolveText(desc),
+                    frame = frame,
+                    ctx = ctx,
+                    identity = identity,
+                }
+                entry.legacyFavoriteKey = tostring(ctx.tabName)
+                    .. "|"
+                    .. tostring(ctx.section or "")
+                    .. "|"
+                    .. translatedTitle
+                if (type(title) == "table" and title.__nextUIText) or (type(desc) == "table" and desc.__nextUIText) then
+                    entry.identity = entry.identity or (type(title) == "table" and title.key or nil)
+                    NextUI:BindLocalization(frame, function()
+                        entry.title = NextUI:ResolveText(TC(title))
+                        entry.desc = desc and NextUI:ResolveText(desc)
+                    end)
+                end
                 table.insert(NextUI._index, entry)
                 return entry
             end
@@ -2966,11 +3039,23 @@ return function(context)
             })
             local tipEntry = attachTip(label, TC(o.Title or o.Name or ""))
             attachBadge(label, badge, 0, 20)
-            local searchEntry = index(o.Title or o.Name, o.Description, f)
+            local searchEntry = index(o.Title or o.Name, o.Description, f, o.TitleKey and (o.Flag or o.TitleKey))
             local setVisible = bindVisibility(f, o.VisibleWhen, searchEntry)
+            context.bindOption(f, o, "Title", function(title)
+                label.Text = title
+                tipEntry.text = title
+                if searchEntry then
+                    searchEntry.title = title
+                end
+            end)
+            context.bindOption(f, o, "Description", function(description)
+                if searchEntry then
+                    searchEntry.desc = description
+                end
+            end)
             if d then
                 attachTip(
-                    Text(f, o.Description, {
+                    Text(f, context.optionText(o, "Description"), {
                         Position = UDim2.fromOffset(0, 36),
                         Size = UDim2.new(1, -rpad, 0, 14),
                         TextSize = 11,
@@ -2978,7 +3063,7 @@ return function(context)
                         TextTransparency = 0.35,
                         TextTruncate = Enum.TextTruncate.AtEnd,
                     }),
-                    o.Description,
+                    context.optionText(o, "Description"),
                     true
                 )
             end
@@ -3148,13 +3233,17 @@ return function(context)
 
             if o.Options ~= nil then
                 local pop = inlinePopup(f, tonumber(o.OptionsWidth) or 340)
-                Text(pop.Holder, TC(o.OptionsTitle or ((o.Title or o.Name or "Options") .. " Options")), {
-                    Size = UDim2.new(1, 0, 0, 20),
-                    Font = T.FontBold,
-                    TextSize = 12,
-                    TextColor3 = "$Sub",
-                    TextTruncate = Enum.TextTruncate.AtEnd,
-                })
+                Text(
+                    pop.Holder,
+                    TC(o.OptionsTitle or NextUI:Message("ui.options", ((o.Title or o.Name or "Options") .. " Options"))),
+                    {
+                        Size = UDim2.new(1, 0, 0, 20),
+                        Font = T.FontBold,
+                        TextSize = 12,
+                        TextColor3 = "$Sub",
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                    }
+                )
                 if type(o.Options) == "function" then
                     safe(o.Options, pop.Menu)
                 elseif type(o.Options) == "table" then
@@ -3219,6 +3308,7 @@ return function(context)
                 local pop = inlinePopup(f, tonumber(cs.Width) or 260)
                 local sw = button(cs.Default or T.Accent)
                 local picker = pop.Menu:AddColorPicker({
+                    TitleKey = not cs.Title and "ui.color" or nil,
                     Title = cs.Title or "Color",
                     Flag = cs.Flag,
                     Default = cs.Default,
@@ -3275,6 +3365,13 @@ return function(context)
         require("controls.Image")(container)
         require("controls.Tabs")(container)
         require("controls.ConfigManager")(container)
+        for name, constructor in pairs(self) do
+            if name:sub(1, 3) == "Add" and type(constructor) == "function" then
+                self[name] = function(target, options, ...)
+                    return constructor(target, context.localizeOptions(options), ...)
+                end
+            end
+        end
     end
 
     context.Elements = Elements
@@ -3465,6 +3562,10 @@ return function(context)
             paint()
         end
 
+        context.bindOption(f, o, "ListeningText", function(text)
+            obj:SetListeningText(text)
+        end)
+        NextUI:BindLocalization(f, paint)
         function obj:Set(k, silent)
             if k == nil and o.Required then
                 k = o.Default
@@ -3648,12 +3749,13 @@ return function(context)
             ZIndex = 1,
             Parent = box,
         })
-        local placeholder = Text(box, o.Placeholder or "Select...", {
-            Size = UDim2.new(1, -24, 0, 26),
-            TextColor3 = "$Sub",
-            TextSize = 12,
-            ZIndex = 2,
-        })
+        local placeholder =
+            Text(box, context.optionText(o, "Placeholder", NextUI:Message("ui.selectPlaceholder", "Select...")), {
+                Size = UDim2.new(1, -24, 0, 26),
+                TextColor3 = "$Sub",
+                TextSize = 12,
+                ZIndex = 2,
+            })
         local arrow = Icon(box, "chevron-down", 12, "Sub", {
             AnchorPoint = Vector2.new(1, 0),
             Position = UDim2.new(1, 0, 0, 7),
@@ -4034,8 +4136,9 @@ return function(context)
             BackgroundColor3 = "$Element",
             Parent = getParent(),
         }, { Corner(5), Stroke("Border", 0.3), Pad(12, 10, 12, 12), List(4) })
-        local title = Text(f, TC(o.Title or ""), { Size = UDim2.new(1, 0, 0, 18), Font = T.FontBold })
-        local body = Text(f, o.Content or "", {
+        local title =
+            Text(f, TC(context.optionText(o, "Title", "")), { Size = UDim2.new(1, 0, 0, 18), Font = T.FontBold })
+        local body = Text(f, context.optionText(o, "Content", ""), {
             Size = UDim2.new(1, 0, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             TextWrapped = true,
@@ -5078,7 +5181,7 @@ return function(context)
             Size = UDim2.new(1, -16, 1, 0),
             BackgroundTransparency = 1,
             Text = o.Default or "",
-            PlaceholderText = o.Placeholder or "Type here",
+            PlaceholderText = context.optionText(o, "Placeholder", NextUI:Message("ui.typeHere", "Type here")),
             PlaceholderColor3 = "$Sub",
             TextColor3 = "$Text",
             Font = T.Font,
@@ -5227,6 +5330,7 @@ return function(context)
             local function paintKey()
                 cap.set(listening and NextUI:Localize("keybindCapture", "Press a key...") or keyName(key), listening)
             end
+            NextUI:BindLocalization(f, paintKey)
             local function setKey(k)
                 key, listening = k, false
                 NextUI._listening = false
@@ -8256,7 +8360,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.5", apiVersion = 2 }
+    context.metadata = { version = "1.3.5-valhalla.6", apiVersion = 2 }
     context.INTRO_ICON = "https://diser.me/nextui/next.png"
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -8455,26 +8559,396 @@ return function(context)
 end
 end
 
+__modules["locales.en"] = function(require)
+-- Propósito: Contiene los textos nativos de la biblioteca.
+return {
+    keybindListTitle = "Keybinds",
+    keyNone = "None",
+    keybindCapture = "Press a key...",
+    mouseButton2 = "Mouse 2",
+    mouseButton3 = "Mouse 3",
+    searchPlaceholder = "Search...",
+    favoritesSearchPlaceholder = "Search to add favorites...",
+    keyModes = { Press = "Press", Toggle = "Toggle", Hold = "Hold" },
+    themeTitle = "Theme",
+    customThemesTitle = "Custom themes",
+    settingsTitle = "Settings",
+    glass = "Glass",
+    glassBlur = "Glass blur",
+    keybindList = "Keybind list",
+    copyDiscordInvite = "Copy Discord invite",
+    copied = "Copied",
+    discordInviteCopied = "Discord invite copied to the clipboard.",
+    notSupported = "Not supported",
+    noSetclipboard = "Your executor does not provide setclipboard.",
+    quitTitle = "Quit?",
+    quitContent = "Do you want to close the UI?",
+    dontAskAgain = "Don't ask again",
+    quitButton = "Exit",
+    cancelButton = "Cancel",
+    themeNames = {
+        Rose = "Rose",
+        Crimson = "Crimson",
+        Onyx = "Onyx",
+        Dark = "Dark",
+        Darker = "Darker",
+        Light = "Light",
+        Aqua = "Aqua",
+        Lagoon = "Lagoon",
+        Amethyst = "Amethyst",
+        Emerald = "Emerald",
+        Toxic = "Toxic",
+        Noir = "Noir",
+    },
+    typeHere = "Type here",
+    none = "None",
+    noItems = "No items",
+    noMatches = "No matches",
+    noResults = "No results",
+    noFavorites = "No favorites yet. Search above and click the star to add one.",
+    dialog = "Dialog",
+    ok = "OK",
+    executor = "Executor",
+    executorUnknown = "Not detected",
+    fps = "FPS",
+    ping = "Ping",
+    options = "Options",
+    color = "Color",
+    collapseSidebar = "Collapse Sidebar",
+    config = {
+        title = "Config",
+        description = "Saved configs in your workspace",
+        newName = "New config name",
+        nameHint = "Existing names get (1), (2) and so on",
+        save = "Save config",
+        saveHint = "Creates a new config from the name above",
+        update = "Update config",
+        updateHint = "Overwrites the selected config with your current settings",
+        load = "Load config",
+        delete = "Delete config",
+        deleteTitle = "Delete config?",
+        deleteButton = "Delete",
+        cancel = "Cancel",
+        noConfig = "No config",
+        selectFirst = "Select a config first.",
+        saved = "Config saved",
+        saveFailed = "Could not save",
+        noFileAccess = "Your executor has no file access.",
+        updated = "Config updated",
+        updateFailed = "Could not update",
+        loaded = "Config loaded",
+        notFound = "Not found",
+        missing = "That config no longer exists.",
+        deleted = "Deleted",
+        deleteContent = '"{name}" will be removed from your workspace.',
+    },
+    rainbow = "Rainbow",
+    selectPlaceholder = "Select...",
+    favoritesTitle = "Favorites",
+    searchNoResults = 'No results for "{query}"',
+}
+end
+
+__modules["locales.es"] = function(require)
+-- Propósito: Contiene los textos nativos de la biblioteca.
+return {
+    keybindListTitle = "Atajos de teclado",
+    keyNone = "Ninguna",
+    keybindCapture = "Presiona una tecla...",
+    mouseButton2 = "Ratón 2",
+    mouseButton3 = "Ratón 3",
+    searchPlaceholder = "Buscar...",
+    favoritesSearchPlaceholder = "Buscar para agregar favoritos...",
+    keyModes = { Press = "Pulsar", Toggle = "Alternar", Hold = "Mantener" },
+    themeTitle = "Tema",
+    customThemesTitle = "Temas personalizados",
+    settingsTitle = "Ajustes",
+    glass = "Efecto vidrio",
+    glassBlur = "Desenfoque del vidrio",
+    keybindList = "Lista de teclas",
+    copyDiscordInvite = "Copiar invitación de Discord",
+    copied = "Copiado",
+    discordInviteCopied = "Invitación de Discord copiada al portapapeles.",
+    notSupported = "No compatible",
+    noSetclipboard = "Tu ejecutor no ofrece setclipboard.",
+    quitTitle = "¿Quieres cerrar la interfaz?",
+    quitContent = "Se cerrará la interfaz.",
+    dontAskAgain = "No volver a preguntar",
+    quitButton = "Salir",
+    cancelButton = "Cancelar",
+    themeNames = {
+        Rose = "Rosa",
+        Crimson = "Carmesí",
+        Onyx = "Ónix",
+        Dark = "Oscuro",
+        Darker = "Más oscuro",
+        Light = "Claro",
+        Aqua = "Aqua",
+        Lagoon = "Laguna",
+        Amethyst = "Amatista",
+        Emerald = "Esmeralda",
+        Toxic = "Tóxico",
+        Noir = "Noir",
+    },
+    typeHere = "Escribe aquí",
+    none = "Ninguno",
+    noItems = "No hay elementos",
+    noMatches = "No hay coincidencias",
+    noResults = "Sin resultados",
+    noFavorites = "Todavía no hay favoritos. Busca y pulsa la estrella para agregar uno.",
+    dialog = "Diálogo",
+    ok = "Aceptar",
+    executor = "Ejecutor",
+    executorUnknown = "No detectado",
+    fps = "FPS",
+    ping = "Ping",
+    options = "Opciones",
+    color = "Color",
+    collapseSidebar = "Contraer barra lateral",
+    config = {
+        title = "Configuración",
+        description = "Configuraciones guardadas en tu espacio de trabajo",
+        newName = "Nombre de la nueva configuración",
+        nameHint = "Los nombres existentes reciben (1), (2), etc.",
+        save = "Guardar configuración",
+        saveHint = "Crea una configuración con el nombre indicado",
+        update = "Actualizar configuración",
+        updateHint = "Reemplaza la configuración seleccionada con tus ajustes actuales",
+        load = "Cargar configuración",
+        delete = "Eliminar configuración",
+        deleteTitle = "¿Eliminar configuración?",
+        deleteButton = "Eliminar",
+        cancel = "Cancelar",
+        noConfig = "Ninguna configuración",
+        selectFirst = "Selecciona una configuración primero.",
+        saved = "Configuración guardada",
+        saveFailed = "No se pudo guardar",
+        noFileAccess = "Tu ejecutor no tiene acceso a archivos.",
+        updated = "Configuración actualizada",
+        updateFailed = "No se pudo actualizar",
+        loaded = "Configuración cargada",
+        notFound = "No encontrada",
+        missing = "Esa configuración ya no existe.",
+        deleted = "Eliminada",
+        deleteContent = 'Se eliminará "{name}" de tu espacio de trabajo.',
+    },
+    rainbow = "Arcoíris",
+    selectPlaceholder = "Selecciona...",
+    favoritesTitle = "Favoritos",
+    searchNoResults = 'Sin resultados para "{query}"',
+}
+end
+
+__modules["localization.Bindings"] = function(require)
+-- Propósito: Enlaza textos y metadatos al idioma y libera sus observadores.
+return function(context)
+    local nextUI = context.NextUI
+    local bindings = {}
+    local sequence = 0
+
+    function nextUI:BindLocalization(owner, callback)
+        assert(owner and type(callback) == "function", "Expected an owner and callback")
+        assert(not self._destroyed and not self._destroying, "NextUI instance is closing")
+        sequence = sequence + 1
+        local entry = { callback = callback, order = sequence }
+        local connection
+        local function disconnect()
+            bindings[entry] = nil
+            if connection then
+                connection:Disconnect()
+                connection = nil
+            end
+        end
+        entry.disconnect = disconnect
+        bindings[entry] = true
+        connection = owner.Destroying:Connect(disconnect)
+        local ok, message = pcall(callback)
+        if not ok then
+            disconnect()
+            error(message, 2)
+        end
+        return disconnect
+    end
+
+    nextUI:On("LocalizationChanged", function()
+        local snapshot = {}
+        for entry in pairs(bindings) do
+            table.insert(snapshot, entry)
+        end
+        table.sort(snapshot, function(a, b)
+            return a.order < b.order
+        end)
+        for _, entry in ipairs(snapshot) do
+            if bindings[entry] then
+                local ok, message = pcall(entry.callback)
+                if not ok then
+                    warn("[NextUI][Localization] " .. tostring(message))
+                end
+            end
+        end
+    end)
+    nextUI:On("Destroying", function()
+        for entry in pairs(table.clone(bindings)) do
+            entry.disconnect()
+        end
+    end)
+
+    function nextUI:Message(key, fallback, values)
+        assert(type(key) == "string" and key ~= "", "Message requires a key")
+        return { __nextUIText = true, key = key, fallback = fallback, values = values }
+    end
+
+    function nextUI:ResolveText(value)
+        if type(value) == "table" and value.__nextUIText then
+            return self:Translate(value.key, value.values, value.fallback)
+        end
+        return tostring(value == nil and "" or value)
+    end
+
+    context.bindText = function(owner, property, message)
+        nextUI:BindLocalization(owner, function()
+            owner[property] = nextUI:ResolveText(message)
+        end)
+    end
+
+    context.optionText = function(options, field, fallback)
+        if options[field .. "Key"] then
+            local original = options._localizationFallbacks and options._localizationFallbacks[field]
+            local text = original and original.value or options[field]
+            if original and original.value == nil then
+                text = nil
+            end
+            return nextUI:Message(options[field .. "Key"], text or fallback, options[field .. "Values"])
+        end
+        return options[field] or fallback
+    end
+
+    context.localizeOptions = function(options)
+        if type(options) ~= "table" or options.__nextUIText then
+            return options
+        end
+        local result = table.clone(options)
+        result._localizationFallbacks = table.clone(options._localizationFallbacks or {})
+        for _, field in ipairs({ "Title", "Name", "Description", "Placeholder", "ListeningText", "SubTitle", "Content" }) do
+            if options[field .. "Key"] then
+                if not result._localizationFallbacks[field] then
+                    result._localizationFallbacks[field] = { value = options[field] }
+                end
+                result[field] = nextUI:ResolveText(context.optionText(options, field))
+            end
+        end
+        return result
+    end
+
+    context.bindOption = function(owner, options, field, setter)
+        if options[field .. "Key"] then
+            -- Nota: Conserva el respaldo original, no la traducción calculada al construir.
+            local message = context.optionText(options, field)
+            return nextUI:BindLocalization(owner, function()
+                setter(nextUI:ResolveText(message))
+            end)
+        end
+        return nil
+    end
+end
+end
+
 __modules["localization.Localizer"] = function(require)
 -- Propósito: Conecta y protege el traductor inyectado.
 return function(context)
     local NextUI = context.NextUI
+    local catalogs = { es = require("locales.es"), en = require("locales.en") }
+    local provider, disconnectProvider, unregisterCatalogs
+    local function detach()
+        local disconnect, unregister = disconnectProvider, unregisterCatalogs
+        provider, disconnectProvider, unregisterCatalogs = nil, nil, nil
+        for _, dispose in ipairs({ disconnect, unregister }) do
+            local ok, message = pcall(dispose)
+            if not ok then
+                warn("[NextUI][Localization] " .. tostring(message))
+            end
+        end
+    end
+    NextUI:On("Destroying", detach)
+
+    function NextUI:SetLocalization(value)
+        assert(type(value) == "table", "Localization provider must be a table")
+        for _, method in ipairs({ "registerNamespace", "translate", "getLanguage", "subscribe" }) do
+            assert(type(value[method]) == "function", "Localization provider requires " .. method)
+        end
+        if value == provider then
+            return
+        end
+        local unregister = value:registerNamespace("ui", catalogs)
+        assert(type(unregister) == "function", "Namespace registration must return a disposer")
+        local ok, disconnect = pcall(value.subscribe, value, function()
+            self:RefreshLocalization()
+        end)
+        if not ok or type(disconnect) ~= "function" then
+            unregister()
+            error(ok and "Subscription must return a disposer" or disconnect, 2)
+        end
+        detach()
+        provider, disconnectProvider, unregisterCatalogs = value, disconnect, unregister
+        self._localizer = nil
+        self:RefreshLocalization()
+    end
     -- Nota: Hook de localización; traduce etiquetas visibles sin cambiar los IDs internos.
     function NextUI:SetLocalizer(localizer)
+        detach()
         self._localizer = type(localizer) == "function" and localizer or nil
         self:RefreshLocalization()
     end
 
     function NextUI:RefreshLocalization()
+        if self._refreshingLocalization then
+            return false
+        end
+        self._refreshingLocalization = true
         self:_Emit("LocalizationChanged")
+        self._refreshingLocalization = false
+        return true
     end
 
-    function NextUI:Localize(key, fallback)
-        local defaultText = tostring(fallback == nil and key or fallback)
-        if type(self._localizer) ~= "function" then
-            return defaultText
+    function NextUI:Translate(key, values, fallback)
+        if provider then
+            local ok, text = pcall(provider.translate, provider, key, values, fallback)
+            if ok and type(text) == "string" and text ~= "" and text ~= key then
+                return text
+            end
         end
-        local ok, translated = pcall(self._localizer, key, defaultText)
+        if key:sub(1, 3) == "ui." then
+            return self:Localize(key:sub(4), fallback, values)
+        end
+        return tostring(fallback or key)
+    end
+
+    function NextUI:Localize(key, fallback, values)
+        local defaultText = tostring(fallback == nil and key or fallback)
+        if provider then
+            local ok, text = pcall(provider.translate, provider, "ui." .. key, values, fallback)
+            if ok and type(text) == "string" and text ~= "" and text ~= "ui." .. key then
+                return text
+            end
+        end
+        if type(self._localizer) ~= "function" then
+            if fallback == nil then
+                local value = catalogs.en
+                for part in key:gmatch("[^%.]+") do
+                    value = type(value) == "table" and value[part] or nil
+                end
+                defaultText = type(value) == "string" and value or defaultText
+            end
+            return (
+                defaultText:gsub("{([%w_]+)}", function(name)
+                    if type(values) == "table" and values[name] ~= nil then
+                        return tostring(values[name])
+                    end
+                    return "{" .. name .. "}"
+                end)
+            )
+        end
+        local ok, translated = pcall(self._localizer, key, defaultText, values)
         if ok and type(translated) == "string" and translated ~= "" then
             return translated
         end
@@ -8519,6 +8993,7 @@ require("core.Events")(context)
 require("state.Flags")(context)
 require("runtime.ExecutorInfo")(context)
 require("localization.Localizer")(context)
+require("localization.Bindings")(context)
 require("text.TitleFormatter")(context)
 require("appearance.Blur")(context)
 require("core.Assets")(context)
@@ -11024,6 +11499,8 @@ return function(context)
         local raw = props and props.RawSize
         for k, v in pairs(props or {}) do
             if k == "RawSize" or k == "GlassKey" then
+            elseif type(v) == "table" and v.__nextUIText then
+                context.bindText(o, k, v)
             elseif k == "TextSize" and type(v) == "number" and not raw then
                 o[k] = fs(v)
             elseif type(v) == "string" and v:sub(1, 1) == "$" and k:find("Color") then
@@ -11174,7 +11651,7 @@ return function(context)
     end
 
     local function attachTip(label, full, noCut, max)
-        local text = tostring(full or "")
+        local text = NextUI:ResolveText(full)
         label.Text = text
         if label.TextTruncate == Enum.TextTruncate.None then
             label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -11182,6 +11659,12 @@ return function(context)
 
         local entry = { label = label, text = text, cut = false }
         table.insert(NextUI._tips, entry)
+        if type(full) == "table" and full.__nextUIText then
+            NextUI:BindLocalization(label, function()
+                entry.text = NextUI:ResolveText(full)
+                label.Text = entry.text
+            end)
+        end
         return entry
     end
 
@@ -11437,6 +11920,9 @@ return function(context)
         ["if"] = true,
     }
     local function TC(s)
+        if type(s) == "table" and s.__nextUIText then
+            return s
+        end
         s = tostring(s == nil and "" or s)
         if NextUI.TitleCase == false then
             return s
@@ -11497,6 +11983,7 @@ return function(context)
     local safe = context.safe
     return function(win, main)
         function win:Dialog(d)
+            d = context.localizeOptions(d)
             local ov = New("TextButton", {
                 Size = UDim2.fromScale(1, 1),
                 BackgroundColor3 = Color3.new(0, 0, 0),
@@ -11516,8 +12003,12 @@ return function(context)
                 GlassKey = "Popup",
                 Parent = ov,
             }, { Corner(6), Stroke("Border", 0), Pad(18, 16, 18, 16), List(10) })
-            Text(card, TC(d.Title or "Dialog"), { Size = UDim2.new(1, 0, 0, 22), Font = T.FontBold, TextSize = 16 })
-            Text(card, d.Content or "", {
+            Text(
+                card,
+                TC(context.optionText(d, "Title", context.NextUI:Message("ui.dialog", "Dialog"))),
+                { Size = UDim2.new(1, 0, 0, 22), Font = T.FontBold, TextSize = 16 }
+            )
+            Text(card, context.optionText(d, "Content", ""), {
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
                 TextWrapped = true,
@@ -11535,11 +12026,21 @@ return function(context)
                     BackgroundColor3 = "$Card",
                     Parent = crow,
                 })
-                Text(crow, TC(d.Check.Title or "Don't ask again"), {
-                    Position = UDim2.fromOffset(28, 0),
-                    Size = UDim2.new(1, -28, 1, 0),
-                    TextColor3 = "$Sub",
-                })
+                Text(
+                    crow,
+                    TC(
+                        context.optionText(
+                            d.Check,
+                            "Title",
+                            context.NextUI:Message("ui.dontAskAgain", "Don't ask again")
+                        )
+                    ),
+                    {
+                        Position = UDim2.fromOffset(28, 0),
+                        Size = UDim2.new(1, -28, 1, 0),
+                        TextColor3 = "$Sub",
+                    }
+                )
                 paintCheck(checked)
                 New(
                     "TextButton",
@@ -11563,12 +12064,12 @@ return function(context)
                     ov:Destroy()
                 end)
             end
-            for _, b in ipairs(d.Buttons or { { Title = "OK", Primary = true } }) do
+            for _, b in ipairs(d.Buttons or { { Title = context.NextUI:Message("ui.ok", "OK"), Primary = true } }) do
                 local btn = New("TextButton", {
                     Size = UDim2.fromOffset(92, 32),
                     BackgroundColor3 = b.Primary and "$Accent" or "$Element",
                     AutoButtonColor = false,
-                    Text = TC(b.Title or "OK"),
+                    Text = TC(context.optionText(b, "Title", context.NextUI:Message("ui.ok", "OK"))),
                     Font = T.FontBold,
                     TextSize = 12,
                     TextColor3 = b.Primary and "$OnAccent" or "$Text",
@@ -12661,7 +13162,11 @@ return function(context)
             cbtn.MouseButton1Click:Connect(function()
                 setCollapsed(not scope.isCollapsed())
             end)
-            table.insert(NextUI._tips, { label = cbtn, text = "Collapse Sidebar", cut = true })
+            local collapseTip = { label = cbtn, text = "Collapse Sidebar", cut = true }
+            table.insert(NextUI._tips, collapseTip)
+            NextUI:BindLocalization(cbtn, function()
+                collapseTip.text = NextUI:Localize("collapseSidebar", "Collapse Sidebar")
+            end)
         end
 
         local content = New("Frame", {
@@ -12696,7 +13201,7 @@ return function(context)
             "Frame",
             { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "$Border", BorderSizePixel = 0, Parent = footer }
         )
-        local footerSubtitleLabel = Text(footer, o.SubTitle or "", {
+        local footerSubtitleLabel = Text(footer, context.optionText(o, "SubTitle", ""), {
             Size = UDim2.fromScale(1, 1),
             TextXAlignment = Enum.TextXAlignment.Center,
             TextColor3 = "$Sub",
@@ -12831,12 +13336,13 @@ return function(context)
                 return
             end
             win:Dialog({
-                Title = NextUI:Localize("quitTitle", "Quit?"),
-                Content = NextUI:Localize("quitContent", "Do you want to close the UI?"),
-                Check = { Title = NextUI:Localize("dontAskAgain", "Don't ask again") },
+                Title = o.ExitDialog and o.ExitDialog.Title or NextUI:Message("ui.quitTitle", "Quit?"),
+                Content = o.ExitDialog and o.ExitDialog.Content
+                    or NextUI:Message("ui.quitContent", "Do you want to close the UI?"),
+                Check = { Title = NextUI:Message("ui.dontAskAgain", "Don't ask again") },
                 Buttons = {
                     {
-                        Title = NextUI:Localize("quitButton", "Quit"),
+                        Title = o.ExitDialog and o.ExitDialog.Confirm or NextUI:Message("ui.quitButton", "Quit"),
                         Primary = true,
                         Callback = function(skip)
                             if skip then
@@ -12845,7 +13351,7 @@ return function(context)
                             NextUI:Destroy()
                         end,
                     },
-                    { Title = NextUI:Localize("cancelButton", "Cancel") },
+                    { Title = o.ExitDialog and o.ExitDialog.Cancel or NextUI:Message("ui.cancelButton", "Cancel") },
                 },
             })
         end)
@@ -13166,7 +13672,7 @@ return function(context)
     local installMobileButton = require("windows.MobileButton")(context)
     local installIntro = require("windows.Intro")(context)
     function NextUI:CreateWindow(o)
-        o = o or {}
+        o = context.localizeOptions(o or {})
         if o.ToggleKey then
             self.ToggleKeys = { o.ToggleKey }
         end
@@ -13444,6 +13950,7 @@ return function(context)
         local layoutColumns = scope.layoutColumns
         local counter = 0
         local function createCard(co)
+            co = context.localizeOptions(co)
             local target
             if co.Side == "Full" then
                 target = full
@@ -13468,7 +13975,14 @@ return function(context)
                 layoutColumns()
             end
             local sec = {}
-            sec._ctx = { win = win, tab = tab, tabName = tab._ctx.tabName, section = co.Title }
+            sec._ctx = {
+                win = win,
+                tab = tab,
+                tabName = tab._ctx.tabName,
+                section = co.Title,
+                sectionId = co.TitleKey or co.Title,
+                tabId = tab._ctx.tabId,
+            }
             local sectionEntry
             if co.Title then
                 sectionEntry = { frame = card, title = co.Title, ctx = sec._ctx }
@@ -13478,7 +13992,9 @@ return function(context)
             local secLabel
             local collapsible = (co.Title and co.Collapsible) and true or false
             local collapseKey = collapsible
-                    and (co.CollapseFlag or ("section:" .. tostring(tab._ctx.tabName) .. ":" .. tostring(co.Title)))
+                    and (co.CollapseFlag or ("section:" .. tostring(co.TitleKey and tab._ctx.tabId or tab._ctx.tabName) .. ":" .. tostring(
+                        co.TitleKey or co.Title
+                    )))
                 or nil
             local arrow, setCollapsed
             if co.Title then
@@ -13681,7 +14197,7 @@ return function(context)
             function sec:SetTitle(title)
                 local translatedTitle = tostring(title or "")
                 if secLabel then
-                    secLabel.Text = TC(translatedTitle)
+                    secLabel.Text = co.TitleKey and translatedTitle or TC(translatedTitle)
                 end
                 if sectionEntry then
                     sectionEntry.title = translatedTitle
@@ -13690,6 +14206,10 @@ return function(context)
             end
             Elements(sec, function()
                 return body
+            end)
+            context.bindOption(card, co, "Title", function(title)
+                sec:SetTitle(title)
+                scope.updateCrumb(tab)
             end)
             return sec
         end
@@ -13734,6 +14254,9 @@ return function(context)
         local updateCrumb = scope.updateCrumb
         local installSections = require("windows.navigation.Sections")(context)
         function win:AddTab(a, icon, parent)
+            if type(a) == "table" then
+                a = context.localizeOptions(a)
+            end
             local name = type(a) == "table" and (a.Title or a.Name) or a
             if type(a) == "table" then
                 icon = a.Icon
@@ -13744,6 +14267,8 @@ return function(context)
             tab._ctx = {
                 win = win,
                 tab = tab,
+                tabId = (parent and (tostring(parent._ctx.tabId) .. ">") or "")
+                    .. tostring(type(a) == "table" and a.TitleKey or name),
                 tabName = parent and (tostring(parent._name) .. " > " .. tostring(name)) or name,
             }
             local btn = New("TextButton", {
@@ -13902,7 +14427,7 @@ return function(context)
                 name = tostring(title or "")
                 tab._name = name
                 tab._ctx.tabName = parent and (tostring(parent._name) .. " > " .. name) or name
-                plainText = TC(name)
+                plainText = type(a) == "table" and a.TitleKey and name or TC(name)
                 firstChar = (plainText:match("^" .. utf8.charpattern) or "?"):upper()
                 label.Text = tipEntry.cut and firstChar or plainText
                 tipEntry.text = plainText
@@ -14128,6 +14653,7 @@ return function(context)
                 colR = colR,
                 columnCards = columnCards,
                 layoutColumns = layoutColumns,
+                updateCrumb = updateCrumb,
             })
             local default
             Elements(tab, function()
@@ -14142,6 +14668,11 @@ return function(context)
                 return createCard(co)
             end
 
+            if type(a) == "table" then
+                context.bindOption(btn, a, "Title", function(title)
+                    tab:SetTitle(title)
+                end)
+            end
             if parent then
                 return tab
             end
@@ -14206,12 +14737,28 @@ return function(context)
         local openPanel = popup.open
         local closePicker = popup.close
         local function favKey(e)
-            return tostring(e.ctx.tabName) .. "|" .. tostring(e.ctx.section or "") .. "|" .. tostring(e.title)
+            local legacy = tostring(e.ctx.tabName) .. "|" .. tostring(e.ctx.section or "") .. "|" .. tostring(e.title)
+            if not e.identity then
+                return legacy
+            end
+            local key = "id|" .. tostring(e.ctx.tabId) .. "|" .. tostring(e.ctx.sectionId or "") .. "|" .. e.identity
+            local migrated = false
+            for _, previous in ipairs({ legacy, e.legacyFavoriteKey }) do
+                if previous ~= key and NextUI.Favorites[previous] then
+                    NextUI.Favorites[previous] = nil
+                    NextUI.Favorites[key] = true
+                    migrated = true
+                end
+            end
+            if migrated then
+                NextUI:SaveFavorites()
+            end
+            return key
         end
 
         local function openFavorites()
             openPanel(380, function(pop)
-                local title = Text(pop, "Favorites", {
+                local title = Text(pop, NextUI:Message("ui.favoritesTitle", "Favorites"), {
                     Size = UDim2.new(1, 0, 0, 24),
                     Font = T.FontBold,
                     TextSize = 12,
@@ -14238,7 +14785,7 @@ return function(context)
                     Size = UDim2.new(1, -38, 1, 0),
                     BackgroundTransparency = 1,
                     Text = "",
-                    PlaceholderText = NextUI:Localize("favoritesSearchPlaceholder", "Search to add favorites..."),
+                    PlaceholderText = NextUI:Message("ui.favoritesSearchPlaceholder", "Search to add favorites..."),
                     PlaceholderColor3 = "$Sub",
                     Font = T.Font,
                     TextSize = 12,
@@ -14361,7 +14908,12 @@ return function(context)
                     if n == 0 then
                         Text(
                             list,
-                            q == "" and "No favorites yet. Search above and click the star to add one." or "No results",
+                            q == ""
+                                    and NextUI:Message(
+                                        "ui.noFavorites",
+                                        "No favorites yet. Search above and click the star to add one."
+                                    )
+                                or NextUI:Message("ui.noResults", "No results"),
                             {
                                 Size = UDim2.new(1, 0, 0, 40),
                                 TextWrapped = true,
@@ -14372,6 +14924,8 @@ return function(context)
                         )
                     end
                 end
+                local disconnect = NextUI:On("LocalizationChanged", rebuild)
+                context.connect(pop.Destroying, disconnect)
                 input:GetPropertyChangedSignal("Text"):Connect(rebuild)
                 rebuild()
             end)
@@ -14523,7 +15077,7 @@ return function(context)
         local openPanel, switchRow = popup.open, popup.switchRow
         local function openSettings()
             openPanel(350, function(pop)
-                local title = Text(pop, NextUI:Localize("settingsTitle", "Settings"), {
+                local title = Text(pop, NextUI:Message("ui.settingsTitle", "Settings"), {
                     Size = UDim2.new(1, 0, 0, 24),
                     Font = T.FontBold,
                     TextSize = 12,
@@ -14587,7 +15141,7 @@ return function(context)
                         end
                         Text(
                             item,
-                            NextUI:Localize("themeNames." .. name, name),
+                            NextUI:Message("ui.themeNames." .. name, name),
                             { Position = UDim2.fromOffset(58, 0), Size = UDim2.new(1, -86, 1, 0), ZIndex = 33 }
                         )
                         local check = Icon(item, "check", 14, "Accent", {
@@ -14624,18 +15178,18 @@ return function(context)
                 end
 
                 local paintAll
-                local pGlass = switchRow(pop, "layers", NextUI:Localize("glass", "Glass"), 2, function()
+                local pGlass = switchRow(pop, "layers", NextUI:Message("ui.glass", "Glass"), 2, function()
                     return NextUI._glassEnabled
                 end, function()
                     NextUI:SetGlass(not NextUI._glassEnabled)
                 end)
-                local pBlur = switchRow(pop, "droplet", NextUI:Localize("glassBlur", "Glass Blur"), 3, function()
+                local pBlur = switchRow(pop, "droplet", NextUI:Message("ui.glassBlur", "Glass Blur"), 3, function()
                     return NextUI.GlassBlur ~= false
                 end, function()
                     NextUI:SetGlassBlur(not (NextUI.GlassBlur ~= false))
                     paintAll()
                 end)
-                local pKeys = switchRow(pop, "keyboard", NextUI:Localize("keybindList", "Keybind List"), 4, function()
+                local pKeys = switchRow(pop, "keyboard", NextUI:Message("ui.keybindList", "Keybind List"), 4, function()
                     local k = NextUI.KeybindList
                     return k ~= nil and not k._dead and k.Visible
                 end, function()
@@ -14678,7 +15232,7 @@ return function(context)
                     "Accent",
                     { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 33 }
                 )
-                Text(dc, NextUI:Localize("copyDiscordInvite", "Copy Discord Invite"), {
+                Text(dc, NextUI:Message("ui.copyDiscordInvite", "Copy Discord Invite"), {
                     Position = UDim2.fromOffset(36, 0),
                     Size = UDim2.new(1, -48, 1, 0),
                     TextColor3 = "$Accent",
@@ -14757,7 +15311,7 @@ return function(context)
             Tween(sc, { Scale = 1 }, 0.14)
             local title = Text(
                 pop,
-                NextUI:Localize("themeTitle", "Theme"),
+                NextUI:Message("ui.themeTitle", "Theme"),
                 { Size = UDim2.new(1, 0, 0, 24), Font = T.FontBold, TextSize = 12, TextColor3 = "$Sub", ZIndex = 32 }
             )
             Pad(8, 0, 0, 0).Parent = title
@@ -14815,7 +15369,7 @@ return function(context)
                     end
                     Text(
                         item,
-                        NextUI:Localize("themeNames." .. name, name),
+                        NextUI:Message("ui.themeNames." .. name, name),
                         { Position = UDim2.fromOffset(58, 0), Size = UDim2.new(1, -86, 1, 0), ZIndex = 33 }
                     )
                     if active then
@@ -14865,7 +15419,7 @@ return function(context)
             )
             Text(
                 glassRow,
-                NextUI:Localize("glass", "Glass"),
+                NextUI:Message("ui.glass", "Glass"),
                 { Position = UDim2.fromOffset(36, 0), Size = UDim2.new(1, -90, 1, 0), ZIndex = 33 }
             )
             local gTrack = New("Frame", {
@@ -14933,11 +15487,12 @@ return function(context)
         local content = scope.content
         local searchW = scope.searchW
         local searchBox
-        NextUI:On("LocalizationChanged", function()
+        local disconnectLocalization = NextUI:On("LocalizationChanged", function()
             if searchBox and searchBox.Parent then
                 searchBox.PlaceholderText = NextUI:Localize("searchPlaceholder", "Search...")
             end
         end)
+        connect(main.Destroying, disconnectLocalization)
         if o.Search ~= false then
             local boxStroke = Stroke("Border", 0.3)
             local collapsedW = 30
@@ -15021,7 +15576,7 @@ return function(context)
                     expanded = want
                     Tween(box, { Size = UDim2.fromOffset(expanded and searchW or collapsedW, 30) }, 0.22)
                 end
-                searchBox.PlaceholderText = expanded and "Search..." or ""
+                searchBox.PlaceholderText = expanded and NextUI:Localize("searchPlaceholder", "Search...") or ""
                 clear.Visible = expanded and searchBox.Text ~= ""
                 hint.Visible = expanded and searchBox.Text == "" and not searchBox:IsFocused()
             end
@@ -15198,7 +15753,7 @@ return function(context)
                     end
                 end
                 if n == 0 then
-                    Text(results, 'No results for "' .. raw .. '"', {
+                    Text(results, NextUI:Message("ui.searchNoResults", 'No results for "{query}"', { query = raw }), {
                         Size = UDim2.new(1, 0, 0, 30),
                         TextColor3 = "$Sub",
                         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -15208,6 +15763,8 @@ return function(context)
                 end
             end
 
+            local disconnectResults = NextUI:On("LocalizationChanged", refresh)
+            connect(searchBox.Destroying, disconnectResults)
             local swallowUntil = 0
             searchBox:GetPropertyChangedSignal("Text"):Connect(function()
                 if os.clock() < swallowUntil and searchBox.Text == "/" then

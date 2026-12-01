@@ -33,10 +33,29 @@ return function(context)
             })
         end
 
-        local function index(title, desc, frame)
+        local function index(title, desc, frame, identity)
             local ctx = self._ctx
             if ctx and title and title ~= "" then
-                local entry = { title = TC(title), desc = desc, frame = frame, ctx = ctx }
+                local translatedTitle = NextUI:ResolveText(TC(title))
+                local entry = {
+                    title = translatedTitle,
+                    desc = desc and NextUI:ResolveText(desc),
+                    frame = frame,
+                    ctx = ctx,
+                    identity = identity,
+                }
+                entry.legacyFavoriteKey = tostring(ctx.tabName)
+                    .. "|"
+                    .. tostring(ctx.section or "")
+                    .. "|"
+                    .. translatedTitle
+                if (type(title) == "table" and title.__nextUIText) or (type(desc) == "table" and desc.__nextUIText) then
+                    entry.identity = entry.identity or (type(title) == "table" and title.key or nil)
+                    NextUI:BindLocalization(frame, function()
+                        entry.title = NextUI:ResolveText(TC(title))
+                        entry.desc = desc and NextUI:ResolveText(desc)
+                    end)
+                end
                 table.insert(NextUI._index, entry)
                 return entry
             end
@@ -54,11 +73,23 @@ return function(context)
             })
             local tipEntry = attachTip(label, TC(o.Title or o.Name or ""))
             attachBadge(label, badge, 0, 20)
-            local searchEntry = index(o.Title or o.Name, o.Description, f)
+            local searchEntry = index(o.Title or o.Name, o.Description, f, o.TitleKey and (o.Flag or o.TitleKey))
             local setVisible = bindVisibility(f, o.VisibleWhen, searchEntry)
+            context.bindOption(f, o, "Title", function(title)
+                label.Text = title
+                tipEntry.text = title
+                if searchEntry then
+                    searchEntry.title = title
+                end
+            end)
+            context.bindOption(f, o, "Description", function(description)
+                if searchEntry then
+                    searchEntry.desc = description
+                end
+            end)
             if d then
                 attachTip(
-                    Text(f, o.Description, {
+                    Text(f, context.optionText(o, "Description"), {
                         Position = UDim2.fromOffset(0, 36),
                         Size = UDim2.new(1, -rpad, 0, 14),
                         TextSize = 11,
@@ -66,7 +97,7 @@ return function(context)
                         TextTransparency = 0.35,
                         TextTruncate = Enum.TextTruncate.AtEnd,
                     }),
-                    o.Description,
+                    context.optionText(o, "Description"),
                     true
                 )
             end
@@ -236,13 +267,17 @@ return function(context)
 
             if o.Options ~= nil then
                 local pop = inlinePopup(f, tonumber(o.OptionsWidth) or 340)
-                Text(pop.Holder, TC(o.OptionsTitle or ((o.Title or o.Name or "Options") .. " Options")), {
-                    Size = UDim2.new(1, 0, 0, 20),
-                    Font = T.FontBold,
-                    TextSize = 12,
-                    TextColor3 = "$Sub",
-                    TextTruncate = Enum.TextTruncate.AtEnd,
-                })
+                Text(
+                    pop.Holder,
+                    TC(o.OptionsTitle or NextUI:Message("ui.options", ((o.Title or o.Name or "Options") .. " Options"))),
+                    {
+                        Size = UDim2.new(1, 0, 0, 20),
+                        Font = T.FontBold,
+                        TextSize = 12,
+                        TextColor3 = "$Sub",
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                    }
+                )
                 if type(o.Options) == "function" then
                     safe(o.Options, pop.Menu)
                 elseif type(o.Options) == "table" then
@@ -307,6 +342,7 @@ return function(context)
                 local pop = inlinePopup(f, tonumber(cs.Width) or 260)
                 local sw = button(cs.Default or T.Accent)
                 local picker = pop.Menu:AddColorPicker({
+                    TitleKey = not cs.Title and "ui.color" or nil,
                     Title = cs.Title or "Color",
                     Flag = cs.Flag,
                     Default = cs.Default,
@@ -363,6 +399,13 @@ return function(context)
         require("controls.Image")(container)
         require("controls.Tabs")(container)
         require("controls.ConfigManager")(container)
+        for name, constructor in pairs(self) do
+            if name:sub(1, 3) == "Add" and type(constructor) == "function" then
+                self[name] = function(target, options, ...)
+                    return constructor(target, context.localizeOptions(options), ...)
+                end
+            end
+        end
     end
 
     context.Elements = Elements

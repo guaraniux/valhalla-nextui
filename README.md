@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.5`, contrato público `ApiVersion = 2`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.6`, contrato público `ApiVersion = 2`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -18,7 +18,8 @@ source/
   controls/               # Un constructor por control y herramientas comunes
   core/                   # Servicios, metadatos, instancia, composición y cierre
   input/                  # Conexiones, puntero y teclas
-  localization/           # Traductor inyectado
+  localization/           # Proveedor compartido y vínculos reactivos
+  locales/                # Catálogos nativos español e inglés
   notifications/          # API de notificaciones y NextNotify
   overlays/               # Watermark y lista de atajos
   persistence/            # Serialización, archivos opcionales y datos nativos
@@ -30,6 +31,7 @@ source/
     navigation/           # Categorías, pestañas, recorrido y secciones
     popups/               # Host, temas, estilos y favoritos
 tests/Contract.luau
+tests/Localization.luau
 tests/NativeFeatures.luau
 tests/WindowComposition.luau
 tools/build.py
@@ -50,7 +52,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.5/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.6/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -64,3 +66,5 @@ La distribución de responsabilidades y los contratos internos de composición e
 Los módulos usan PascalCase, los directorios minúsculas y kebab-case y la entrada conserva `nextui.lua`. Las APIs de NextUI/Roblox y los identificadores heredados conservan sus nombres. El código propio usa camelCase; Python usa snake_case. Comentarios nuevos en español con `Propósito:` y `Nota:`. EditorConfig y StyLua 2.6.0 fijan cuatro espacios y LF. Ejecuta `stylua --check source tests` para comprobar el formato.
 
 La auditoría verifica regresiones de perfiles, rangos, validación de teclas y cierre recuperable. Las pruebas usan servicios simulados; queda pendiente la comprobación visual en un ejecutor PC y móvil.
+
+La localización utiliza un proveedor compartido y catálogos propios de la biblioteca. Consulta [el contrato de traducciones](docs/localization.md) para claves declarativas, parámetros, paneles abiertos y limpieza.

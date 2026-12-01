@@ -21,7 +21,7 @@ return function(context)
     end
 
     local function attachTip(label, full, noCut, max)
-        local text = tostring(full or "")
+        local text = NextUI:ResolveText(full)
         label.Text = text
         if label.TextTruncate == Enum.TextTruncate.None then
             label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -29,6 +29,12 @@ return function(context)
 
         local entry = { label = label, text = text, cut = false }
         table.insert(NextUI._tips, entry)
+        if type(full) == "table" and full.__nextUIText then
+            NextUI:BindLocalization(label, function()
+                entry.text = NextUI:ResolveText(full)
+                label.Text = entry.text
+            end)
+        end
         return entry
     end
 

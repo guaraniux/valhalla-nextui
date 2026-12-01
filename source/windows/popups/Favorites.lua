@@ -20,12 +20,28 @@ return function(context)
         local openPanel = popup.open
         local closePicker = popup.close
         local function favKey(e)
-            return tostring(e.ctx.tabName) .. "|" .. tostring(e.ctx.section or "") .. "|" .. tostring(e.title)
+            local legacy = tostring(e.ctx.tabName) .. "|" .. tostring(e.ctx.section or "") .. "|" .. tostring(e.title)
+            if not e.identity then
+                return legacy
+            end
+            local key = "id|" .. tostring(e.ctx.tabId) .. "|" .. tostring(e.ctx.sectionId or "") .. "|" .. e.identity
+            local migrated = false
+            for _, previous in ipairs({ legacy, e.legacyFavoriteKey }) do
+                if previous ~= key and NextUI.Favorites[previous] then
+                    NextUI.Favorites[previous] = nil
+                    NextUI.Favorites[key] = true
+                    migrated = true
+                end
+            end
+            if migrated then
+                NextUI:SaveFavorites()
+            end
+            return key
         end
 
         local function openFavorites()
             openPanel(380, function(pop)
-                local title = Text(pop, "Favorites", {
+                local title = Text(pop, NextUI:Message("ui.favoritesTitle", "Favorites"), {
                     Size = UDim2.new(1, 0, 0, 24),
                     Font = T.FontBold,
                     TextSize = 12,
@@ -52,7 +68,7 @@ return function(context)
                     Size = UDim2.new(1, -38, 1, 0),
                     BackgroundTransparency = 1,
                     Text = "",
-                    PlaceholderText = NextUI:Localize("favoritesSearchPlaceholder", "Search to add favorites..."),
+                    PlaceholderText = NextUI:Message("ui.favoritesSearchPlaceholder", "Search to add favorites..."),
                     PlaceholderColor3 = "$Sub",
                     Font = T.Font,
                     TextSize = 12,
@@ -175,7 +191,12 @@ return function(context)
                     if n == 0 then
                         Text(
                             list,
-                            q == "" and "No favorites yet. Search above and click the star to add one." or "No results",
+                            q == ""
+                                    and NextUI:Message(
+                                        "ui.noFavorites",
+                                        "No favorites yet. Search above and click the star to add one."
+                                    )
+                                or NextUI:Message("ui.noResults", "No results"),
                             {
                                 Size = UDim2.new(1, 0, 0, 40),
                                 TextWrapped = true,
@@ -186,6 +207,8 @@ return function(context)
                         )
                     end
                 end
+                local disconnect = NextUI:On("LocalizationChanged", rebuild)
+                context.connect(pop.Destroying, disconnect)
                 input:GetPropertyChangedSignal("Text"):Connect(rebuild)
                 rebuild()
             end)

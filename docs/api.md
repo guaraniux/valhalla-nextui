@@ -40,9 +40,13 @@ La visibilidad de la lista de atajos usa `nextui.keybindList.visible`. La aplica
 
 ## Localización y títulos
 
-`SetLocalizer(function(key, fallback) ... end)` conecta los catálogos de la aplicación. `Localize(key, fallback)` protege el traductor y conserva el texto de respaldo ante errores. Los menús nativos de temas, estilos y cierre resuelven sus textos al construirse. El callback puede consultar el idioma activo.
+`SetLocalization(provider)` registra los catálogos nativos `ui` en el proveedor compartido y observa su idioma. El proveedor define `registerNamespace`, `translate`, `getLanguage` y `subscribe`. Los métodos de registro y suscripción devuelven funciones de limpieza. La conexión se libera al cerrar.
 
-`TitleCase = false` conserva el texto escrito. `SetTitle` existe en pestañas, secciones, botones, toggles, dropdowns, keybinds y grupos de botones; `Window:SetSubTitle` actualiza el pie. La aplicación actualiza sus etiquetas cuando cambia el idioma. La biblioteca no incluye catálogos del producto.
+`SetLocalizer(function(key, fallback, values) ... end)` conserva el contrato anterior y sustituye el proveedor conectado. `Localize(key, fallback, values)` resuelve claves nativas; `Translate(key, values, fallback)` admite claves completas del producto y la biblioteca. Los callbacks se protegen con `pcall`.
+
+`TitleKey` y otras opciones declarativas conservan el vínculo con el catálogo. `Message(key, fallback, values)` genera descriptores para campos de texto compatibles. Los textos, tooltips, índice y resultados de búsqueda y paneles abiertos se actualizan sin cambiar valores. `BindLocalization(owner, callback)` permite enlazar metadatos adicionales; la destrucción del owner o de la biblioteca cancela el vínculo.
+
+`TitleCase = false` conserva el texto escrito. Las claves declarativas conservan la capitalización del catálogo. Los nombres visibles de temas se traducen y sus IDs permanecen estables. El contrato completo, campos admitidos y límites están en [localización](localization.md).
 
 ## Controles
 

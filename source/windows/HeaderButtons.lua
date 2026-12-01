@@ -51,12 +51,13 @@ return function(context)
                 return
             end
             win:Dialog({
-                Title = NextUI:Localize("quitTitle", "Quit?"),
-                Content = NextUI:Localize("quitContent", "Do you want to close the UI?"),
-                Check = { Title = NextUI:Localize("dontAskAgain", "Don't ask again") },
+                Title = o.ExitDialog and o.ExitDialog.Title or NextUI:Message("ui.quitTitle", "Quit?"),
+                Content = o.ExitDialog and o.ExitDialog.Content
+                    or NextUI:Message("ui.quitContent", "Do you want to close the UI?"),
+                Check = { Title = NextUI:Message("ui.dontAskAgain", "Don't ask again") },
                 Buttons = {
                     {
-                        Title = NextUI:Localize("quitButton", "Quit"),
+                        Title = o.ExitDialog and o.ExitDialog.Confirm or NextUI:Message("ui.quitButton", "Quit"),
                         Primary = true,
                         Callback = function(skip)
                             if skip then
@@ -65,7 +66,7 @@ return function(context)
                             NextUI:Destroy()
                         end,
                     },
-                    { Title = NextUI:Localize("cancelButton", "Cancel") },
+                    { Title = o.ExitDialog and o.ExitDialog.Cancel or NextUI:Message("ui.cancelButton", "Cancel") },
                 },
             })
         end)

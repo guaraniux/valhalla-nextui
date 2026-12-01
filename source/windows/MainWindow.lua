@@ -19,7 +19,7 @@ return function(context)
     local installMobileButton = require("windows.MobileButton")(context)
     local installIntro = require("windows.Intro")(context)
     function NextUI:CreateWindow(o)
-        o = o or {}
+        o = context.localizeOptions(o or {})
         if o.ToggleKey then
             self.ToggleKeys = { o.ToggleKey }
         end

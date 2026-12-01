@@ -81,6 +81,7 @@ return function(context)
             local function paintKey()
                 cap.set(listening and NextUI:Localize("keybindCapture", "Press a key...") or keyName(key), listening)
             end
+            NextUI:BindLocalization(f, paintKey)
             local function setKey(k)
                 key, listening = k, false
                 NextUI._listening = false

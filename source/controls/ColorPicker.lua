@@ -115,7 +115,7 @@ return function(context)
             ClearTextOnFocus = false,
             Parent = hexFrame,
         })
-        Text(f, "Rainbow", {
+        Text(f, NextUI:Message("ui.rainbow", "Rainbow"), {
             AnchorPoint = Vector2.new(1, 0),
             Position = UDim2.new(1, -46, 0, h + 135),
             Size = UDim2.fromOffset(70, 18),
