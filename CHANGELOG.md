@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.12
+
+- API 4: catálogo mínimo de 34 iconos Tabler en lugar de los 2533 registros anteriores, sin alias Lucide.
+- Materialización PNG bajo demanda, rutas configurables, caché verificada y avisos localizados agrupados.
+- Fuentes SVG fijadas, hashes SVG/PNG, generación reproducible y validación de referencias nativas.
+- Notificaciones con el mismo catálogo y retirada de glifos geométricos y logo remoto predeterminado.
+- Paletas y referencia de composición `.10` conservadas; pruebas de PNG, caché, notificaciones y falta de capacidades.
+
 ## 1.3.5-valhalla.11
 
 - Nuevo control genérico `AddInfoGrid` con imagen y tarjetas de icono, etiqueta y valor.

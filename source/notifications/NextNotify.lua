@@ -38,6 +38,11 @@ if env.__DiserNotify then
 end
 
 local Notify = {}
+local iconResolver
+function Notify:SetIconResolver(resolver)
+    assert(resolver == nil or type(resolver) == "function", "Invalid icon resolver")
+    iconResolver = resolver
+end
 Notify.Version = "1.4.1"
 
 local Config = {
@@ -208,55 +213,32 @@ local function measureText(text, size, font, width)
     return math.ceil(#text / charsPerLine) * (size + 2)
 end
 
-local function part(parent, w, h, x, y, rot, color, from, delay)
-    local frame = create("Frame", {
+-- Nota: Los pictogramas proceden del catálogo inyectado, sin glifos geométricos alternativos.
+local function buildGlyph(parent, kind, color, animate)
+    local source = iconResolver and iconResolver(kind)
+    if not source then
+        return
+    end
+    local glyph = create("ImageLabel", {
+        Name = "Glyph",
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Size = UDim2.fromOffset(w, h),
-        Position = UDim2.fromOffset(x, y),
-        Rotation = rot or 0,
-        BackgroundColor3 = color,
-        BorderSizePixel = 0,
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(18, 18),
+        BackgroundTransparency = 1,
+        Image = source,
+        ImageColor3 = color,
+        ImageTransparency = animate and 1 or 0,
         ZIndex = 3,
         Parent = parent,
-    }, { create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-    if from then
-        local goalSize = UDim2.fromOffset(w, h)
-        if from == "pop" then
-            frame.Size = UDim2.fromOffset(0, 0)
-            TweenService:Create(
-                frame,
-                TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, delay or 0),
-                { Size = goalSize }
-            ):Play()
-        else
-            local r = math.rad(rot or 0)
-            local sign = from == "top" and 1 or -1
-            frame.Size = UDim2.fromOffset(w, 0)
-            frame.Position = UDim2.fromOffset(x + math.sin(r) * h / 2 * sign, y - math.cos(r) * h / 2 * sign)
-            TweenService:Create(
-                frame,
-                TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, delay or 0),
-                { Size = goalSize, Position = UDim2.fromOffset(x, y) }
-            ):Play()
-        end
-    end
-    return frame
-end
-
-local function buildGlyph(parent, kind, color, animate)
-    local a = animate == true
-    if kind == "Success" then
-        part(parent, 3, 6, 12, 18, -45, color, a and "top", 0.2)
-        part(parent, 3, 13, 19, 15.5, 45, color, a and "bottom", 0.36)
-    elseif kind == "Error" then
-        part(parent, 3, 14, 16, 16, 45, color, a and "top", 0.2)
-        part(parent, 3, 14, 16, 16, -45, color, a and "top", 0.34)
-    elseif kind == "Warning" then
-        part(parent, 3, 11, 16, 12.5, 0, color, a and "top", 0.2)
-        part(parent, 3, 3, 16, 22, 0, color, a and "pop", 0.42)
-    else
-        part(parent, 3, 10, 16, 19, 0, color, a and "top", 0.2)
-        part(parent, 3, 3, 16, 10, 0, color, a and "pop", 0.4)
+    })
+    if animate then
+        TweenService
+            :Create(
+                glyph,
+                TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                { ImageTransparency = 0 }
+            )
+            :Play()
     end
 end
 
@@ -1062,7 +1044,7 @@ function Notify:Send(opts, _fromQueue)
             end
             if not hasCustomIcon then
                 for _, child in ipairs(iconFrame:GetChildren()) do
-                    if child:IsA("Frame") then
+                    if child:IsA("Frame") or child.Name == "Glyph" then
                         child:Destroy()
                     end
                 end

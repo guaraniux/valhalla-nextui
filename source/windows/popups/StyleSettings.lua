@@ -117,7 +117,7 @@ return function(context)
                 end
 
                 local paintAll
-                local pGlass = switchRow(pop, "layers", NextUI:Message("ui.glass", "Glass"), 2, function()
+                local pGlass = switchRow(pop, "layers-intersect", NextUI:Message("ui.glass", "Glass"), 2, function()
                     return NextUI._glassEnabled
                 end, function()
                     NextUI:SetGlass(not NextUI._glassEnabled)
@@ -166,7 +166,7 @@ return function(context)
                 })
                 Icon(
                     dc,
-                    "message-square",
+                    "brand-discord",
                     14,
                     "Accent",
                     { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 33 }

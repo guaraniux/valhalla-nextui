@@ -5,6 +5,15 @@ return function(context)
 
     -- Nota: NextNotify se incluye como módulo local y no se descarga en ejecución.
     local Notify = require("notifications.NextNotify")
+    local notificationIcons = {
+        Info = "info-circle",
+        Success = "circle-check",
+        Warning = "alert-triangle",
+        Error = "circle-x",
+    }
+    Notify:SetIconResolver(function(kind)
+        return NextUI:GetIcon(notificationIcons[kind] or "info-circle")
+    end)
     local function loadNotify()
         return Notify
     end

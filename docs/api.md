@@ -1,6 +1,8 @@
 # API propia de NextUI
 
-Contrato público `ApiVersion = 3`. La API original se conserva salvo los cambios de flags y la retirada de identidad automática descritos aquí. Estas extensiones pertenecen al fork.
+Contrato público `ApiVersion = 4`. La API original se conserva salvo los cambios de flags, identidad automática e iconos descritos aquí. Estas extensiones pertenecen al fork.
+
+Desde `.12`, los iconos usan nombres Tabler explícitos y un registro mínimo. `IconNames` y `Icons` son de solo lectura; `GetIcon` devuelve la URI resuelta. `ConfigureStorage` acepta `IconsFolder`. Los nombres y alias antiguos se retiraron. Consulta [migración y carga de iconos](icons.md). El formato de perfiles no cambia.
 
 ## Datos de usuario desde 1.3.5-valhalla.9
 

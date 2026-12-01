@@ -1,5 +1,6 @@
 -- Propósito: Contiene los textos nativos de la biblioteca.
 return {
+    iconUnavailable = "Could not load icon {name}: {details}",
     keybindListTitle = "Keybinds",
     keyNone = "None",
     keybindCapture = "Press a key...",

@@ -1,5 +1,6 @@
 -- Propósito: Simula jerarquía, geometría y eventos GUI para regresiones de composición.
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
 
 return function(width, height, touch)
     local function signal()
@@ -234,6 +235,17 @@ return function(width, height, touch)
         end,
     }
     services.RunService = { RenderStepped = signal(), Heartbeat = signal() }
+    services.HttpService = {
+        JSONEncode = function(_, value)
+            return serde.encode("json", value)
+        end,
+        JSONDecode = function(_, value)
+            return serde.decode("json", value)
+        end,
+        GenerateGUID = function()
+            return "example-guid"
+        end,
+    }
     services.GuiService = {
         GetGuiInset = function()
             return roblox.Vector2.new(0, 36), roblox.Vector2.zero
@@ -262,6 +274,26 @@ return function(width, height, touch)
         return services[name]
     end
     local global = {}
+    local files, folders = {}, {}
+    services.IconFiles = files
+    global.isfile = function(path)
+        return files[path] ~= nil
+    end
+    global.readfile = function(path)
+        return assert(files[path], "Missing file")
+    end
+    global.writefile = function(path, content)
+        files[path] = content
+    end
+    global.isfolder = function(path)
+        return folders[path] == true
+    end
+    global.makefolder = function(path)
+        folders[path] = true
+    end
+    global.getcustomasset = function(path)
+        return "rbxasset://" .. path
+    end
     local environment = {
         game = game,
         workspace = { CurrentCamera = { ViewportSize = roblox.Vector2.new(width, height) } },
@@ -292,6 +324,9 @@ return function(width, height, touch)
         if key ~= "Instance" then
             environment[key] = value
         end
+    end
+    for key, value in pairs(global) do
+        environment[key] = value
     end
     return environment, services
 end

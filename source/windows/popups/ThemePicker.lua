@@ -147,7 +147,7 @@ return function(context)
             }, { Corner(6) })
             Icon(
                 glassRow,
-                "layers",
+                "layers-intersect",
                 14,
                 "Accent",
                 { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 33 }

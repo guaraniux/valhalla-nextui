@@ -39,7 +39,7 @@ return function(context)
                     ZIndex = 100,
                     Parent = gui,
                 }, { New("UICorner", { CornerRadius = UDim.new(1, 0) }), Stroke("Border", 0.3) })
-                local mic = Icon(mbtn, cfg.Icon or "menu", math.floor(bsize * 0.5), "OnAccent", {
+                local mic = Icon(mbtn, cfg.Icon or "menu-2", math.floor(bsize * 0.5), "OnAccent", {
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.fromScale(0.5, 0.5),
                     ZIndex = 101,

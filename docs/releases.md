@@ -8,3 +8,5 @@
 6. Actualizar `NEXTUI_SOURCE_URL` y `NEXTUI_API_VERSION` en la aplicación. Ejecutar su prueba de migración y regenerar su bundle.
 
 Las fuentes modulares y el bundle generado se publican juntos. Graphify se regenera después de cambiar código o documentación. La extracción semántica puede realizarla el agente de la sesión; no requiere configurar una clave API.
+
+Cuando cambien iconos, actualizar explícitamente el manifiesto y sus SVG, regenerar PNG con `npm run build --prefix tools/icons` y ejecutar el build y los contratos. Conservar procedencia y hash; no incorporar el catálogo completo.

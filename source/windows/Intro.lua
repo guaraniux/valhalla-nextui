@@ -15,7 +15,7 @@ return function(context)
         local gui = scope.gui
         local options = type(scope.o.Intro) == "table" and scope.o.Intro or {}
         local win = scope.win
-        local IntroFallbackIcons = { "lucide-sparkles", "lucide-zap", "lucide-star", "sparkles", "zap", "star" }
+        local IntroFallbackIcons = { "sparkles" }
 
         local function playIntro(gui)
             pcall(function()

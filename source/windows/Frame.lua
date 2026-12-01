@@ -84,13 +84,7 @@ return function(context)
                 AutoButtonColor = false,
                 Parent = header,
             }, { Corner(6) })
-            local cname
-            for _, n in ipairs({ "panel-left", "sidebar", "menu", "align-justify" }) do
-                if IconAssets["lucide-" .. n] or IconAssets[n] then
-                    cname = n
-                    break
-                end
-            end
+            local cname = IconAssets["layout-sidebar-left-collapse"] and "layout-sidebar-left-collapse"
             local cic
             if cname then
                 cic = Icon(

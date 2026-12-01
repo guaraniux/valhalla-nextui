@@ -7,6 +7,7 @@ return function(context)
         options = options or {}
         self.ConfigFolder = options.ConfigFolder or self.ConfigFolder
         self.DataFolder = options.DataFolder or self.DataFolder
+        self.IconsFolder = options.IconsFolder or self.IconsFolder
         if options.CacheFolder then
             self:SetCacheFolder(options.CacheFolder)
         end

@@ -41,7 +41,7 @@ return function(context)
             Image = "",
             Parent = photo,
         }, { Corner(6) })
-        local placeholder = Icon(photo, options.PlaceholderIcon or "image", 32, "Sub", {
+        local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 32, "Sub", {
             Name = "Placeholder",
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.fromScale(0.5, 0.5),
@@ -57,7 +57,7 @@ return function(context)
                 BorderSizePixel = 0,
                 Parent = frame,
             }, { Corner(6) })
-            Icon(iconBox, field.Icon or "info", 20, "Accent", {
+            Icon(iconBox, field.Icon or "info-circle", 20, "Accent", {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0.5, 0.5),
             })

@@ -6,8 +6,20 @@ return function(context)
     local NextUI = context.NextUI
 
     -- Nota: Los iconos se incluyen como datos locales del bundle.
-    local IconAssets = require("core.IconAssets").assets
-    NextUI.Icons = IconAssets
+    local catalog = require("core.IconAssets").assets
+    local getStoredIcon = require("assets.IconStore")(context, catalog)
+    local IconAssets = setmetatable({}, {
+        __index = function(_, name)
+            return getStoredIcon(name)
+        end,
+    })
+    NextUI.Icons = table.freeze(IconAssets)
+    NextUI.IconNames = {}
+    for name in pairs(catalog) do
+        table.insert(NextUI.IconNames, name)
+    end
+    table.sort(NextUI.IconNames)
+    table.freeze(NextUI.IconNames)
 
     local preloaded = genv.NextUIPreloaded or {}
     genv.NextUIPreloaded = preloaded
@@ -171,19 +183,12 @@ return function(context)
         if name:find("rbxasset") then
             return name
         end
-        local found = IconAssets["lucide-" .. name] or IconAssets[name]
+        local found, reason = getStoredIcon(name)
         if found then
             queueIcon(found)
-        else
-            if next(IconAssets) == nil then
-                if not warnedIcons[""] then
-                    warnedIcons[""] = true
-                    print("[Next Development] ERROR: The icon list could not be loaded, icons will not show.")
-                end
-            elseif not warnedIcons[name] then
-                warnedIcons[name] = true
-                print('[Next Development] ERROR: Unknown icon "' .. name .. '"')
-            end
+        elseif not warnedIcons[reason] then
+            warnedIcons[reason] = true
+            warn("[NextUI] " .. NextUI:Translate("ui.iconUnavailable", { name = name, details = reason }))
         end
         return found
     end
@@ -193,8 +198,11 @@ return function(context)
     end
 
     function NextUI:PreloadAllIcons()
-        for _, id in pairs(IconAssets) do
-            queueIcon(id)
+        for _, name in ipairs(self.IconNames) do
+            local id = getStoredIcon(name)
+            if id then
+                queueIcon(id)
+            end
         end
     end
 

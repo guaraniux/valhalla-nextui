@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.11`, contrato público `3`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.12`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -84,3 +84,5 @@ La biblioteca recibe imágenes y textos mediante opciones de ventana. Los recurs
 La cabecera de `.10` conserva responsabilidades separadas: Frame crea el título y calcula su espacio; Tabs entrega el texto de la vista activa; Search informa el ancho ocupado. Las traducciones reutilizan SetTitle. No hay módulo de breadcrumbs ni observadores de scroll para el título.
 
 `controls/InfoGrid` presenta imágenes y valores explícitos y posee sus conexiones. `rendering/InfoGridLayout` calcula exclusivamente geometría. La fábrica instala el control en los contenedores existentes. La localización utiliza el proveedor común; los datos no son flags ni se persisten. El componente no consulta identidad ni servicios de negocio. La referencia de composición `.10` se conserva.
+
+El catálogo de API 4 pertenece a la biblioteca: IconStore materializa PNG y resuelve URIs; core/Assets coordina nombres y preload; el build valida el manifiesto y sus hashes. Las notificaciones reciben un resolver común. Los SVG y PNG verificados se excluyen del grafo como recursos duplicados; código, procedencia y contratos se indexan. La detección de mapas no pertenece a NextUI.

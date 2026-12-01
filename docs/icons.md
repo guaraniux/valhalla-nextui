@@ -1,0 +1,15 @@
+# Iconos desde API 4
+
+NextUI `1.3.5-valhalla.12` utiliza un catálogo mínimo de 34 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
+
+`NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.
+
+`ConfigureStorage({ IconsFolder = "Valhalla/assets/icons" })` debe preceder a la construcción de la UI. Sin configurar carpeta se utiliza NextUI/assets/icons. Los PNG se incluyen en el bundle y se materializan mediante writefile y getcustomasset/getsynasset. Se admiten las funciones del entorno global o de getgenv. Una capacidad ausente produce un aviso localizado agrupado y permite continuar con las alternativas visuales existentes.
+
+`assets/IconStore` administra archivos y URIs, sin descargar pictogramas en runtime. `core/Assets` resuelve nombres y coordina preload. `core/IconAssets` declara el manifiesto; `tools/icon_assets.py` valida fuentes, PNG y referencias e incrusta datos binarios escapados, sin decodificador Base64 adicional. `tools/icons/generate.cjs` renderiza exclusivamente los SVG fijados con resvg 2.6.2.
+
+Las notificaciones usan el mismo catálogo mediante un resolver de imágenes inyectado en NextNotify. Info, Success, Warning y Error utilizan info-circle, circle-check, alert-triangle y circle-x. Se retiraron sus glifos geométricos anteriores; colores, disposición y efectos del contenedor se mantienen. El logo remoto predeterminado de NextUI se retiró; la introducción admite el logo explícito de la aplicación y sparkles como alternativa.
+
+Las paletas y geometrías de controles se conservan. La referencia de composición `.10` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 34 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
+
+La procedencia, licencia y ampliación del catálogo están en [sus fuentes](../assets/icons/tabler/README.md). API 4 afecta nombres y registro de iconos; las flags y los perfiles conservan sus formatos.

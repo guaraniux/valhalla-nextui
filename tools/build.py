@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import re
+from icon_assets import build_icon_module
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source"
@@ -14,7 +15,7 @@ def build_bundle() -> str:
         source = path.read_text(encoding="utf-8")
         if re.search(r"\bloadstring\s*\(", source):
             raise SystemExit(f"No se permite compilación remota: {path}")
-        modules[name] = source
+        modules[name] = build_icon_module(ROOT) if name == "core.IconAssets" else source
     for name, source in modules.items():
         for dependency in re.findall(r'require\("([^"]+)"\)', source):
             if dependency not in modules:

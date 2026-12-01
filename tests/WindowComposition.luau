@@ -40,7 +40,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     general:AddSlider({ Title = "Amount", Flag = "example.amount", Default = 25, Min = 0, Max = 100 })
     general:AddKeybind({ Title = "Menu", Default = environment.Enum.KeyCode.G, MenuKey = true, Required = true })
     general:AddButtonGroup({ Title = "Language", Values = { "Español", "English" }, Default = "Español" })
-    local sub = settings:AddSubTab("Details", "info")
+    local sub = settings:AddSubTab("Details", "info-circle")
     sub:AddSection({ Title = "Extra" }):AddLabel("Content")
     window._intro = nil
     window:Toggle(true)
