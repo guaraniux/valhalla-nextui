@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.7`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.8`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 

@@ -103,3 +103,5 @@ Las opciones registradas cuyo valor sea `nil` usan `{ __t = "Nil" }` en el JSON.
 ## Presentación desde 1.3.5-valhalla.7
 
 `CreateWindow` acepta `Version`, `Logo`, `Intro` y `Background`. La versión se oculta al colapsar la barra; la cabecera central deja de mostrar breadcrumbs. Las opciones completas y los contratos de animación están en [presentación de ventanas](branding.md). El contrato público se mantiene en API 2.
+
+Desde `1.3.5-valhalla.8`, `FooterAlignment` (`Left`, `Center`, `Right`) y `FooterPadding` (píxeles no negativos) controlan el pie de ventana. Los valores predeterminados son `Center` y `0`. El texto conserva las opciones reactivas `SubTitleKey` y `SubTitleValues`. La biblioteca no incorpora créditos ni eslóganes de producto.

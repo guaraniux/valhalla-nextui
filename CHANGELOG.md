@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.8
+
+- Alineación nativa del footer mediante `FooterAlignment` y margen horizontal mediante `FooterPadding`.
+- Texto del pie compatible con las claves y parámetros de localización existentes.
+- Presentación predeterminada, API 2 y referencia de composición `.7` conservadas.
+
 ## 1.3.5-valhalla.7
 
 - Versión junto al nombre en la barra lateral, visible solo cuando está expandida.

@@ -15,11 +15,25 @@ local function find(node, name)
         end
     end
 end
+local function findText(node, text)
+    if node.Text == text then
+        return node
+    end
+    for _, child in ipairs(node:GetChildren()) do
+        local result = findText(child, text)
+        if result then
+            return result
+        end
+    end
+end
 local options = {
     Title = "Valhalla",
     Version = "0.4.0",
     Glass = false,
     Logo = "rbxasset://local-logo.png",
+    SubTitle = "Example credit",
+    FooterAlignment = "Right",
+    FooterPadding = 14,
     Intro = {
         Title = "Valhalla",
         SubTitle = "Forjado por Guaraniux",
@@ -88,6 +102,11 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     nextUI.ThemeSweep = false
     local window = nextUI:CreateWindow(options)
     local version, logo = find(window.Gui, "BrandVersion"), find(window.Gui, "BrandLogo")
+    local credit = findText(window.Gui, options.SubTitle)
+    assert(credit and credit.TextXAlignment == environment.Enum.TextXAlignment.Right)
+    assert(credit.Position.X.Offset == 14 and credit.Size.X.Offset == -28)
+    window:SetSubTitle("Updated credit")
+    assert(credit.Text == "Updated credit" and credit.TextXAlignment == environment.Enum.TextXAlignment.Right)
     assert(version and version.Text == "v0.4.0" and logo.Image == options.Logo)
     window:SetSidebar(false)
     assert(version.Visible and not logo.Visible)

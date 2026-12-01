@@ -140,9 +140,16 @@ return function(context)
             "Frame",
             { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "$Border", BorderSizePixel = 0, Parent = footer }
         )
+        local footerAlignments = {
+            Left = Enum.TextXAlignment.Left,
+            Center = Enum.TextXAlignment.Center,
+            Right = Enum.TextXAlignment.Right,
+        }
+        local footerPadding = math.max(0, tonumber(o.FooterPadding) or 0)
         local footerSubtitleLabel = Text(footer, context.optionText(o, "SubTitle", ""), {
-            Size = UDim2.fromScale(1, 1),
-            TextXAlignment = Enum.TextXAlignment.Center,
+            Position = UDim2.fromOffset(footerPadding, 0),
+            Size = UDim2.new(1, -2 * footerPadding, 1, 0),
+            TextXAlignment = footerAlignments[o.FooterAlignment] or Enum.TextXAlignment.Center,
             TextColor3 = "$Sub",
             TextSize = 12,
         })
