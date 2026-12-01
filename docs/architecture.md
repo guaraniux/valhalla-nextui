@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.8`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.9`, contrato público `3`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -67,7 +67,7 @@ El scope comparte referencias estables a GUI, contenedores y funciones. El estad
 
 ## Verificación del comportamiento
 
-`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, actualizado a `.7` tras revisar la retirada de breadcrumbs y el nombre de los nodos de logo contra `.6`.
+`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, actualizado a `.9` tras comparar la retirada de la tarjeta de usuario y sus 56 píxeles reservados contra `.8`, sin otras diferencias en las seis capturas.
 
 `python tools/check.py` verifica que el bundle corresponda a las fuentes y ejecuta las pruebas de contratos y composición. La referencia no representa una captura de píxeles ni sustituye una revisión en ejecutores reales. Un cambio visual intencional debe revisar y actualizar la referencia de forma explícita.
 

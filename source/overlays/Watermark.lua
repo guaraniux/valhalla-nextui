@@ -1,7 +1,6 @@
 -- Propósito: Construye el indicador y sus elementos genéricos.
 return function(context)
     local installExecutorItem = require("overlays.ExecutorItem")(context)
-    local Players = context.Players
     local RunService = context.RunService
     local INTRO_ICON = context.INTRO_ICON
     local NextUI = context.NextUI
@@ -240,11 +239,6 @@ return function(context)
                 return os.date("%H:%M:%S")
             end)
         end
-        function wm:AddPlayer()
-            return self:Add(nil, function()
-                return Players.LocalPlayer and Players.LocalPlayer.DisplayName or ""
-            end)
-        end
         function wm:AddFlag(name, flag)
             return self:Add(name, function()
                 local v = NextUI.Flags[flag]
@@ -290,8 +284,7 @@ return function(context)
         end
 
         installExecutorItem(wm)
-        local builtin =
-            { FPS = wm.AddFPS, Ping = wm.AddPing, Executor = wm.AddExecutor, Time = wm.AddTime, Player = wm.AddPlayer }
+        local builtin = { FPS = wm.AddFPS, Ping = wm.AddPing, Executor = wm.AddExecutor, Time = wm.AddTime }
         for _, e in ipairs(o.Items or { "FPS", "Ping" }) do
             if type(e) == "string" and builtin[e] then
                 builtin[e](wm)

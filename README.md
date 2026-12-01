@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.8`, contrato público `ApiVersion = 2`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.9`, contrato público `ApiVersion = 3`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -34,6 +34,7 @@ tests/Branding.luau
 tests/Contract.luau
 tests/Localization.luau
 tests/NativeFeatures.luau
+tests/UserData.luau
 tests/WindowComposition.luau
 tools/build.py
 dist/nextui.lua
@@ -48,12 +49,12 @@ python tools/build.py
 python tools/check.py
 ```
 
-Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con la referencia `.7`, revisada contra `.6` al retirar los breadcrumbs y nombrar nodos de logo. Comprueba geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La introducción conserva una traza de animación de `.6`. La disposición y los gestos deben revisarse también en Roblox real.
+Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con la referencia `.9`, revisada contra `.8`: solo se retira la tarjeta de usuario y se recuperan sus 56 píxeles de navegación. Comprueba geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La introducción conserva una traza de animación de `.6`. La disposición y los gestos deben revisarse también en Roblox real.
 
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.8/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.9/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -71,3 +72,5 @@ La auditoría verifica regresiones de perfiles, rangos, validación de teclas y 
 La localización utiliza un proveedor compartido y catálogos propios de la biblioteca. Consulta [el contrato de traducciones](docs/localization.md) para claves declarativas, parámetros, paneles abiertos y limpieza.
 
 Las opciones `Version`, `Logo`, `Intro` y `Background` permiten presentar la marca de la aplicación. `FooterAlignment` y `FooterPadding` controlan la alineación y el margen del pie sin cambiar los valores predeterminados. La versión solo aparece con la barra expandida y la cabecera central no utiliza breadcrumbs. Consulta [presentación de ventanas](docs/branding.md).
+
+Desde `.9` (API 3), no hay tarjeta lateral de usuario, `Watermark:AddPlayer` ni identidad automática en variables de ventanas auxiliares. La aplicación aporta sus datos mediante controles y variables genéricas. Los perfiles de configuración y los indicadores del ejecutor conservan sus responsabilidades. Consulta la migración en [la API](docs/api.md).

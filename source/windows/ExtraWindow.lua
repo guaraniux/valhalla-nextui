@@ -111,14 +111,6 @@ return function(context)
         if n == "date" then
             return os.date("%d.%m.%Y")
         end
-        if n == "user" then
-            local lp = Players.LocalPlayer
-            return lp and lp.DisplayName or "Player"
-        end
-        if n == "username" then
-            local lp = Players.LocalPlayer
-            return lp and lp.Name or "Player"
-        end
         if n == "placeid" then
             return tostring(game.PlaceId)
         end

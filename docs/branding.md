@@ -35,8 +35,10 @@ local window = NextUI:CreateWindow({
 
 ## Responsabilidades y verificación
 
-Desde `1.3.5-valhalla.8`, `FooterAlignment` admite `Left`, `Center` o `Right`; los valores omitidos o desconocidos conservan `Center`. `FooterPadding` define el margen horizontal en píxeles, vale `0` por defecto y limita valores negativos a `0`. La etiqueta reserva el mismo margen a ambos lados. Se mantienen `SubTitle`, `SubTitleKey`, `SubTitleValues` y `SetSubTitle`; los textos localizados cambian sin recrear la ventana ni alterar la alineación. La presentación predeterminada permanece compatible con `.7`.
+Desde `1.3.5-valhalla.8`, `FooterAlignment` admite `Left`, `Center` o `Right`; los valores omitidos o desconocidos conservan `Center`. `FooterPadding` define el margen horizontal en píxeles, vale `0` por defecto y limita valores negativos a `0`. La etiqueta reserva el mismo margen a ambos lados. Se mantienen `SubTitle`, `SubTitleKey`, `SubTitleValues` y `SetSubTitle`; los textos localizados cambian sin recrear la ventana ni alterar la alineación. La geometría predeterminada del footer conserva los valores de `.7`.
 
 `windows/Sidebar` compone nombre, versión y logo; `windows/Intro` presenta las opciones mediante sus efectos existentes; `windows/Background` dibuja la imagen adaptada al tema; `windows/Frame` compone cabecera, contenido y footer, incluidos alineación y márgenes. `windows/navigation/Tabs` y `Sections` mantienen contextos de búsqueda sin rastrear secciones por scroll.
 
 `tests/Branding.luau` comprueba PC/móvil, visibilidad al colapsar, fondo en los doce temas y una traza de tweens obtenida de `.6`. La traza conserva clases de objetos, propiedades animadas, duración y curvas. La referencia de composición `.7` se revisó contra `.6`: solo cambian las etiquetas retiradas de breadcrumbs y el nombre interno de los nodos de logo. Las pruebas son locales y utilizan servicios simulados.
+
+Desde `.9`, la barra lateral no contiene tarjeta de usuario ni reserva espacio para ella. La navegación recupera 56 píxeles. La referencia de composición `.9` se contrastó con `.8` en seis escenarios: esas son las únicas diferencias. `tests/UserData.luau` impide lecturas automáticas de identidad y verifica que las ventanas auxiliares acepten variables explícitas de la aplicación.

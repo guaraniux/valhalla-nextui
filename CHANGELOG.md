@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.3.5-valhalla.9
+
+- API 3: retirada de la tarjeta nativa de usuario y de la opción `Profile`.
+- Eliminados avatar, nombre, identificador, tooltips y lógica de colapso asociados a esa tarjeta.
+- Retirados `Watermark:AddPlayer`, el elemento `Player` y los valores automáticos `{user}` / `{username}` de ventanas auxiliares.
+- Los datos explícitos siguen disponibles mediante `Watermark:Add`, `Variables` y `SetVariable`.
+- Navegación lateral sin los 56 píxeles reservados para la tarjeta; referencia de composición `.9` contrastada con `.8`.
+- Pruebas PC/móvil que rechazan lecturas automáticas de identidad y verifican valores proporcionados por la aplicación.
+
 ## 1.3.5-valhalla.8
 
 - Alineación nativa del footer mediante `FooterAlignment` y margen horizontal mediante `FooterPadding`.

@@ -4,18 +4,15 @@ return function(context)
     local T = context.T
     local textWidth = context.textWidth
     local imageSrc = context.imageSrc
-    local Players = context.Players
     local INTRO_ICON = context.INTRO_ICON
     local New = context.New
     local Corner = context.Corner
-    local Stroke = context.Stroke
     local GlassLayer = context.GlassLayer
     local List = context.List
     local Pad = context.Pad
     local Tween = context.Tween
     local Text = context.Text
     local loadIcon = context.loadIcon
-    local attachTip = context.attachTip
     return function(scope)
         local o = scope.o
         local win = scope.win
@@ -144,11 +141,9 @@ return function(context)
             applyLogo()
         end)
 
-        local profileH = o.Profile ~= false and 56 or 0
-        local profileInfo
         local side = New("ScrollingFrame", {
             Position = UDim2.fromOffset(0, 70),
-            Size = UDim2.new(1, 0, 1, -(70 + profileH)),
+            Size = UDim2.new(1, 0, 1, -70),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ScrollBarThickness = 0,
@@ -156,58 +151,6 @@ return function(context)
             CanvasSize = UDim2.new(),
             Parent = sidebar,
         }, { List(4), Pad(12, 6, 12, 12) })
-        if profileH > 0 then
-            local lp = Players.LocalPlayer
-            local pf = New("Frame", {
-                AnchorPoint = Vector2.new(0, 1),
-                Position = UDim2.new(0, 0, 1, 0),
-                Size = UDim2.new(1, 0, 0, profileH),
-                BackgroundTransparency = 1,
-                Parent = sidebar,
-            })
-            New("Frame", {
-                Position = UDim2.fromOffset(12, 0),
-                Size = UDim2.new(1, -24, 0, 1),
-                BackgroundColor3 = "$Border",
-                BackgroundTransparency = 0.3,
-                BorderSizePixel = 0,
-                Parent = pf,
-            })
-            local av = New("ImageLabel", {
-                AnchorPoint = Vector2.new(0, 0.5),
-                Position = UDim2.new(0, 14, 0.5, 0),
-                Size = UDim2.fromOffset(32, 32),
-                BackgroundColor3 = "$Element",
-                Image = "",
-                Parent = pf,
-            }, { Corner(16), Stroke("Border", 0.3) })
-            if lp then
-                av.Image = "rbxthumb://type=AvatarHeadShot&id=" .. lp.UserId .. "&w=150&h=150"
-            end
-            profileInfo = New("Frame", {
-                Position = UDim2.fromOffset(54, 0),
-                Size = UDim2.new(1, -62, 1, 0),
-                BackgroundTransparency = 1,
-                ClipsDescendants = true,
-                Parent = pf,
-            })
-            local nameL = Text(profileInfo, lp and lp.DisplayName or "Player", {
-                Position = UDim2.fromOffset(0, 10),
-                Size = UDim2.new(1, 0, 0, 18),
-                Font = T.FontBold,
-                TextSize = 12,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-            })
-            local handleL = Text(profileInfo, "@" .. (lp and lp.Name or "player"), {
-                Position = UDim2.fromOffset(0, 28),
-                Size = UDim2.new(1, 0, 0, 16),
-                TextSize = 11,
-                TextColor3 = "$Sub",
-                TextTruncate = Enum.TextTruncate.AtEnd,
-            })
-            attachTip(nameL, lp and lp.DisplayName or "Player", true)
-            attachTip(handleL, "@" .. (lp and lp.Name or "player"), true)
-        end
         setCollapsed = function(v, instant)
             -- Nota: La cabecera y el contenido se componen después de la barra lateral.
             local header, content = scope.header, scope.content
@@ -235,9 +178,6 @@ return function(context)
                 logoText.Size = UDim2.fromOffset(math.max(0, versionLabel.Position.X.Offset - 26), 64)
             end
             applyLogo()
-            if profileInfo then
-                profileInfo.Visible = not collapsed
-            end
             for _, fn in ipairs(collapseHooks) do
                 fn(collapsed)
             end

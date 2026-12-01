@@ -1,6 +1,14 @@
 # API propia de NextUI
 
-Contrato público `ApiVersion = 2`. La API original se conserva salvo los cambios de flags descritos aquí. Estas extensiones pertenecen al fork.
+Contrato público `ApiVersion = 3`. La API original se conserva salvo los cambios de flags y la retirada de identidad automática descritos aquí. Estas extensiones pertenecen al fork.
+
+## Datos de usuario desde 1.3.5-valhalla.9
+
+La biblioteca no crea una tarjeta de usuario ni obtiene avatar, nombre visible, nombre de cuenta o ID del jugador. `CreateWindow.Profile`, `Watermark:AddPlayer`, el elemento integrado `Player` y la resolución automática de `{user}` / `{username}` se retiraron en API 3. La navegación ocupa el espacio liberado por la tarjeta.
+
+La aplicación decide qué datos presentar y dónde. Puede usar los controles genéricos, `Watermark:Add(name, value)` o `AddWindow({ Variables = { user = "Example", username = "example" }, ... })`, además de `panel:SetVariable`. Sin valores explícitos, los marcadores `{user}` / `{username}` permanecen sin resolver. Los indicadores FPS, ping, hora y ejecutor se mantienen.
+
+Las referencias a `LocalPlayer:WaitForChild("PlayerGui")` se conservan únicamente como alternativa técnica para alojar interfaces. No consultan identidad ni crean una sección de usuario. Este cambio no afecta la serialización de configuraciones ni los perfiles guardados por las aplicaciones.
 
 ## Eventos y cierre
 
@@ -102,6 +110,6 @@ Las opciones registradas cuyo valor sea `nil` usan `{ __t = "Nil" }` en el JSON.
 
 ## Presentación desde 1.3.5-valhalla.7
 
-`CreateWindow` acepta `Version`, `Logo`, `Intro` y `Background`. La versión se oculta al colapsar la barra; la cabecera central deja de mostrar breadcrumbs. Las opciones completas y los contratos de animación están en [presentación de ventanas](branding.md). El contrato público se mantiene en API 2.
+`CreateWindow` acepta `Version`, `Logo`, `Intro` y `Background`. La versión se oculta al colapsar la barra; la cabecera central deja de mostrar breadcrumbs. Las opciones completas y los contratos de animación están en [presentación de ventanas](branding.md). La entrega `.7` conservó API 2; desde `.9` se exige API 3.
 
 Desde `1.3.5-valhalla.8`, `FooterAlignment` (`Left`, `Center`, `Right`) y `FooterPadding` (píxeles no negativos) controlan el pie de ventana. Los valores predeterminados son `Center` y `0`. El texto conserva las opciones reactivas `SubTitleKey` y `SubTitleValues`. La biblioteca no incorpora créditos ni eslóganes de producto.
