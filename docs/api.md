@@ -118,6 +118,8 @@ Las opciones registradas cuyo valor sea `nil` usan `{ __t = "Nil" }` en el JSON.
 
 Desde `1.3.5-valhalla.8`, `FooterAlignment` (`Left`, `Center`, `Right`) y `FooterPadding` (píxeles no negativos) controlan el pie de ventana. Los valores predeterminados son `Center` y `0`. El texto conserva las opciones reactivas `SubTitleKey` y `SubTitleValues`. La biblioteca no incorpora créditos ni eslóganes de producto.
 
+Desde `.14`, `FooterExecutor = true` presenta nombre y versión a la derecha del pie. `window:SetFooterExecutorVisible(boolean)` cambia su visibilidad y redistribuye el espacio sin recrear la ventana. El valor inicial es false. Los textos comparten centrado vertical en el área situada bajo el divisor de un píxel; el ejecutor reserva hasta la mitad del espacio útil, con margen simétrico y truncamiento. Reacciona al idioma y al ancho. La aplicación decide si guarda esa preferencia. API 4 se conserva.
+
 Desde `1.3.5-valhalla.10`, la cabecera muestra el título de la pestaña o subpestaña activa. `TitleKey` y `tab:SetTitle(text)` también actualizan ese título. Desplazar el contenido o colapsar secciones no lo cambia ni añade otros títulos. La geometría reserva espacio para los controles y el buscador. API 3 se mantiene; no hay un método adicional que la aplicación deba invocar.
 
 Desde `1.3.5-valhalla.11`, `AddInfoGrid` presenta imágenes y datos explícitos mediante tarjetas responsive. Expone `Set`, `SetValues`, `SetImage`, `Destroy` y `Gui`. No obtiene datos de jugadores ni juegos, y no registra valores en perfiles. Consulta [el contrato de la cuadrícula](info-grid.md). API 3 se mantiene.

@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.14
+
+- FooterText centra crédito y ejecutor en los 23 píxeles útiles bajo el divisor del pie.
+- FooterExecutor y SetFooterExecutorVisible permiten presentar identidad y versión a la derecha, con espacio reservado y truncamiento.
+- ExecutorText comparte el formato entre footer y watermark; detección y traducciones siguen siendo nativas.
+- La biblioteca recibe valores externos mediante sus elementos genéricos; no conoce servicios de presencia ni sus credenciales.
+- API 4 conservada. Referencia de composición `.14` contrastada con `.13`: solo cambian posición y alto del texto del footer en seis escenarios.
+
 ## 1.3.5-valhalla.13
 
 - InfoGrid utiliza una reserva exclusivamente cuando falta la imagen o falla su carga; nunca la superpone a una imagen válida.

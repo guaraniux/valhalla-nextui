@@ -1,7 +1,7 @@
 -- Propósito: Compone cabecera, área de contenido y pie de la ventana.
 return function(context)
+    local installFooterText = require("windows.FooterText")(context)
     local NextUI = context.NextUI
-    local TC = context.TC
     local T = context.T
     local IconAssets = context.IconAssets
     local New = context.New
@@ -12,7 +12,6 @@ return function(context)
     local Icon = context.Icon
     return function(scope)
         local o = scope.o
-        local win = scope.win
         local main = scope.main
         local tabW = scope.tabW
         local setCollapsed = scope.setCollapsed
@@ -154,19 +153,8 @@ return function(context)
             "Frame",
             { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "$Border", BorderSizePixel = 0, Parent = footer }
         )
-        local footerAlignments = {
-            Left = Enum.TextXAlignment.Left,
-            Center = Enum.TextXAlignment.Center,
-            Right = Enum.TextXAlignment.Right,
-        }
-        local footerPadding = math.max(0, tonumber(o.FooterPadding) or 0)
-        local footerSubtitleLabel = Text(footer, context.optionText(o, "SubTitle", ""), {
-            Position = UDim2.fromOffset(footerPadding, 0),
-            Size = UDim2.new(1, -2 * footerPadding, 1, 0),
-            TextXAlignment = footerAlignments[o.FooterAlignment] or Enum.TextXAlignment.Center,
-            TextColor3 = "$Sub",
-            TextSize = 12,
-        })
+        scope.footer = footer
+        installFooterText(scope)
 
         New("Frame", {
             Size = UDim2.fromScale(1, 1),
@@ -187,11 +175,6 @@ return function(context)
                 }),
             }),
         })
-        -- Nota: Actualiza el pie sin recrear la ventana al cambiar el idioma.
-        function win:SetSubTitle(title)
-            footerSubtitleLabel.Text = TC(title or "")
-        end
-
         scope.header = header
         scope.searchW = searchW
         scope.content = content

@@ -13,6 +13,7 @@ Versión `1.3.5-valhalla.12`, contrato público `4`. El punto de entrada obtiene
 | `state/Flags` | Publicar cambios de flags mediante `SetFlag` |
 | `state/Visibility` | Combinar visibilidad manual y condiciones de flags |
 | `runtime/ExecutorInfo` | Detectar, normalizar y almacenar en caché la identidad del ejecutor |
+| `runtime/ExecutorText` | Formatear identidad para footer y watermark |
 | `overlays/ExecutorItem` | Componer y localizar el elemento nativo del ejecutor |
 | `core/Registry` | Retirar referencias visuales destruidas |
 | `core/Lifecycle` | Liberar recursos y permitir reintentos de cierre |
@@ -83,8 +84,10 @@ La biblioteca recibe imágenes y textos mediante opciones de ventana. Los recurs
 
 La cabecera de `.10` conserva responsabilidades separadas: Frame crea el título y calcula su espacio; Tabs entrega el texto de la vista activa; Search informa el ancho ocupado. Las traducciones reutilizan SetTitle. No hay módulo de breadcrumbs ni observadores de scroll para el título.
 
-`controls/InfoGrid` presenta imágenes y valores explícitos y posee sus conexiones. `rendering/InfoGridLayout` calcula exclusivamente geometría. La fábrica instala el control en los contenedores existentes. La localización utiliza el proveedor común; los datos no son flags ni se persisten. El componente no consulta identidad ni servicios de negocio. La referencia de composición `.10` se conserva.
+`controls/InfoGrid` presenta imágenes y valores explícitos y posee sus conexiones. `rendering/InfoGridLayout` calcula exclusivamente geometría. La fábrica instala el control en los contenedores existentes. La localización utiliza el proveedor común; los datos no son flags ni se persisten. El componente no consulta identidad ni servicios de negocio.
 
 El catálogo de API 4 pertenece a la biblioteca: IconStore materializa PNG y resuelve URIs; core/Assets coordina nombres y preload; el build valida el manifiesto y sus hashes. Las notificaciones reciben un resolver común. Los SVG y PNG verificados se excluyen del grafo como recursos duplicados; código, procedencia y contratos se indexan. La detección de mapas no pertenece a NextUI.
 
 Desde `.13`, assets/ImageFallback administra imagen, reserva, generación vigente y desconexión; InfoGrid delega esa responsabilidad y conserva composición y valores. ImageLoader confirma también el resultado de las URL mediante ContentProvider. Watermark acepta el formato del reloj; selección, orden y persistencia de indicadores siguen en la aplicación.
+
+Desde `.14`, windows/FooterText posee los textos del pie, centrado vertical y reserva de ancho. windows/Frame conserva la composición de contenedores. runtime/ExecutorText evita duplicar el formato entre footer y overlays/ExecutorItem. FooterExecutor es optativo y no necesita un watermark. Los agregados externos se reciben mediante Watermark:Add; sus consultas HTTP, sesiones y persistencia pertenecen a cada aplicación. La referencia de composición actual es `.14`.

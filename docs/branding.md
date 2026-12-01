@@ -10,8 +10,9 @@ local window = NextUI:CreateWindow({
     Version = "1.0.0",
     Logo = "rbxasset://local-logo.png",
     SubTitle = "Developed by Example",
-    FooterAlignment = "Right",
-    FooterPadding = 14,
+    FooterAlignment = "Left",
+    FooterPadding = 18,
+    FooterExecutor = true,
     Intro = {
         Title = "Example",
         SubTitle = "Custom subtitle",
@@ -35,9 +36,13 @@ local window = NextUI:CreateWindow({
 
 ## Responsabilidades y verificación
 
-Desde `1.3.5-valhalla.8`, `FooterAlignment` admite `Left`, `Center` o `Right`; los valores omitidos o desconocidos conservan `Center`. `FooterPadding` define el margen horizontal en píxeles, vale `0` por defecto y limita valores negativos a `0`. La etiqueta reserva el mismo margen a ambos lados. Se mantienen `SubTitle`, `SubTitleKey`, `SubTitleValues` y `SetSubTitle`; los textos localizados cambian sin recrear la ventana ni alterar la alineación. La geometría predeterminada del footer conserva los valores de `.7`.
+Desde `1.3.5-valhalla.8`, `FooterAlignment` admite `Left`, `Center` o `Right`; los valores omitidos o desconocidos conservan `Center`. `FooterPadding` define el margen horizontal en píxeles, vale `0` por defecto y limita valores negativos a `0`. La etiqueta reserva el mismo margen a ambos lados. Se mantienen `SubTitle`, `SubTitleKey`, `SubTitleValues` y `SetSubTitle`; los textos localizados cambian sin recrear la ventana ni alterar la alineación.
 
-`windows/Sidebar` compone nombre, versión y logo; `windows/Intro` presenta las opciones mediante sus efectos existentes; `windows/Background` dibuja la imagen adaptada al tema; `windows/Frame` compone cabecera, contenido y footer, incluidos alineación y márgenes. `windows/navigation/Tabs` y `Sections` mantienen contextos de búsqueda sin rastrear secciones por scroll.
+Desde `.14`, `FooterExecutor` presenta identidad nativa a la derecha. `SetFooterExecutorVisible` muestra u oculta ese elemento independientemente del watermark. FooterText reserva espacio para ambos textos, limita el ejecutor a la mitad del ancho útil y trunca nombres largos. El divisor ocupa el primer píxel de los 24 del footer; ambos textos usan centrado vertical explícito en los 23 restantes. ExecutorText formatea la identidad para footer y watermark, sin duplicar detección. El nuevo componente posee su observación de tamaño y libera el vínculo al destruirse.
+
+La referencia `.14` se comparó con `.13` en seis capturas: únicamente cambian la posición vertical y el alto del texto del footer. `tests/Footer.luau` verifica ancho reducido, alineación común, ausencia de solapamiento, visibilidad, idioma y cierre. La biblioteca no obtiene datos de presencia ni incorpora URLs de aplicaciones.
+
+`windows/Sidebar` compone nombre, versión y logo; `windows/Intro` presenta las opciones mediante sus efectos existentes; `windows/Background` dibuja la imagen adaptada al tema; `windows/Frame` compone cabecera, contenido y contenedor del footer; `windows/FooterText` administra textos, alineación y márgenes. `windows/navigation/Tabs` y `Sections` mantienen contextos de búsqueda sin rastrear secciones por scroll.
 
 `tests/Branding.luau` comprueba PC/móvil, visibilidad al colapsar, fondo en los doce temas y una traza de tweens obtenida de `.6`. La traza conserva clases de objetos, propiedades animadas, duración y curvas. La referencia de composición `.7` se revisó contra `.6`: solo cambian las etiquetas retiradas de breadcrumbs y el nombre interno de los nodos de logo. Las pruebas son locales y utilizan servicios simulados.
 

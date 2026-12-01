@@ -6189,7 +6189,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.13", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.14", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -8246,16 +8246,12 @@ __modules["overlays.ExecutorItem"] = function(require)
 -- Propósito: Añade identidad y versión del ejecutor como elemento nativo del indicador.
 return function(context)
     local nextUI = context.NextUI
+    local executorText = require("runtime.ExecutorText")(context)
     return function(watermark)
         function watermark:AddExecutor(options)
             options = options or {}
             local item = self:Add(nil, function()
-                local info = nextUI:GetExecutorInfo()
-                if not info.name then
-                    return options.UnknownText or nextUI:Localize("executorUnknown", "Not detected")
-                end
-                local version = info.version and (" · " .. info.version) or ""
-                return info.name .. version
+                return executorText(options)
             end)
             local function updateLabel()
                 if not self._dead then
@@ -9664,6 +9660,20 @@ return function(context)
 end
 end
 
+__modules["runtime.ExecutorText"] = function(require)
+-- Propósito: Formatea la identidad nativa del ejecutor para sus distintas superficies.
+return function(context)
+    local nextUI = context.NextUI
+    return function(options)
+        local info = nextUI:GetExecutorInfo()
+        if not info.name then
+            return options and options.UnknownText or nextUI:Localize("executorUnknown", "Not detected")
+        end
+        return info.name .. (info.version and (" · " .. info.version) or "")
+    end
+end
+end
+
 __modules["state.Flags"] = function(require)
 -- Propósito: Publica cambios de flags para dependencias nativas de controles.
 return function(context)
@@ -10923,11 +10933,87 @@ return function(context)
 end
 end
 
+__modules["windows.FooterText"] = function(require)
+-- Propósito: Alinea los textos del pie y presenta el ejecutor nativo sin solapamientos.
+return function(context)
+    local nextUI = context.NextUI
+    local executorText = require("runtime.ExecutorText")(context)
+    return function(scope)
+        local options, footer, window = scope.o, scope.footer, scope.win
+        local padding = math.max(0, tonumber(options.FooterPadding) or 0)
+        local alignments = {
+            Left = Enum.TextXAlignment.Left,
+            Center = Enum.TextXAlignment.Center,
+            Right = Enum.TextXAlignment.Right,
+        }
+        local subtitle = context.Text(footer, context.optionText(options, "SubTitle", ""), {
+            Position = UDim2.fromOffset(padding, 1),
+            Size = UDim2.new(1, -2 * padding, 1, -1),
+            TextXAlignment = alignments[options.FooterAlignment] or Enum.TextXAlignment.Center,
+            TextYAlignment = Enum.TextYAlignment.Center,
+            TextColor3 = "$Sub",
+            TextSize = 12,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            RichText = false,
+        })
+        local executor
+        local function layout()
+            local reserved = 0
+            if executor and executor.Visible then
+                local width = footer.AbsoluteSize.X / math.max(context.uiScaleOf(footer), 0.01)
+                local available = math.max(0, width - 2 * padding - 12)
+                local desired = math.ceil(context.textWidth(executor.Text, context.fs(12), context.T.Font))
+                local executorWidth = math.min(desired, available * 0.5)
+                executor.Size = UDim2.new(0, executorWidth, 1, -1)
+                reserved = executorWidth + 12
+            end
+            subtitle.Size = UDim2.new(1, -2 * padding - reserved, 1, -1)
+        end
+        local function refresh()
+            if executor then
+                executor.Text = nextUI:Localize("executor", "Executor") .. ": " .. executorText()
+            end
+            layout()
+        end
+        function window:SetFooterExecutorVisible(visible)
+            if visible and not executor then
+                executor = context.Text(footer, "", {
+                    Name = "FooterExecutor",
+                    AnchorPoint = Vector2.new(1, 0),
+                    Position = UDim2.new(1, -padding, 0, 1),
+                    TextXAlignment = Enum.TextXAlignment.Right,
+                    TextYAlignment = Enum.TextYAlignment.Center,
+                    TextColor3 = "$Sub",
+                    TextSize = 12,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                    RichText = false,
+                })
+            end
+            if executor then
+                executor.Visible = visible and true or false
+            end
+            refresh()
+        end
+        -- Nota: La primera fila de un píxel pertenece al divisor, no al área de texto.
+        function window:SetSubTitle(title)
+            subtitle.Text = context.TC(title or "")
+            layout()
+        end
+        local connection = footer:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+        footer.Destroying:Connect(function()
+            connection:Disconnect()
+        end)
+        nextUI:BindLocalization(footer, refresh)
+        window:SetFooterExecutorVisible(options.FooterExecutor == true)
+    end
+end
+end
+
 __modules["windows.Frame"] = function(require)
 -- Propósito: Compone cabecera, área de contenido y pie de la ventana.
 return function(context)
+    local installFooterText = require("windows.FooterText")(context)
     local NextUI = context.NextUI
-    local TC = context.TC
     local T = context.T
     local IconAssets = context.IconAssets
     local New = context.New
@@ -10938,7 +11024,6 @@ return function(context)
     local Icon = context.Icon
     return function(scope)
         local o = scope.o
-        local win = scope.win
         local main = scope.main
         local tabW = scope.tabW
         local setCollapsed = scope.setCollapsed
@@ -11080,19 +11165,8 @@ return function(context)
             "Frame",
             { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = "$Border", BorderSizePixel = 0, Parent = footer }
         )
-        local footerAlignments = {
-            Left = Enum.TextXAlignment.Left,
-            Center = Enum.TextXAlignment.Center,
-            Right = Enum.TextXAlignment.Right,
-        }
-        local footerPadding = math.max(0, tonumber(o.FooterPadding) or 0)
-        local footerSubtitleLabel = Text(footer, context.optionText(o, "SubTitle", ""), {
-            Position = UDim2.fromOffset(footerPadding, 0),
-            Size = UDim2.new(1, -2 * footerPadding, 1, 0),
-            TextXAlignment = footerAlignments[o.FooterAlignment] or Enum.TextXAlignment.Center,
-            TextColor3 = "$Sub",
-            TextSize = 12,
-        })
+        scope.footer = footer
+        installFooterText(scope)
 
         New("Frame", {
             Size = UDim2.fromScale(1, 1),
@@ -11113,11 +11187,6 @@ return function(context)
                 }),
             }),
         })
-        -- Nota: Actualiza el pie sin recrear la ventana al cambiar el idioma.
-        function win:SetSubTitle(title)
-            footerSubtitleLabel.Text = TC(title or "")
-        end
-
         scope.header = header
         scope.searchW = searchW
         scope.content = content

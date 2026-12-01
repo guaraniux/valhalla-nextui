@@ -10,7 +10,7 @@ NextUI `1.3.5-valhalla.12` utiliza un catálogo mínimo de 34 iconos Tabler outl
 
 Las notificaciones usan el mismo catálogo mediante un resolver de imágenes inyectado en NextNotify. Info, Success, Warning y Error utilizan info-circle, circle-check, alert-triangle y circle-x. Se retiraron sus glifos geométricos anteriores; colores, disposición y efectos del contenedor se mantienen. El logo remoto predeterminado de NextUI se retiró; la introducción admite el logo explícito de la aplicación y sparkles como alternativa.
 
-Las paletas y geometrías de controles se conservan. La referencia de composición `.10` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 34 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
+Las paletas y geometrías de controles se conservan. La referencia de composición `.14` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 34 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
 
 La escala visual distingue funciones: marcas compactas de 12 píxeles, ayudas y flechas secundarias de 14, acciones y secciones de 16 y navegación principal de 18. Desde `.13`, los datos de InfoGrid utilizan también 16 y las reservas de imagen 24; se retiran los tamaños desproporcionados de 20 y 32 de ese control. Los logotipos y las imágenes de contenido conservan sus medidas propias. La paleta y el grosor original de los SVG Tabler no cambian.
 
