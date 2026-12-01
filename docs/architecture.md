@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.10`, contrato público `3`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.11`, contrato público `3`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -82,3 +82,5 @@ La aplicación conserva la autoridad de idioma desde el arranque. La biblioteca 
 La biblioteca recibe imágenes y textos mediante opciones de ventana. Los recursos privados de la aplicación no se incluyen en este repositorio. La versión acompaña al nombre solo cuando la barra lateral está expandida. La cabecera central no tiene observadores de scroll ni lógica de breadcrumbs. Los contextos de sección conservan nombres e IDs para búsqueda y favoritos, sin mantener geometrías para rastrear encabezados. Consulta [presentación de ventanas](branding.md).
 
 La cabecera de `.10` conserva responsabilidades separadas: Frame crea el título y calcula su espacio; Tabs entrega el texto de la vista activa; Search informa el ancho ocupado. Las traducciones reutilizan SetTitle. No hay módulo de breadcrumbs ni observadores de scroll para el título.
+
+`controls/InfoGrid` presenta imágenes y valores explícitos y posee sus conexiones. `rendering/InfoGridLayout` calcula exclusivamente geometría. La fábrica instala el control en los contenedores existentes. La localización utiliza el proveedor común; los datos no son flags ni se persisten. El componente no consulta identidad ni servicios de negocio. La referencia de composición `.10` se conserva.

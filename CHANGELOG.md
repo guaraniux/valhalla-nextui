@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.11
+
+- Nuevo control genérico `AddInfoGrid` con imagen y tarjetas de icono, etiqueta y valor.
+- Distribución responsive, medidas de texto, temas y vidrio nativos, sin lecturas de identidad ni datos de juego.
+- Localización de etiquetas y valores, actualizaciones atómicas, placeholder y descarte de imágenes antiguas.
+- Limpieza por propietario y valores de presentación excluidos de perfiles.
+- API 3 y referencia de composición `.10` conservadas; pruebas de doce temas y geometrías PC/móvil.
+
 ## 1.3.5-valhalla.10
 
 - Restaurado el título de la pestaña o subpestaña activa junto al control de la barra lateral.

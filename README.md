@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.10`, contrato público `ApiVersion = 3`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.11`, contrato público `ApiVersion = 3`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -33,6 +33,7 @@ source/
 tests/Branding.luau
 tests/Contract.luau
 tests/HeaderTitle.luau
+tests/InfoGrid.luau
 tests/Localization.luau
 tests/NativeFeatures.luau
 tests/UserData.luau
@@ -55,7 +56,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.10/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.11/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -75,3 +76,5 @@ La localización utiliza un proveedor compartido y catálogos propios de la bibl
 Las opciones `Version`, `Logo`, `Intro` y `Background` permiten presentar la marca de la aplicación. `FooterAlignment` y `FooterPadding` controlan la alineación y el margen del pie sin cambiar los valores predeterminados. La versión solo aparece con la barra expandida y la cabecera central muestra el título activo sin añadir secciones al hacer scroll. Consulta [presentación de ventanas](docs/branding.md).
 
 Desde `.9` (API 3), no hay tarjeta lateral de usuario, `Watermark:AddPlayer` ni identidad automática en variables de ventanas auxiliares. La aplicación aporta sus datos mediante controles y variables genéricas. Los perfiles de configuración y los indicadores del ejecutor conservan sus responsabilidades. Consulta la migración en [la API](docs/api.md).
+
+Desde `.11`, `AddInfoGrid` compone una imagen y tarjetas responsive con iconos, etiquetas y valores explícitos. La aplicación sigue siendo responsable de obtener y actualizar sus datos. Consulta [la cuadrícula de información](docs/info-grid.md).

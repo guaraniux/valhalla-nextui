@@ -1,0 +1,107 @@
+-- Propósito: Verifica datos explícitos, temas, traducciones, medidas responsive y cierre de InfoGrid.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local createEnvironment = require("./support/GuiEnvironment")
+local compute = luau.load(fs.readFile("source/rendering/InfoGridLayout.lua"))().compute
+assert(compute(600, 1).height >= 124 and compute(600, 1).photoHeight >= 124)
+for _, width in ipairs({ 240, 320, 440, 600 }) do
+    local layout = compute(width, 4)
+    assert(layout.fieldWidth > 0 and layout.height > 0)
+    assert(layout.gridX + layout.columns * layout.fieldWidth + (layout.columns - 1) * layout.gap <= width)
+    assert((layout.gridX > 0) == (width >= 440))
+end
+local function find(node, name)
+    if node.Name == name then
+        return node
+    end
+    for _, child in ipairs(node:GetChildren()) do
+        local value = find(child, name)
+        if value then
+            return value
+        end
+    end
+end
+for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
+    local environment, services = createEnvironment(table.unpack(resolution))
+    services.TextService.GetTextSize = function(_, text, size, _, bounds)
+        local count = math.max(1, math.ceil(#text * size * 0.5 / math.max(1, bounds.X)))
+        return environment.Vector2.new(math.min(#text * size * 0.5, bounds.X), count * size)
+    end
+    local jobs = {}
+    environment.task.spawn = function(callback)
+        table.insert(jobs, callback)
+    end
+    local nextUI = luau.load(fs.readFile("dist/nextui.lua"), { environment = environment, injectGlobals = true })()
+    nextUI.TitleCase, nextUI.ThemeSweep = false, false
+    local provider = { language = "es", listeners = {} }
+    function provider:getLanguage()
+        return self.language
+    end
+    function provider:registerNamespace()
+        return function() end
+    end
+    function provider:subscribe(callback)
+        self.listeners[callback] = true
+        return function()
+            self.listeners[callback] = nil
+        end
+    end
+    function provider:translate(key, values, fallback)
+        if key == "demo.title" then
+            return self.language == "es" and "Dato" or "Field"
+        end
+        if key == "demo.value" then
+            return tostring(values.count) .. (self.language == "es" and " unidades" or " units")
+        end
+        return fallback or key
+    end
+    nextUI:SetLocalization(provider)
+    local window = nextUI:CreateWindow({ Title = "Example", Glass = false, Logo = false })
+    local tab = window:AddTab("Home")
+    local grid = tab:AddInfoGrid({
+        Fields = {
+            { Id = "first", TitleKey = "demo.title", Icon = "user", Value = 0 },
+            { Id = "second", Title = "Second", Value = false },
+            { Id = "third", Title = "Third" },
+            { Id = "fourth", Title = "Fourth" },
+        },
+    })
+    assert(find(grid.Gui, "firstValue").Text == "0" and find(grid.Gui, "secondValue").Text == "false")
+    assert(find(grid.Gui, "thirdValue").Text == "—")
+    assert(not grid:SetValues({ first = "Partial change", missing = "Invalid" }))
+    assert(find(grid.Gui, "firstValue").Text == "0")
+    assert(grid:Set("third", nextUI:Message("demo.value", nil, { count = 2 })))
+    assert(find(grid.Gui, "thirdValue").Text == "2 unidades")
+    provider.language = "en"
+    for callback in pairs(provider.listeners) do
+        callback("en")
+    end
+    assert(find(grid.Gui, "firstLabel").Text == "Field" and find(grid.Gui, "thirdValue").Text == "2 units")
+    grid:Set("fourth", string.rep("Long value ", 40))
+    for _, width in ipairs({ 240, 320, 440, 600 }) do
+        grid.Gui.Parent.Size = environment.UDim2.fromOffset(width, 1000)
+        grid.Gui:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+        for _, id in ipairs({ "first", "second", "third", "fourth" }) do
+            local card = find(grid.Gui, id .. "Card")
+            assert(card.Position.X.Offset >= 0 and card.Position.X.Offset + card.Size.X.Offset <= width + 0.01)
+            assert(card.Position.Y.Offset + card.Size.Y.Offset <= grid.Gui.Size.Y.Offset)
+        end
+    end
+    for _, theme in ipairs(nextUI.ThemeOrder) do
+        assert(nextUI:SetTheme(theme, true))
+        assert(find(grid.Gui, "firstCard").BackgroundColor3 == nextUI.Theme.Element)
+    end
+    grid:SetImage("rbxthumb://explicit-image")
+    assert(find(grid.Gui, "Image").Image == "rbxthumb://explicit-image")
+    grid:SetImage("https://example.test/old.png")
+    local late = jobs[#jobs]
+    grid:SetImage("rbxassetid://42")
+    late()
+    assert(find(grid.Gui, "Image").Image == "rbxassetid://42")
+    grid:Destroy()
+    assert(not grid:Set("first", "After close") and not grid:SetImage("rbxassetid://43"))
+    assert(nextUI:Destroy())
+end
+print(
+    "InfoGrid passed: explicit values, false/zero, atomic updates, localization, 12 themes, responsive geometry and stale images."
+)

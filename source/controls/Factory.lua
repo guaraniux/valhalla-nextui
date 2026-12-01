@@ -397,6 +397,7 @@ return function(context)
         require("controls.MultiSelect")(container)
         require("controls.Progress")(container)
         require("controls.Image")(container)
+        require("controls.InfoGrid")(container)
         require("controls.Tabs")(container)
         require("controls.ConfigManager")(container)
         for name, constructor in pairs(self) do
