@@ -7,7 +7,8 @@ from build import ROOT, build_bundle
 def main() -> None:
     if (ROOT / "dist/nextui.lua").read_bytes() != build_bundle().encode("utf-8"):
         raise SystemExit("El bundle está desactualizado. Ejecuta python tools/build.py.")
-    subprocess.run(["lune", "run", "tests/Contract.luau"], cwd=ROOT, check=True)
+    for path in sorted((ROOT / "tests").glob("*.luau")):
+        subprocess.run(["lune", "run", str(path.relative_to(ROOT))], cwd=ROOT, check=True)
     print("Bundle vigente y contratos aprobados.")
 
 

@@ -1,0 +1,64 @@
+# Responsabilidades y composición
+
+Versión `1.3.5-valhalla.4`, contrato público `2`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+
+## Herramientas compartidas
+
+| Módulo | Responsabilidad |
+| --- | --- |
+| `core/Services` | Obtener servicios Roblox |
+| `core/Metadata` | Centralizar versión, contrato y presentación |
+| `core/Instance` | Crear la instancia pública y cerrar la anterior |
+| `core/Events` | Suscribir y notificar observadores |
+| `core/Registry` | Retirar referencias visuales destruidas |
+| `core/Lifecycle` | Liberar recursos y permitir reintentos de cierre |
+| `appearance/Palette` | Definir colores, orden y fuentes iniciales |
+| `localization/Localizer` | Proteger y resolver el traductor inyectado |
+| `text/TitleFormatter` | Aplicar la política de capitalización |
+| `text/Metrics` | Medir texto |
+| `rendering/Instances` | Construir instancias visuales enlazadas al tema |
+| `rendering/Badges` | Construir y posicionar insignias |
+| `rendering/Tooltips` | Mostrar ayudas de texto |
+| `rendering/Feedback` | Mostrar errores visuales de controles |
+| `assets/ImageLoader` | Cargar imágenes y sus alternativas |
+| `input/Connections` | Registrar conexiones para el cierre |
+| `input/Pointer` | Interpretar toques, puntero y hit testing |
+| `input/Keybinds` | Interpretar teclas y configurar el atajo del menú |
+| `core/Callbacks` | Aislar callbacks y registrar sus errores |
+
+`core/Primitives` conserva su ruta interna y compone estas herramientas; sus implementaciones viven en los módulos especializados. Los controles reutilizan ese contexto mediante `controls/Factory`.
+
+## Ventana principal
+
+`windows/MainWindow` conserva `NextUI:CreateWindow(options)` y compone componentes especializados. Cada instalador recibe dependencias explícitas desde el contexto compartido. Al crear una ventana se asigna un `scope` propio con sus instancias y operaciones. Los componentes no guardan el scope en variables globales.
+
+| Módulo | Responsabilidad |
+| --- | --- |
+| `windows/Gui` | Crear la superficie y preparar tooltips |
+| `windows/Viewport` | Ajustar escala, tamaño y área segura |
+| `windows/Sidebar` | Construir y colapsar la barra lateral |
+| `windows/Frame` | Construir cabecera, contenido y pie |
+| `windows/Stars` | Animar y configurar el fondo |
+| `windows/Interaction` | Gestionar arrastre y redimensionamiento |
+| `windows/HeaderButtons` | Construir accesos de cabecera |
+| `windows/Visibility` | Mostrar, ocultar y conectar el atajo de acceso |
+| `windows/Search` | Buscar controles y navegar resultados |
+| `windows/MobileButton` | Gestionar el acceso flotante táctil |
+| `windows/Intro` | Presentar la introducción y abrir la ventana |
+| `windows/Navigation` | Componer la navegación y su orden |
+| `windows/navigation/Breadcrumbs` | Mostrar pestaña y sección activa |
+| `windows/navigation/Categories` | Construir categorías laterales |
+| `windows/navigation/Tabs` | Construir pestañas y subpestañas |
+| `windows/navigation/Sections` | Construir tarjetas y su estado colapsable |
+| `windows/popups/Host` | Coordinar apertura y cierre de popups |
+| `windows/popups/ThemePicker` | Construir el selector de temas y vidrio |
+| `windows/popups/StyleSettings` | Construir las preferencias nativas |
+| `windows/popups/Favorites` | Buscar y editar favoritos |
+
+El scope comparte referencias estables a GUI, contenedores y funciones. El estado mutable de cada componente permanece en su cierre: la barra lateral expone `isCollapsed` y `setCollapsed`; el host de popups conserva su overlay. La barra lateral obtiene cabecera y contenido al aplicar su estado, después de componer el marco. Cada pestaña crea una fábrica de secciones independiente.
+
+## Verificación del comportamiento
+
+`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, obtenido de la release `.3` antes de la extracción.
+
+`python tools/check.py` verifica que el bundle corresponda a las fuentes y ejecuta las pruebas de contratos y composición. La referencia no representa una captura de píxeles ni sustituye una revisión en ejecutores reales. Un cambio visual intencional debe revisar y actualizar la referencia de forma explícita.

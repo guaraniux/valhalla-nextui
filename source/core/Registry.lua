@@ -1,0 +1,49 @@
+-- Propósito: Retira referencias a instancias visuales destruidas.
+return function(context)
+    local NextUI = context.NextUI
+    function NextUI:_Prune()
+        local function keep(list, get)
+            local w = 0
+            for i = 1, #list do
+                local e = list[i]
+                local inst = get(e)
+                if inst and inst:IsDescendantOf(game) then
+                    w = w + 1
+                    list[w] = e
+                end
+            end
+            for i = #list, w + 1, -1 do
+                list[i] = nil
+            end
+        end
+        keep(self._binds, function(e)
+            return e[1]
+        end)
+        keep(self._glass, function(e)
+            return e[1]
+        end)
+        keep(self._glassLayers, function(e)
+            return e[1]
+        end)
+        keep(self._tips, function(e)
+            return e.label
+        end)
+        keep(self._index, function(e)
+            return e.frame
+        end)
+        keep(self._scrollers, function(e)
+            return e.holder
+        end)
+        local ps, pw = self._paints, 0
+        for i = 1, #ps do
+            local p = ps[i]
+            if not p[2] or p[2]:IsDescendantOf(game) then
+                pw = pw + 1
+                ps[pw] = p
+            end
+        end
+        for i = #ps, pw + 1, -1 do
+            ps[i] = nil
+        end
+    end
+end

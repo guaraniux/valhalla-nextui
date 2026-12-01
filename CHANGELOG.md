@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.3.5-valhalla.4
+
+- Entrada dedicada a composición; paleta, metadatos, instancia, traductor y formato de títulos separados.
+- Primitivas separadas en construcción visual, insignias, imágenes, entrada, tooltips, callbacks y feedback.
+- Ventana principal compuesta por viewport, barra lateral, marco, estrellas, interacción, botones y visibilidad.
+- Buscador, navegación, secciones y popups independientes y reutilizables por ventana.
+- Prueba de composición PC/móvil con referencia de `.3`; jerarquía, propiedades comparadas y perfiles equivalentes.
+- Contrato API 2, aspecto y comportamiento público conservados.
+
 ## 1.3.5-valhalla.3
 
 - Exportación completa de rangos y validación de tipos en configuraciones.

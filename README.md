@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.3`, contrato público `ApiVersion = 2`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.4`, contrato público `ApiVersion = 2`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -14,13 +14,21 @@ La biblioteca administra controles, ventanas, temas, Glass, comportamiento táct
 source/
   nextui.lua              # Punto de entrada y composición
   appearance/             # Tema, Glass, desenfoque y preferencias
+  assets/                 # Carga de imágenes
   controls/               # Un constructor por control y herramientas comunes
-  core/                   # Eventos, primitivas, iconos y cierre
+  core/                   # Servicios, metadatos, instancia, composición y cierre
+  input/                  # Conexiones, puntero y teclas
+  localization/           # Traductor inyectado
   notifications/          # API de notificaciones y NextNotify
   overlays/               # Watermark y lista de atajos
   persistence/            # Serialización, archivos opcionales y datos nativos
-  windows/                # Ventana principal y ventanas auxiliares
+  rendering/              # Primitivas visuales, insignias, tooltips y feedback
+  text/                   # Medición y capitalización
+  windows/                # Composición y componentes de ventanas
+    navigation/           # Categorías, pestañas, recorrido y secciones
+    popups/               # Host, temas, estilos y favoritos
 tests/Contract.luau
+tests/WindowComposition.luau
 tools/build.py
 dist/nextui.lua
 ```
@@ -34,17 +42,19 @@ python tools/build.py
 python tools/check.py
 ```
 
-La prueba inicia el bundle real con servicios simulados y comprueba eventos, apariencia, localización, serialización, teclas, silenciamiento y cierre repetido. La disposición y los gestos deben revisarse también en Roblox con PC y móvil.
+Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con una referencia aprobada de la release `.3`, incluyendo geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La disposición y los gestos deben revisarse también en Roblox real.
 
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.3/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.4/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
 
 Consulta [la API propia](docs/api.md), [el proceso de release](docs/releases.md) y [los cambios](CHANGELOG.md). La documentación original está en [diser.me/nextui](https://diser.me/nextui/) y anuncia `1.3.4`; este fork parte de la fuente `1.3.5`.
+
+La distribución de responsabilidades y los contratos internos de composición están en [arquitectura](docs/architecture.md). La versión propia se centraliza en `source/core/Metadata.lua`; el encabezado original conserva su atribución.
 
 ## Convenciones
 

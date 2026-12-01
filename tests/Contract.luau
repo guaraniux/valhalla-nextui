@@ -30,7 +30,7 @@ end
 
 local library = luau.load(fs.readFile("dist/nextui.lua"), { environment = env, injectGlobals = true })()
 assert(library.ApiVersion == 2)
-assert(library.Version == "1.3.5-valhalla.3")
+assert(library.Version == "1.3.5-valhalla.4")
 assert(library._localizer == nil)
 library:SetLocalizer(function(key)
     return "ES:" .. key
@@ -106,7 +106,7 @@ assert(low == 2 and high == 8)
 assert(not library:ApplyConfig({ ["nextui.glass"] = "false" }))
 assert(library:GetGlass())
 local primitiveContext = { NextUI = library }
-luau.load(fs.readFile("source/core/Primitives.lua"), { environment = env, injectGlobals = true })()(primitiveContext)
+luau.load(fs.readFile("source/core/Callbacks.lua"), { environment = env, injectGlobals = true })()(primitiveContext)
 library.Flags["app.failing"] = true
 library.Options["app.failing"] = {
     Set = function()
