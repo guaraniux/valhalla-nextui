@@ -113,7 +113,7 @@ local function canonical(value)
 end
 local digest = serde.hash("sha256", canonical(output))
 if process.args[3] then
-    fs.writeFile(process.args[3], serde.encode("json", { referenceRelease = "v1.3.5-valhalla.9", sha256 = digest }))
+    fs.writeFile(process.args[3], serde.encode("json", { referenceRelease = "v1.3.5-valhalla.10", sha256 = digest }))
 elseif not process.args[1] then
     local reference = serde.decode("json", fs.readFile("tests/fixtures/window-composition.json"))
     assert(digest == reference.sha256, "GUI composition differs from the approved reference")

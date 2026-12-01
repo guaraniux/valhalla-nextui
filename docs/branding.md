@@ -1,6 +1,6 @@
 # Presentación de ventanas
 
-Desde `1.3.5-valhalla.7`, la barra lateral admite versión y logo configurables. La cabecera del contenido conserva sus controles, pero no contiene breadcrumbs ni observa el scroll para mostrar secciones. Los contextos de pestaña y sección se conservan únicamente para búsqueda, traducciones y favoritos.
+Desde `1.3.5-valhalla.7`, la barra lateral admite versión y logo configurables. Desde `.10`, la cabecera del contenido vuelve a mostrar el título de la pestaña o subpestaña activa junto al control lateral. El título cambia con la navegación y el idioma, sin mostrar nombres de secciones ni observar el scroll. Los contextos de sección se conservan únicamente para búsqueda, traducciones y favoritos.
 
 ## Opciones
 
@@ -42,3 +42,5 @@ Desde `1.3.5-valhalla.8`, `FooterAlignment` admite `Left`, `Center` o `Right`; l
 `tests/Branding.luau` comprueba PC/móvil, visibilidad al colapsar, fondo en los doce temas y una traza de tweens obtenida de `.6`. La traza conserva clases de objetos, propiedades animadas, duración y curvas. La referencia de composición `.7` se revisó contra `.6`: solo cambian las etiquetas retiradas de breadcrumbs y el nombre interno de los nodos de logo. Las pruebas son locales y utilizan servicios simulados.
 
 Desde `.9`, la barra lateral no contiene tarjeta de usuario ni reserva espacio para ella. La navegación recupera 56 píxeles. La referencia de composición `.9` se contrastó con `.8` en seis escenarios: esas son las únicas diferencias. `tests/UserData.luau` impide lecturas automáticas de identidad y verifica que las ventanas auxiliares acepten variables explícitas de la aplicación.
+
+En `.10`, `windows/Frame` presenta el título y reserva espacio para los botones y el ancho actual del buscador. `windows/navigation/Tabs` aporta el texto de la vista activa, también después de `SetTitle` o de una traducción. El texto usa el color y tamaño originales, desactiva RichText y se trunca si falta espacio. La referencia `.10` se comparó con `.9`: solo se agregó la etiqueta del título en seis capturas. `tests/HeaderTitle.luau` verifica pestañas, subpestañas, renombrado, controles opcionales, scroll estable y geometría PC/móvil.

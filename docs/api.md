@@ -113,3 +113,5 @@ Las opciones registradas cuyo valor sea `nil` usan `{ __t = "Nil" }` en el JSON.
 `CreateWindow` acepta `Version`, `Logo`, `Intro` y `Background`. La versión se oculta al colapsar la barra; la cabecera central deja de mostrar breadcrumbs. Las opciones completas y los contratos de animación están en [presentación de ventanas](branding.md). La entrega `.7` conservó API 2; desde `.9` se exige API 3.
 
 Desde `1.3.5-valhalla.8`, `FooterAlignment` (`Left`, `Center`, `Right`) y `FooterPadding` (píxeles no negativos) controlan el pie de ventana. Los valores predeterminados son `Center` y `0`. El texto conserva las opciones reactivas `SubTitleKey` y `SubTitleValues`. La biblioteca no incorpora créditos ni eslóganes de producto.
+
+Desde `1.3.5-valhalla.10`, la cabecera muestra el título de la pestaña o subpestaña activa. `TitleKey` y `tab:SetTitle(text)` también actualizan ese título. Desplazar el contenido o colapsar secciones no lo cambia ni añade otros títulos. La geometría reserva espacio para los controles y el buscador. API 3 se mantiene; no hay un método adicional que la aplicación deba invocar.

@@ -8360,7 +8360,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.9", apiVersion = 3 }
+    context.metadata = { version = "1.3.5-valhalla.10", apiVersion = 3 }
     context.INTRO_ICON = "https://diser.me/nextui/next.png"
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -13124,6 +13124,26 @@ return function(context)
             Parent = header,
         })
         local searchW = o.Search ~= false and (o.SearchWidth or 180) or 0
+        local titleX = o.Collapsible ~= false and 52 or 18
+        local titleRightPadding = (o.ThemePicker ~= false and 106 or 74) + 10
+        local function titleSize(searchWidth)
+            return UDim2.new(1, -(titleX + titleRightPadding + (searchWidth > 0 and searchWidth + 8 or 0)), 1, 0)
+        end
+        local headerTitle = Text(header, "", {
+            Name = "PageTitle",
+            Position = UDim2.fromOffset(titleX, 0),
+            Size = titleSize(o.Search ~= false and 30 or 0),
+            TextColor3 = "$Sub",
+            TextSize = 15,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            RichText = false,
+        })
+        scope.setHeaderTitle = function(title)
+            headerTitle.Text = tostring(title or "")
+        end
+        scope.setHeaderSearchWidth = function(width)
+            Tween(headerTitle, { Size = titleSize(width) }, 0.22)
+        end
         if o.Collapsible ~= false then
             local cbtn = New("TextButton", {
                 AnchorPoint = Vector2.new(0, 0.5),
@@ -14276,6 +14296,7 @@ return function(context)
             local tipEntry = { label = btn, text = TC(name), cut = false }
             table.insert(NextUI._tips, tipEntry)
             local plainText = label.Text
+            tab._titleText = plainText
             local firstChar = (TC(name):match("^" .. utf8.charpattern) or "?"):upper()
             local function applyCollapse(c)
                 tipEntry.cut = c
@@ -14381,6 +14402,7 @@ return function(context)
                 tab._name = name
                 tab._ctx.tabName = parent and (tostring(parent._name) .. " > " .. name) or name
                 plainText = type(a) == "table" and a.TitleKey and name or TC(name)
+                tab._titleText = plainText
                 firstChar = (plainText:match("^" .. utf8.charpattern) or "?"):upper()
                 label.Text = tipEntry.cut and firstChar or plainText
                 tipEntry.text = plainText
@@ -14394,6 +14416,9 @@ return function(context)
                     for _, sectionContext in ipairs(sub._sectionContexts) do
                         sectionContext.tabName = sub._ctx.tabName
                     end
+                end
+                if win._current == tab then
+                    scope.setHeaderTitle(plainText)
                 end
             end
 
@@ -14422,6 +14447,7 @@ return function(context)
                     s._setPage(s == view)
                 end
                 win._current = view
+                scope.setHeaderTitle(view._titleText)
                 paintBar()
             end
 
@@ -15520,6 +15546,7 @@ return function(context)
                 local want = hovering or searchBox:IsFocused() or searchBox.Text ~= ""
                 if want ~= expanded then
                     expanded = want
+                    scope.setHeaderSearchWidth(expanded and searchW or collapsedW)
                     Tween(box, { Size = UDim2.fromOffset(expanded and searchW or collapsedW, 30) }, 0.22)
                 end
                 searchBox.PlaceholderText = expanded and NextUI:Localize("searchPlaceholder", "Search...") or ""

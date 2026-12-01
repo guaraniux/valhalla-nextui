@@ -93,6 +93,7 @@ return function(context)
             local tipEntry = { label = btn, text = TC(name), cut = false }
             table.insert(NextUI._tips, tipEntry)
             local plainText = label.Text
+            tab._titleText = plainText
             local firstChar = (TC(name):match("^" .. utf8.charpattern) or "?"):upper()
             local function applyCollapse(c)
                 tipEntry.cut = c
@@ -198,6 +199,7 @@ return function(context)
                 tab._name = name
                 tab._ctx.tabName = parent and (tostring(parent._name) .. " > " .. name) or name
                 plainText = type(a) == "table" and a.TitleKey and name or TC(name)
+                tab._titleText = plainText
                 firstChar = (plainText:match("^" .. utf8.charpattern) or "?"):upper()
                 label.Text = tipEntry.cut and firstChar or plainText
                 tipEntry.text = plainText
@@ -211,6 +213,9 @@ return function(context)
                     for _, sectionContext in ipairs(sub._sectionContexts) do
                         sectionContext.tabName = sub._ctx.tabName
                     end
+                end
+                if win._current == tab then
+                    scope.setHeaderTitle(plainText)
                 end
             end
 
@@ -239,6 +244,7 @@ return function(context)
                     s._setPage(s == view)
                 end
                 win._current = view
+                scope.setHeaderTitle(view._titleText)
                 paintBar()
             end
 

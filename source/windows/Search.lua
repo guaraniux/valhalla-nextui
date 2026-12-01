@@ -111,6 +111,7 @@ return function(context)
                 local want = hovering or searchBox:IsFocused() or searchBox.Text ~= ""
                 if want ~= expanded then
                     expanded = want
+                    scope.setHeaderSearchWidth(expanded and searchW or collapsedW)
                     Tween(box, { Size = UDim2.fromOffset(expanded and searchW or collapsedW, 30) }, 0.22)
                 end
                 searchBox.PlaceholderText = expanded and NextUI:Localize("searchPlaceholder", "Search...") or ""

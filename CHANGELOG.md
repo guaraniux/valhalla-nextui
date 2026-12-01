@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.10
+
+- Restaurado el título de la pestaña o subpestaña activa junto al control de la barra lateral.
+- Actualización al seleccionar vistas, renombrarlas o cambiar el idioma, sin observar el scroll ni añadir nombres de secciones.
+- Espacio del título coordinado con el buscador y los botones de cabecera; texto literal con truncamiento nativo.
+- API 3 conservada. Referencia de composición `.10` revisada contra `.9`: solo se agrega el título en seis capturas.
+- Pruebas de títulos, idioma, navegación, estabilidad al desplazar contenido y geometría PC/móvil.
+
 ## 1.3.5-valhalla.9
 
 - API 3: retirada de la tarjeta nativa de usuario y de la opción `Profile`.

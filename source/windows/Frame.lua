@@ -53,6 +53,26 @@ return function(context)
             Parent = header,
         })
         local searchW = o.Search ~= false and (o.SearchWidth or 180) or 0
+        local titleX = o.Collapsible ~= false and 52 or 18
+        local titleRightPadding = (o.ThemePicker ~= false and 106 or 74) + 10
+        local function titleSize(searchWidth)
+            return UDim2.new(1, -(titleX + titleRightPadding + (searchWidth > 0 and searchWidth + 8 or 0)), 1, 0)
+        end
+        local headerTitle = Text(header, "", {
+            Name = "PageTitle",
+            Position = UDim2.fromOffset(titleX, 0),
+            Size = titleSize(o.Search ~= false and 30 or 0),
+            TextColor3 = "$Sub",
+            TextSize = 15,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            RichText = false,
+        })
+        scope.setHeaderTitle = function(title)
+            headerTitle.Text = tostring(title or "")
+        end
+        scope.setHeaderSearchWidth = function(width)
+            Tween(headerTitle, { Size = titleSize(width) }, 0.22)
+        end
         if o.Collapsible ~= false then
             local cbtn = New("TextButton", {
                 AnchorPoint = Vector2.new(0, 0.5),
