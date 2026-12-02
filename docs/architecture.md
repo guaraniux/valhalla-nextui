@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.12`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.17`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -19,6 +19,7 @@ Versión `1.3.5-valhalla.12`, contrato público `4`. El punto de entrada obtiene
 | `core/Lifecycle` | Liberar recursos y permitir reintentos de cierre |
 | `appearance/Palette` | Definir colores, orden y fuentes iniciales |
 | `localization/Localizer` | Conectar el proveedor y proteger la resolución de textos |
+| `localization/SearchText` | Comparar búsquedas español/inglés conservando offsets UTF-8 de resaltado |
 | `localization/Bindings` | Enlazar propiedades y metadatos y liberar sus observadores |
 | `locales/es`, `locales/en` | Definir los textos nativos por idioma |
 | `text/TitleFormatter` | Aplicar la política de capitalización |
@@ -68,7 +69,7 @@ El scope comparte referencias estables a GUI, contenedores y funciones. El estad
 
 ## Verificación del comportamiento
 
-`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, actualizado a `.10` tras comparar la restauración del título de cabecera contra `.9`, sin otras diferencias en las seis capturas.
+`tests/WindowComposition.luau` crea la UI real del bundle con servicios simulados para resoluciones `1280×720` y `390×844`. Ejercita pestañas, subpestañas, secciones, controles, barra lateral, estrellas, atajo de teclado, botón móvil, estilos, favoritos y cierre. La referencia `tests/fixtures/window-composition.json` contiene el hash canónico de jerarquía, propiedades y configuración de esos escenarios, actualizado a `.17` tras comparar doce cambios de tamaño del buscador y su cabecera móvil contra `.16`, sin diferencias en las demás propiedades capturadas.
 
 `python tools/check.py` verifica que el bundle corresponda a las fuentes y ejecuta las pruebas de contratos y composición. La referencia no representa una captura de píxeles ni sustituye una revisión en ejecutores reales. Un cambio visual intencional debe revisar y actualizar la referencia de forma explícita.
 
@@ -90,6 +91,8 @@ El catálogo de API 4 pertenece a la biblioteca: IconStore materializa PNG y res
 
 Desde `.13`, assets/ImageFallback administra imagen, reserva, generación vigente y desconexión; InfoGrid delega esa responsabilidad y conserva composición y valores. ImageLoader confirma también el resultado de las URL mediante ContentProvider. Watermark acepta el formato del reloj; selección, orden y persistencia de indicadores siguen en la aplicación.
 
-Desde `.14`, windows/FooterText posee los textos del pie, centrado vertical y reserva de ancho. windows/Frame conserva la composición de contenedores. runtime/ExecutorText evita duplicar el formato entre footer y overlays/ExecutorItem. FooterExecutor es optativo y no necesita un watermark. Los agregados externos se reciben mediante Watermark:Add; sus consultas HTTP, sesiones y persistencia pertenecen a cada aplicación. La referencia de composición actual es `.14`.
+Desde `.14`, windows/FooterText posee los textos del pie, centrado vertical y reserva de ancho. windows/Frame conserva la composición de contenedores. runtime/ExecutorText evita duplicar el formato entre footer y overlays/ExecutorItem. FooterExecutor es optativo y no necesita un watermark. Los agregados externos se reciben mediante Watermark:Add; sus consultas HTTP, sesiones y persistencia pertenecen a cada aplicación. La referencia `.14` documentó esos cambios; la referencia vigente es `.17`.
 
 Desde `.15`, windows/Viewport restablece el máximo ajustado cuando Resizable=false; windows/Interaction omite el control de resize. La aplicación decide tamaño y política; la biblioteca conserva áreas seguras, escala y adaptación a orientación. No se alteran los límites de ventanas redimensionables.
+
+Desde `.17`, Frame calcula el ancho disponible entre el botón lateral y las acciones, y Search aplica ese límite al cambiar foco, idioma o tamaño de cabecera. El estado expandido controla texto, placeholder y auxiliares. Tabs restaura el título completo de pestañas con icono y conserva iniciales únicamente en pestañas sin icono colapsadas. Cada subpestaña actualiza su etiqueta y geometría mediante su setter; MainNameKey reutiliza el proveedor. SearchText concentra la comparación de mayúsculas ASCII y Latin-1, manteniendo posiciones de bytes para resaltar el texto original.

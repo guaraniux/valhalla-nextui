@@ -58,6 +58,12 @@ La visibilidad de la lista de atajos usa `nextui.keybindList.visible`. La aplica
 
 `TitleCase = false` conserva el texto escrito. Las claves declarativas conservan la capitalización del catálogo. Los nombres visibles de temas se traducen y sus IDs permanecen estables. El contrato completo, campos admitidos y límites están en [localización](localization.md).
 
+## Búsqueda y navegación desde `.17`
+
+`SearchWidth` define el ancho expandido deseado; la biblioteca lo limita al espacio disponible de cabecera y lo recalcula al cambiar tamaño o sidebar. `FocusSearch()` y `/` conservan el acceso por teclado; toque o clic sobre la lupa también enfoca. Colapsado no muestra texto ni placeholder. Las búsquedas comparan mayúsculas español/inglés, conservando acentos y resaltado original.
+
+`tab:SetTitle(title)` actualiza navegación, cabecera activa y etiqueta de subpestaña, incluso con el sidebar colapsado. `AddSubTab({ TitleKey = ... })` conserva el vínculo de traducción y recalcula anchos e insignias. `AddTab({ MainNameKey = ..., MainNameValues = ... })` localiza la vista principal de la tira; `MainName` conserva el respaldo literal y, si se omite, se utiliza Principal/Main. API 4 permanece vigente.
+
 ## Controles
 
 `AddButtonGroup({ Title, Values, Default, Flag, Icon, Callback })` ofrece opciones en una fila. `Values` admite textos o `{ Title, Value }`. El handle expone `Set(value, silent)`, `Get`, `SetTitle` y `SetVisible`. `Icon` utiliza el catálogo de iconos. Los toggles exponen también `SetVisible`; un toggle oculto queda fuera de la búsqueda.

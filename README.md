@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.16`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.17`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -40,6 +40,9 @@ tests/ImageFallback.luau
 tests/Icons.luau
 tests/Localization.luau
 tests/NativeFeatures.luau
+tests/NavigationLocalization.luau
+tests/Search.luau
+tests/SearchText.luau
 tests/UserData.luau
 tests/WindowComposition.luau
 tools/build.py
@@ -55,12 +58,12 @@ python tools/build.py
 python tools/check.py
 ```
 
-Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con la referencia `.14`, revisada contra `.13`: solo cambian posición vertical y alto del texto del footer en seis capturas. Comprueba geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La introducción conserva una traza de animación de `.6`. La disposición y los gestos deben revisarse también en Roblox real.
+Las pruebas inician el bundle real con servicios simulados y comprueban contratos y composición de ventanas. La composición se compara con la referencia `.17`, revisada contra `.16`: se comprobaron doce cambios de tamaño en seis escenarios, limitados al campo de búsqueda y al espacio de su cabecera en móvil. Comprueba geometrías PC/móvil, controles, pestañas, estilos, favoritos y cierre. La introducción conserva una traza de animación de `.6`. La disposición y los gestos deben revisarse también en Roblox real.
 
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.16/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.17/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -92,3 +95,5 @@ Desde `.14`, FooterExecutor y SetFooterExecutorVisible presentan identidad nativ
 Desde `.15`, Resizable=false mantiene el máximo de Size que cabe en el área segura, incluso al cambiar orientación o volver a una pantalla mayor. No crea control de resize. La referencia .14 y el comportamiento de ventanas redimensionables se conservan.
 
 Desde `.16`, AddTime acepta Name como etiqueta literal o mensaje localizado, junto con Format. El valor omitido conserva el reloj sin etiqueta. El historial de tamaños originales y de InfoGrid se detalla en docs/icons.md.
+
+Desde `.17`, los títulos sobreviven a cambios de idioma con el sidebar colapsado; las subpestañas actualizan texto, ancho e insignias. El buscador oculta su texto al colapsarse, ajusta su ancho al espacio de cabecera, abre con toque/clic y compara mayúsculas acentuadas del español sin alterar el resaltado. API 4 y esquema de perfiles conservados.

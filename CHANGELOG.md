@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.3.5-valhalla.17
+
+- Títulos completos al expandir el sidebar tras cambiar idioma o renombrar una pestaña; creación inicialmente colapsada incluida.
+- Subpestañas reactivas con actualización de etiqueta, ancho e insignia; MainNameKey y etiqueta nativa Principal/Main.
+- Búsqueda colapsada sin texto ni placeholder, campo sin anchos negativos y expansión limitada al espacio de cabecera.
+- Apertura mediante toque/clic, además del foco y atajo existentes; comparación de mayúsculas acentuadas con resaltado UTF-8 estable.
+- Tres suites nuevas de regresión; referencia de composición `.17` revisada contra `.16`, con doce cambios de tamaño esperados en seis escenarios.
+- API 4 conservada; no cambia la serialización de perfiles.
+
 ## 1.3.5-valhalla.16
 
 - AddTime admite Name como texto o mensaje localizado para presentar una etiqueta junto a la hora.

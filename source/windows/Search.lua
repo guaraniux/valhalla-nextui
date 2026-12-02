@@ -1,5 +1,6 @@
 -- Propósito: Administra búsqueda global, resultados y navegación por teclado.
 return function(context)
+    local foldSearchText = require("localization.SearchText")
     local UIS = context.UIS
     local NextUI = context.NextUI
     local TC = context.TC
@@ -23,13 +24,6 @@ return function(context)
         local header = scope.header
         local content = scope.content
         local searchW = scope.searchW
-        local searchBox
-        local disconnectLocalization = NextUI:On("LocalizationChanged", function()
-            if searchBox and searchBox.Parent then
-                searchBox.PlaceholderText = NextUI:Localize("searchPlaceholder", "Search...")
-            end
-        end)
-        connect(main.Destroying, disconnectLocalization)
         if o.Search ~= false then
             local boxStroke = Stroke("Border", 0.3)
             local collapsedW = 30
@@ -40,15 +34,16 @@ return function(context)
                 Size = UDim2.fromOffset(collapsedW, 30),
                 BackgroundColor3 = "$Element",
                 ClipsDescendants = true,
+                Active = true,
                 Parent = header,
             }, { Corner(6), boxStroke })
             Icon(box, "search", 14, "Sub", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0) })
-            searchBox = New("TextBox", {
+            local searchBox = New("TextBox", {
                 Position = UDim2.fromOffset(30, 0),
-                Size = UDim2.new(1, -58, 1, 0),
+                Size = UDim2.new(0, 0, 1, 0),
                 BackgroundTransparency = 1,
                 Text = "",
-                PlaceholderText = NextUI:Localize("searchPlaceholder", "Search..."),
+                PlaceholderText = "",
                 PlaceholderColor3 = "$Sub",
                 Font = T.Font,
                 TextSize = 12,
@@ -108,17 +103,32 @@ return function(context)
                 ZIndex = 3,
             })
             local function updateAux()
-                local want = hovering or searchBox:IsFocused() or searchBox.Text ~= ""
-                if want ~= expanded then
-                    expanded = want
-                    scope.setHeaderSearchWidth(expanded and searchW or collapsedW)
-                    Tween(box, { Size = UDim2.fromOffset(expanded and searchW or collapsedW, 30) }, 0.22)
+                expanded = hovering or searchBox:IsFocused() or searchBox.Text ~= ""
+                local width = scope.fitHeaderSearchWidth(expanded and math.max(collapsedW, searchW) or collapsedW)
+                scope.setHeaderSearchWidth(width)
+                if box.Size.X.Offset ~= width then
+                    Tween(box, { Size = UDim2.fromOffset(width, 30) }, 0.22)
                 end
+                searchBox.Size = UDim2.new(0, math.max(0, width - 58), 1, 0)
+                searchBox.Visible = expanded
                 searchBox.PlaceholderText = expanded and NextUI:Localize("searchPlaceholder", "Search...") or ""
                 clear.Visible = expanded and searchBox.Text ~= ""
                 hint.Visible = expanded and searchBox.Text == "" and not searchBox:IsFocused()
             end
             updateAux()
+            connect(header:GetPropertyChangedSignal("AbsoluteSize"), updateAux)
+            local disconnectLocalization = NextUI:On("LocalizationChanged", updateAux)
+            connect(main.Destroying, disconnectLocalization)
+            box.InputBegan:Connect(function(input)
+                if
+                    input.UserInputType == Enum.UserInputType.Touch
+                    or input.UserInputType == Enum.UserInputType.MouseButton1
+                then
+                    if win.Visible and not win._intro and not searchBox:IsFocused() then
+                        searchBox:CaptureFocus()
+                    end
+                end
+            end)
 
             connect(UIS.InputChanged, function(i)
                 if i.UserInputType ~= Enum.UserInputType.MouseMovement then
@@ -177,7 +187,7 @@ return function(context)
             end
             local function hl(text, q)
                 text = tostring(text)
-                local low, out, pos = text:lower(), {}, 1
+                local low, out, pos = foldSearchText(text), {}, 1
                 local col = "#" .. T.Accent:ToHex()
                 while true do
                     local a, b = low:find(q, pos, true)
@@ -230,7 +240,7 @@ return function(context)
                 end
                 rows, selIdx = {}, 0
                 local raw = searchBox.Text or ""
-                local q = raw:lower():match("^%s*(.-)%s*$")
+                local q = foldSearchText(raw):match("^%s*(.-)%s*$")
                 results.Visible = q ~= ""
                 content:SetAttribute("Covered", results.Visible)
                 if q == "" then
@@ -240,7 +250,7 @@ return function(context)
                 local n = 0
                 for _, e in ipairs(NextUI._index) do
                     if e.ctx.win == win and e.frame.Parent and e.visible ~= false then
-                        local hay = (e.title .. " " .. tostring(e.desc or "")):lower()
+                        local hay = foldSearchText(e.title .. " " .. tostring(e.desc or ""))
                         if hay:find(q, 1, true) then
                             n = n + 1
                             local idx = n
@@ -268,7 +278,7 @@ return function(context)
                                 RichText = true,
                             })
                             local path = TC(e.ctx.tabName) .. (e.ctx.section and (" > " .. TC(e.ctx.section)) or "")
-                            local descHit = e.desc and tostring(e.desc):lower():find(q, 1, true)
+                            local descHit = e.desc and foldSearchText(e.desc):find(q, 1, true)
                             Text(b, esc(path) .. (descHit and ("  -  " .. hl(e.desc, q)) or ""), {
                                 Position = UDim2.fromOffset(14, 25),
                                 Size = UDim2.new(1, -28, 0, 14),

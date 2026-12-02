@@ -33,7 +33,7 @@ section:AddToggle({
 })
 ```
 
-Las claves no reemplazan las opciones de texto existentes. Una fila admite `TitleKey` y `DescriptionKey`; el grupo de botones y sus opciones admiten `TitleKey`. Las pestañas y secciones admiten `TitleKey`; el pie de ventana admite `SubTitleKey` y `SubTitleValues`. Textbox y MultiSelect admiten `PlaceholderKey`; Dropdown lo aplica a su buscador; Keybind admite `ListeningTextKey`. Paragraph admite `TitleKey` y `ContentKey`. Los parámetros se pasan mediante el sufijo `Values`, por ejemplo `TitleValues = { count = 2 }`. Los textos declarativos conservan la capitalización del catálogo.
+Las claves no reemplazan las opciones de texto existentes. Una fila admite `TitleKey` y `DescriptionKey`; el grupo de botones y sus opciones admiten `TitleKey`. Las pestañas y secciones admiten `TitleKey`; la vista principal de subpestañas admite `MainNameKey` y `MainNameValues`, con respaldo `MainName` y etiqueta nativa Principal/Main; el pie de ventana admite `SubTitleKey` y `SubTitleValues`. Textbox y MultiSelect admiten `PlaceholderKey`; Dropdown lo aplica a su buscador; Keybind admite `ListeningTextKey`. Paragraph admite `TitleKey` y `ContentKey`. Los parámetros se pasan mediante el sufijo `Values`, por ejemplo `TitleValues = { count = 2 }`. Los textos declarativos conservan la capitalización del catálogo.
 
 `NextUI:Message(key, fallback, values)` devuelve un descriptor para los textos de Label, Title, Paragraph y Dialog, y las opciones `ExitDialog.Title`, `Content`, `Confirm` y `Cancel`. Un diálogo admite además `TitleKey`, `ContentKey` y `TitleKey` en botones y checkbox. Usa `TitleKey` al declarar pestañas; un descriptor no es una tabla de opciones de pestaña.
 
@@ -49,4 +49,6 @@ Sin proveedor, la biblioteca conserva los respaldos de texto de la API anterior.
 
 ## Verificación
 
-`tests/Localization.luau` comprueba paridad de claves y parámetros, cobertura de claves nativas literales, rollback de proveedor, actualización de controles y paneles abiertos, búsqueda, tooltips, favoritos y limpieza. `tests/WindowComposition.luau` verifica la referencia PC/móvil `.7`, actualizada tras retirar los breadcrumbs. Estas pruebas usan servicios simulados; la revisión visual en ejecutores reales sigue siendo necesaria.
+`tests/Localization.luau` comprueba paridad de claves y parámetros, cobertura de claves nativas literales, rollback de proveedor, actualización de controles y paneles abiertos, búsqueda, tooltips, favoritos y limpieza. `tests/NavigationLocalization.luau` cubre creación colapsada, traducciones, iconos, renombrado y ancho de subpestañas. `tests/Search.luau` cubre placeholder colapsado, foco, toque/clic, cabecera estrecha y búsquedas acentuadas. `tests/SearchText.luau` comprueba offsets UTF-8. `tests/WindowComposition.luau` verifica la referencia PC/móvil `.17`. Estas pruebas usan servicios simulados; la revisión visual en ejecutores reales sigue siendo necesaria.
+
+Desde `.17`, traducir con el sidebar colapsado conserva el nombre completo para su expansión. Las subpestañas recalculan etiquetas, anchos e insignias; el placeholder del buscador solo aparece expandido. La comparación ignora diferencias entre mayúsculas ASCII y Latin-1, incluidos ÁÉÍÓÚÜÑ; conserva acentos, puntuación literal y posiciones de bytes del texto original. No realiza normalización Unicode ni elimina diacríticos.

@@ -8,6 +8,8 @@ return function(context)
     local Corner = context.Corner
     local GlassLayer = context.GlassLayer
     local Tween = context.Tween
+    local connect = context.connect
+    local uiScaleOf = context.uiScaleOf
     local Text = context.Text
     local Icon = context.Icon
     return function(scope)
@@ -54,8 +56,16 @@ return function(context)
         local searchW = o.Search ~= false and (o.SearchWidth or 180) or 0
         local titleX = o.Collapsible ~= false and 52 or 18
         local titleRightPadding = (o.ThemePicker ~= false and 106 or 74) + 10
+        local currentSearchWidth = o.Search ~= false and 30 or 0
+        local function headerWidth()
+            return header.AbsoluteSize.X / math.max(uiScaleOf(main), 0.01)
+        end
+        scope.fitHeaderSearchWidth = function(width)
+            return math.min(width, math.max(0, headerWidth() - titleX - titleRightPadding - 8))
+        end
         local function titleSize(searchWidth)
-            return UDim2.new(1, -(titleX + titleRightPadding + (searchWidth > 0 and searchWidth + 8 or 0)), 1, 0)
+            local inset = titleX + titleRightPadding + (searchWidth > 0 and searchWidth + 8 or 0)
+            return UDim2.new(1, -math.min(headerWidth(), inset), 1, 0)
         end
         local headerTitle = Text(header, "", {
             Name = "PageTitle",
@@ -70,8 +80,12 @@ return function(context)
             headerTitle.Text = tostring(title or "")
         end
         scope.setHeaderSearchWidth = function(width)
+            currentSearchWidth = width
             Tween(headerTitle, { Size = titleSize(width) }, 0.22)
         end
+        connect(header:GetPropertyChangedSignal("AbsoluteSize"), function()
+            headerTitle.Size = titleSize(currentSearchWidth)
+        end)
         if o.Collapsible ~= false then
             local cbtn = New("TextButton", {
                 AnchorPoint = Vector2.new(0, 0.5),

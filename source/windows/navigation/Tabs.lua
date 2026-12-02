@@ -101,6 +101,7 @@ return function(context)
                     tabBadge.Visible = not c
                 end
                 if icon then
+                    label.Text = plainText
                     label.Visible = not c
                     Tween(img, { Position = UDim2.new(0, c and 9 or 16, 0.5, 0) }, 0.2)
                 else
@@ -201,8 +202,11 @@ return function(context)
                 plainText = type(a) == "table" and a.TitleKey and name or TC(name)
                 tab._titleText = plainText
                 firstChar = (plainText:match("^" .. utf8.charpattern) or "?"):upper()
-                label.Text = tipEntry.cut and firstChar or plainText
+                applyCollapse(isCollapsed())
                 tipEntry.text = plainText
+                if tab._setStripTitle then
+                    tab._setStripTitle(plainText)
+                end
                 for _, sub in ipairs(subs) do
                     sub._ctx.tabName = tostring(name) .. " > " .. tostring(sub._name)
                 end
@@ -250,7 +254,7 @@ return function(context)
 
             if not parent then
                 local function addBarItem(view, text, iconName, badge)
-                    local tw = math.ceil(textWidth(TC(text), fs(13), T.FontBold))
+                    local tw = math.ceil(textWidth(text, fs(13), T.FontBold))
                     local b = New("TextButton", {
                         Size = UDim2.fromOffset(tw + 30, SUBH - 1),
                         BackgroundTransparency = 1,
@@ -279,7 +283,7 @@ return function(context)
                         bd.Position = UDim2.fromOffset(x0 + tw + 6, (SUBH - 1) / 2)
                     end
                     b.Size = UDim2.fromOffset(x0 + tw + 16 + (bw and (bw + 6) or 0), SUBH - 1)
-                    local lbl = Text(b, TC(text), {
+                    local lbl = Text(b, text, {
                         Position = UDim2.fromOffset(x0, 0),
                         Size = UDim2.new(0, tw + 8, 1, 0),
                         Font = T.FontBold,
@@ -310,6 +314,15 @@ return function(context)
                         tab:Select(view)
                     end)
                     table.insert(barItems, { view = view, btn = b, label = lbl, icon = ic, line = line })
+                    return function(title)
+                        lbl.Text = tostring(title or "")
+                        local width = math.ceil(textWidth(lbl.Text, fs(13), T.FontBold))
+                        lbl.Size = UDim2.new(0, width + 8, 1, 0)
+                        b.Size = UDim2.fromOffset(x0 + width + 16 + (bw and (bw + 6) or 0), SUBH - 1)
+                        if bd then
+                            bd.Position = UDim2.fromOffset(x0 + width + 6, (SUBH - 1) / 2)
+                        end
+                    end
                 end
 
                 function tab:AddSubTab(sa, sicon)
@@ -353,16 +366,23 @@ return function(context)
                         page.Size = UDim2.new(1, 0, 1, -SUBH)
                         NextUI:_AddPaint(paintBar, bar)
                         if not noMain then
-                            addBarItem(
+                            local mainOptions = type(a) == "table" and a or {}
+                            local updateMain = addBarItem(
                                 tab,
-                                (type(a) == "table" and a.MainName) or "Main",
+                                TC(mainOptions.MainName or "Main"),
                                 type(a) == "table" and a.MainIcon or nil
                             )
+                            NextUI:BindLocalization(bar, function()
+                                local text = NextUI:ResolveText(
+                                    context.optionText(mainOptions, "MainName", NextUI:Localize("mainTab", "Main"))
+                                )
+                                updateMain(mainOptions.MainNameKey and text or TC(text))
+                            end)
                         end
                     end
                     local sub = win:AddTab(sa, sicon, tab)
                     table.insert(subs, sub)
-                    addBarItem(sub, sub._name, sub._icon, sub._badge)
+                    sub._setStripTitle = addBarItem(sub, sub._titleText, sub._icon, sub._badge)
                     if selected then
                         showView(tab._view)
                     else

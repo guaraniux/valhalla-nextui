@@ -6189,7 +6189,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.16", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.17", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -6391,6 +6391,7 @@ end
 __modules["locales.en"] = function(require)
 -- Propósito: Contiene los textos nativos de la biblioteca.
 return {
+    mainTab = "Main",
     iconUnavailable = "Could not load icon {name}: {details}",
     keybindListTitle = "Keybinds",
     keyNone = "None",
@@ -6482,6 +6483,7 @@ end
 __modules["locales.es"] = function(require)
 -- Propósito: Contiene los textos nativos de la biblioteca.
 return {
+    mainTab = "Principal",
     iconUnavailable = "No se pudo cargar el icono {name}: {details}",
     keybindListTitle = "Atajos de teclado",
     keyNone = "Ninguna",
@@ -6785,6 +6787,21 @@ return function(context)
         end
         return defaultText
     end
+end
+end
+
+__modules["localization.SearchText"] = function(require)
+-- Propósito: Compara búsquedas español/inglés sin alterar los offsets UTF-8 usados al resaltar.
+return function(text)
+    return (
+        tostring(text):lower():gsub(utf8.charpattern, function(character)
+            local codepoint = utf8.codepoint(character)
+            if codepoint >= 0xC0 and codepoint <= 0xDE and codepoint ~= 0xD7 then
+                return utf8.char(codepoint + 0x20)
+            end
+            return character
+        end)
+    )
 end
 end
 
@@ -11020,6 +11037,8 @@ return function(context)
     local Corner = context.Corner
     local GlassLayer = context.GlassLayer
     local Tween = context.Tween
+    local connect = context.connect
+    local uiScaleOf = context.uiScaleOf
     local Text = context.Text
     local Icon = context.Icon
     return function(scope)
@@ -11066,8 +11085,16 @@ return function(context)
         local searchW = o.Search ~= false and (o.SearchWidth or 180) or 0
         local titleX = o.Collapsible ~= false and 52 or 18
         local titleRightPadding = (o.ThemePicker ~= false and 106 or 74) + 10
+        local currentSearchWidth = o.Search ~= false and 30 or 0
+        local function headerWidth()
+            return header.AbsoluteSize.X / math.max(uiScaleOf(main), 0.01)
+        end
+        scope.fitHeaderSearchWidth = function(width)
+            return math.min(width, math.max(0, headerWidth() - titleX - titleRightPadding - 8))
+        end
         local function titleSize(searchWidth)
-            return UDim2.new(1, -(titleX + titleRightPadding + (searchWidth > 0 and searchWidth + 8 or 0)), 1, 0)
+            local inset = titleX + titleRightPadding + (searchWidth > 0 and searchWidth + 8 or 0)
+            return UDim2.new(1, -math.min(headerWidth(), inset), 1, 0)
         end
         local headerTitle = Text(header, "", {
             Name = "PageTitle",
@@ -11082,8 +11109,12 @@ return function(context)
             headerTitle.Text = tostring(title or "")
         end
         scope.setHeaderSearchWidth = function(width)
+            currentSearchWidth = width
             Tween(headerTitle, { Size = titleSize(width) }, 0.22)
         end
+        connect(header:GetPropertyChangedSignal("AbsoluteSize"), function()
+            headerTitle.Size = titleSize(currentSearchWidth)
+        end)
         if o.Collapsible ~= false then
             local cbtn = New("TextButton", {
                 AnchorPoint = Vector2.new(0, 0.5),
@@ -12222,6 +12253,7 @@ return function(context)
                     tabBadge.Visible = not c
                 end
                 if icon then
+                    label.Text = plainText
                     label.Visible = not c
                     Tween(img, { Position = UDim2.new(0, c and 9 or 16, 0.5, 0) }, 0.2)
                 else
@@ -12322,8 +12354,11 @@ return function(context)
                 plainText = type(a) == "table" and a.TitleKey and name or TC(name)
                 tab._titleText = plainText
                 firstChar = (plainText:match("^" .. utf8.charpattern) or "?"):upper()
-                label.Text = tipEntry.cut and firstChar or plainText
+                applyCollapse(isCollapsed())
                 tipEntry.text = plainText
+                if tab._setStripTitle then
+                    tab._setStripTitle(plainText)
+                end
                 for _, sub in ipairs(subs) do
                     sub._ctx.tabName = tostring(name) .. " > " .. tostring(sub._name)
                 end
@@ -12371,7 +12406,7 @@ return function(context)
 
             if not parent then
                 local function addBarItem(view, text, iconName, badge)
-                    local tw = math.ceil(textWidth(TC(text), fs(13), T.FontBold))
+                    local tw = math.ceil(textWidth(text, fs(13), T.FontBold))
                     local b = New("TextButton", {
                         Size = UDim2.fromOffset(tw + 30, SUBH - 1),
                         BackgroundTransparency = 1,
@@ -12400,7 +12435,7 @@ return function(context)
                         bd.Position = UDim2.fromOffset(x0 + tw + 6, (SUBH - 1) / 2)
                     end
                     b.Size = UDim2.fromOffset(x0 + tw + 16 + (bw and (bw + 6) or 0), SUBH - 1)
-                    local lbl = Text(b, TC(text), {
+                    local lbl = Text(b, text, {
                         Position = UDim2.fromOffset(x0, 0),
                         Size = UDim2.new(0, tw + 8, 1, 0),
                         Font = T.FontBold,
@@ -12431,6 +12466,15 @@ return function(context)
                         tab:Select(view)
                     end)
                     table.insert(barItems, { view = view, btn = b, label = lbl, icon = ic, line = line })
+                    return function(title)
+                        lbl.Text = tostring(title or "")
+                        local width = math.ceil(textWidth(lbl.Text, fs(13), T.FontBold))
+                        lbl.Size = UDim2.new(0, width + 8, 1, 0)
+                        b.Size = UDim2.fromOffset(x0 + width + 16 + (bw and (bw + 6) or 0), SUBH - 1)
+                        if bd then
+                            bd.Position = UDim2.fromOffset(x0 + width + 6, (SUBH - 1) / 2)
+                        end
+                    end
                 end
 
                 function tab:AddSubTab(sa, sicon)
@@ -12474,16 +12518,23 @@ return function(context)
                         page.Size = UDim2.new(1, 0, 1, -SUBH)
                         NextUI:_AddPaint(paintBar, bar)
                         if not noMain then
-                            addBarItem(
+                            local mainOptions = type(a) == "table" and a or {}
+                            local updateMain = addBarItem(
                                 tab,
-                                (type(a) == "table" and a.MainName) or "Main",
+                                TC(mainOptions.MainName or "Main"),
                                 type(a) == "table" and a.MainIcon or nil
                             )
+                            NextUI:BindLocalization(bar, function()
+                                local text = NextUI:ResolveText(
+                                    context.optionText(mainOptions, "MainName", NextUI:Localize("mainTab", "Main"))
+                                )
+                                updateMain(mainOptions.MainNameKey and text or TC(text))
+                            end)
                         end
                     end
                     local sub = win:AddTab(sa, sicon, tab)
                     table.insert(subs, sub)
-                    addBarItem(sub, sub._name, sub._icon, sub._badge)
+                    sub._setStripTitle = addBarItem(sub, sub._titleText, sub._icon, sub._badge)
                     if selected then
                         showView(tab._view)
                     else
@@ -13353,6 +13404,7 @@ end
 __modules["windows.Search"] = function(require)
 -- Propósito: Administra búsqueda global, resultados y navegación por teclado.
 return function(context)
+    local foldSearchText = require("localization.SearchText")
     local UIS = context.UIS
     local NextUI = context.NextUI
     local TC = context.TC
@@ -13376,13 +13428,6 @@ return function(context)
         local header = scope.header
         local content = scope.content
         local searchW = scope.searchW
-        local searchBox
-        local disconnectLocalization = NextUI:On("LocalizationChanged", function()
-            if searchBox and searchBox.Parent then
-                searchBox.PlaceholderText = NextUI:Localize("searchPlaceholder", "Search...")
-            end
-        end)
-        connect(main.Destroying, disconnectLocalization)
         if o.Search ~= false then
             local boxStroke = Stroke("Border", 0.3)
             local collapsedW = 30
@@ -13393,15 +13438,16 @@ return function(context)
                 Size = UDim2.fromOffset(collapsedW, 30),
                 BackgroundColor3 = "$Element",
                 ClipsDescendants = true,
+                Active = true,
                 Parent = header,
             }, { Corner(6), boxStroke })
             Icon(box, "search", 14, "Sub", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0) })
-            searchBox = New("TextBox", {
+            local searchBox = New("TextBox", {
                 Position = UDim2.fromOffset(30, 0),
-                Size = UDim2.new(1, -58, 1, 0),
+                Size = UDim2.new(0, 0, 1, 0),
                 BackgroundTransparency = 1,
                 Text = "",
-                PlaceholderText = NextUI:Localize("searchPlaceholder", "Search..."),
+                PlaceholderText = "",
                 PlaceholderColor3 = "$Sub",
                 Font = T.Font,
                 TextSize = 12,
@@ -13461,17 +13507,32 @@ return function(context)
                 ZIndex = 3,
             })
             local function updateAux()
-                local want = hovering or searchBox:IsFocused() or searchBox.Text ~= ""
-                if want ~= expanded then
-                    expanded = want
-                    scope.setHeaderSearchWidth(expanded and searchW or collapsedW)
-                    Tween(box, { Size = UDim2.fromOffset(expanded and searchW or collapsedW, 30) }, 0.22)
+                expanded = hovering or searchBox:IsFocused() or searchBox.Text ~= ""
+                local width = scope.fitHeaderSearchWidth(expanded and math.max(collapsedW, searchW) or collapsedW)
+                scope.setHeaderSearchWidth(width)
+                if box.Size.X.Offset ~= width then
+                    Tween(box, { Size = UDim2.fromOffset(width, 30) }, 0.22)
                 end
+                searchBox.Size = UDim2.new(0, math.max(0, width - 58), 1, 0)
+                searchBox.Visible = expanded
                 searchBox.PlaceholderText = expanded and NextUI:Localize("searchPlaceholder", "Search...") or ""
                 clear.Visible = expanded and searchBox.Text ~= ""
                 hint.Visible = expanded and searchBox.Text == "" and not searchBox:IsFocused()
             end
             updateAux()
+            connect(header:GetPropertyChangedSignal("AbsoluteSize"), updateAux)
+            local disconnectLocalization = NextUI:On("LocalizationChanged", updateAux)
+            connect(main.Destroying, disconnectLocalization)
+            box.InputBegan:Connect(function(input)
+                if
+                    input.UserInputType == Enum.UserInputType.Touch
+                    or input.UserInputType == Enum.UserInputType.MouseButton1
+                then
+                    if win.Visible and not win._intro and not searchBox:IsFocused() then
+                        searchBox:CaptureFocus()
+                    end
+                end
+            end)
 
             connect(UIS.InputChanged, function(i)
                 if i.UserInputType ~= Enum.UserInputType.MouseMovement then
@@ -13530,7 +13591,7 @@ return function(context)
             end
             local function hl(text, q)
                 text = tostring(text)
-                local low, out, pos = text:lower(), {}, 1
+                local low, out, pos = foldSearchText(text), {}, 1
                 local col = "#" .. T.Accent:ToHex()
                 while true do
                     local a, b = low:find(q, pos, true)
@@ -13583,7 +13644,7 @@ return function(context)
                 end
                 rows, selIdx = {}, 0
                 local raw = searchBox.Text or ""
-                local q = raw:lower():match("^%s*(.-)%s*$")
+                local q = foldSearchText(raw):match("^%s*(.-)%s*$")
                 results.Visible = q ~= ""
                 content:SetAttribute("Covered", results.Visible)
                 if q == "" then
@@ -13593,7 +13654,7 @@ return function(context)
                 local n = 0
                 for _, e in ipairs(NextUI._index) do
                     if e.ctx.win == win and e.frame.Parent and e.visible ~= false then
-                        local hay = (e.title .. " " .. tostring(e.desc or "")):lower()
+                        local hay = foldSearchText(e.title .. " " .. tostring(e.desc or ""))
                         if hay:find(q, 1, true) then
                             n = n + 1
                             local idx = n
@@ -13621,7 +13682,7 @@ return function(context)
                                 RichText = true,
                             })
                             local path = TC(e.ctx.tabName) .. (e.ctx.section and (" > " .. TC(e.ctx.section)) or "")
-                            local descHit = e.desc and tostring(e.desc):lower():find(q, 1, true)
+                            local descHit = e.desc and foldSearchText(e.desc):find(q, 1, true)
                             Text(b, esc(path) .. (descHit and ("  -  " .. hl(e.desc, q)) or ""), {
                                 Position = UDim2.fromOffset(14, 25),
                                 Size = UDim2.new(1, -28, 0, 14),
