@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.15
+
+- Resizable=false conserva la ventana en el máximo configurado que cabe en el área segura.
+- Al cambiar resolución u orientación recupera su ancho y alto disponibles, hasta Size, sin permitir redimensionado manual.
+- Se conserva el comportamiento de ventanas redimensionables, API 4 y referencia de composición `.14`.
+- Prueba de tamaño fijo en PC/móvil, ausencia del control de resize y recuperación tras volver a una pantalla mayor.
+
 ## 1.3.5-valhalla.14
 
 - FooterText centra crédito y ejecutor en los 23 píxeles útiles bajo el divisor del pie.

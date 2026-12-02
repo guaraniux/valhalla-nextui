@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.14`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.15`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -33,6 +33,7 @@ source/
 tests/Branding.luau
 tests/Contract.luau
 tests/Footer.luau
+tests/FixedWindow.luau
 tests/HeaderTitle.luau
 tests/InfoGrid.luau
 tests/ImageFallback.luau
@@ -59,7 +60,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.14/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.15/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -87,3 +88,5 @@ Desde `.13`, las reservas de InfoGrid aparecen únicamente ante una fuente ausen
 API 4 reemplaza el catálogo anterior por 34 pictogramas Tabler. El bundle incluye sus PNG verificados y los materializa bajo demanda; la aplicación configura IconsFolder. Las notificaciones utilizan el mismo catálogo. Consulta [iconos y migración](docs/icons.md). Para regenerar fuentes, ejecutar primero `npm ci --prefix tools/icons --ignore-scripts` y `npm run build --prefix tools/icons`.
 
 Desde `.14`, FooterExecutor y SetFooterExecutorVisible presentan identidad nativa a la derecha del footer. Los textos comparten centrado vertical y reserva de espacio; ExecutorText evita duplicar formato. Los servicios de presencia y sus credenciales pertenecen a cada aplicación, que puede presentar sus agregados mediante Watermark:Add.
+
+Desde `.15`, Resizable=false mantiene el máximo de Size que cabe en el área segura, incluso al cambiar orientación o volver a una pantalla mayor. No crea control de resize. La referencia .14 y el comportamiento de ventanas redimensionables se conservan.

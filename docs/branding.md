@@ -42,6 +42,8 @@ Desde `.14`, `FooterExecutor` presenta identidad nativa a la derecha. `SetFooter
 
 La referencia `.14` se comparó con `.13` en seis capturas: únicamente cambian la posición vertical y el alto del texto del footer. `tests/Footer.luau` verifica ancho reducido, alineación común, ausencia de solapamiento, visibilidad, idioma y cierre. La biblioteca no obtiene datos de presencia ni incorpora URLs de aplicaciones.
 
+Desde `.15`, una ventana con `Resizable = false` recupera el máximo configurado al cambiar de resolución u orientación; `Size` sigue siendo su límite. El control de resize no se crea. `tests/FixedWindow.luau` verifica PC/móvil, área segura y recuperación de 820 × 520 después de una pantalla estrecha. La referencia `.14` permanece vigente para la configuración predeterminada.
+
 `windows/Sidebar` compone nombre, versión y logo; `windows/Intro` presenta las opciones mediante sus efectos existentes; `windows/Background` dibuja la imagen adaptada al tema; `windows/Frame` compone cabecera, contenido y contenedor del footer; `windows/FooterText` administra textos, alineación y márgenes. `windows/navigation/Tabs` y `Sections` mantienen contextos de búsqueda sin rastrear secciones por scroll.
 
 `tests/Branding.luau` comprueba PC/móvil, visibilidad al colapsar, fondo en los doce temas y una traza de tweens obtenida de `.6`. La traza conserva clases de objetos, propiedades animadas, duración y curvas. La referencia de composición `.7` se revisó contra `.6`: solo cambian las etiquetas retiradas de breadcrumbs y el nombre interno de los nodos de logo. Las pruebas son locales y utilizan servicios simulados.

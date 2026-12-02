@@ -102,6 +102,8 @@ El elemento ofrece los métodos normales del indicador, incluidos `SetVisible` y
 
 `MobileButton = "Auto"` conserva el comportamiento original: aparece en dispositivos táctiles sin teclado. No se cambia la paleta de colores de los temas. Las ventanas auxiliares y overlays conservan sus opciones originales de tamaño y posición.
 
+`Resizable = false` elimina el control de redimensionado. Desde `.15`, también mantiene el máximo de `Size` que cabe en el área segura cuando cambia resolución u orientación, y recupera ese máximo al volver a una pantalla mayor. Por ejemplo, `Size = Vector2.new(820, 520)` conserva ese límite sin permitir que el usuario cambie dimensiones. La adaptación a pantallas pequeñas permanece activa. Las ventanas redimensionables conservan su comportamiento anterior.
+
 ## Correcciones de la release 1.3.5-valhalla.3
 
 `ExportConfig` conserva todos los valores de getters múltiples, incluidos los rangos. `ApplyConfig` comprueba tipos y reporta también errores de callbacks; rechaza aplicaciones recursivas. Los keybinds con `KeyboardOnly` o `MenuKey` rechazan teclas de ratón incluso al cargar un perfil.

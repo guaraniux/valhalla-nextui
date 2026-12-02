@@ -328,5 +328,9 @@ return function(width, height, touch)
     for key, value in pairs(global) do
         environment[key] = value
     end
+    function services.resizeViewport(viewportWidth, viewportHeight)
+        width, height = viewportWidth, viewportHeight
+        environment.workspace.CurrentCamera.ViewportSize = roblox.Vector2.new(width, height)
+    end
     return environment, services
 end

@@ -6189,7 +6189,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.14", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.15", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -14114,7 +14114,8 @@ return function(context)
         connect(gui:GetPropertyChangedSignal("AbsoluteSize"), function()
             local fit = maxFit()
             local current = main.Size
-            main.Size = UDim2.fromOffset(math.min(current.X.Offset, fit.X), math.min(current.Y.Offset, fit.Y))
+            main.Size = o.Resizable == false and UDim2.fromOffset(fit.X, fit.Y)
+                or UDim2.fromOffset(math.min(current.X.Offset, fit.X), math.min(current.Y.Offset, fit.Y))
             clampMain()
         end)
         local function snapMain()
