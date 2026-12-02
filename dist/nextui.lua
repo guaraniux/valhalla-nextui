@@ -6189,7 +6189,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.15", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.16", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -8765,7 +8765,7 @@ return function(context)
         end
         function wm:AddTime(options)
             local format = options and options.Format or "%H:%M:%S"
-            return self:Add(nil, function()
+            return self:Add(options and options.Name or nil, function()
                 return os.date(format)
             end)
         end

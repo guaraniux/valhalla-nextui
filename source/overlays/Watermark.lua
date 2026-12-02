@@ -236,7 +236,7 @@ return function(context)
         end
         function wm:AddTime(options)
             local format = options and options.Format or "%H:%M:%S"
-            return self:Add(nil, function()
+            return self:Add(options and options.Name or nil, function()
                 return os.date(format)
             end)
         end

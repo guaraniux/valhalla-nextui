@@ -96,6 +96,8 @@ El elemento ofrece los métodos normales del indicador, incluidos `SetVisible` y
 
 `watermark:AddTime()` presenta hora local en formato `%H:%M:%S`. Desde `.13`, acepta `{ Format = "%H:%M" }` para omitir segundos; conserva el handle estándar, el refresco compartido y API 4. `Items = { "FPS", "Ping", "Executor", "Time" }` usa el formato predeterminado. La aplicación elige el orden, formato y visibilidad; la biblioteca no guarda esas preferencias por su cuenta.
 
+Desde `.16`, `AddTime({ Format = "%H:%M", Name = message })` acepta una etiqueta literal o un descriptor Message localizado. Omitir Name conserva el reloj sin etiqueta; false también la omite. La actualización de idioma usa los vínculos del elemento genérico del indicador.
+
 ## Adaptación de la ventana principal
 
 `CreateWindow` acepta `Responsive` (predeterminado `true`) y `SafeMargin` (predeterminado `12`). Respeta los insets de Roblox, limita el arrastre, ajusta la ventana al viewport mediante una escala exterior y conserva las animaciones interiores. En ventanas estrechas inicia la barra lateral colapsada y presenta las tarjetas por orden de creación en una columna.

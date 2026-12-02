@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.16
+
+- AddTime admite Name como texto o mensaje localizado para presentar una etiqueta junto a la hora.
+- Se conservan Format, el formato predeterminado y la ausencia de etiqueta cuando Name se omite.
+- API 4, tamaños de iconos, geometría de ventanas y referencia de composición `.14` conservados.
+
 ## 1.3.5-valhalla.15
 
 - Resizable=false conserva la ventana en el máximo configurado que cabe en el área segura.

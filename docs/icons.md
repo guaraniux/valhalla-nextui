@@ -15,3 +15,9 @@ Las paletas y geometrías de controles se conservan. La referencia de composici�
 La escala visual distingue funciones: marcas compactas de 12 píxeles, ayudas y flechas secundarias de 14, acciones y secciones de 16 y navegación principal de 18. Desde `.13`, los datos de InfoGrid utilizan también 16 y las reservas de imagen 24; se retiran los tamaños desproporcionados de 20 y 32 de ese control. Los logotipos y las imágenes de contenido conservan sus medidas propias. La paleta y el grosor original de los SVG Tabler no cambian.
 
 La procedencia, licencia y ampliación del catálogo están en [sus fuentes](../assets/icons/tabler/README.md). API 4 afecta nombres y registro de iconos; las flags y los perfiles conservan sus formatos.
+
+## Comparación de tamaños conservados
+
+La primera revisión local, 23055bd5, conserva la fuente original 1.3.5 en source/nextui.lua. Los iconos de pestañas medían 18 píxeles; los de sección y cabecera, 16; los auxiliares, normalmente 12–14, con un cierre compacto de 10. Esos tamaños se aplicaban al contenedor de imagen y no al tamaño nominal del recurso.
+
+InfoGrid se incorporó posteriormente: la release `.11` utilizaba 20 píxeles para datos y 32 para reservas; `.13` los redujo a 16 y 24. Las pestañas y cabeceras conservaron sus tamaños. La release `.16` ajusta etiquetas del reloj, sin cambiar iconos. Esta comparación se verificó mediante git show sobre 23055bd5, v1.3.5-valhalla.11 y la fuente actual.
