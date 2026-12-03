@@ -1,6 +1,6 @@
 # Iconos desde API 4
 
-NextUI `1.3.5-valhalla.12` utiliza un catálogo mínimo de 34 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
+NextUI `1.3.5-valhalla.18` utiliza un catálogo mínimo de 38 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
 
 `NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.
 
@@ -10,7 +10,7 @@ NextUI `1.3.5-valhalla.12` utiliza un catálogo mínimo de 34 iconos Tabler outl
 
 Las notificaciones usan el mismo catálogo mediante un resolver de imágenes inyectado en NextNotify. Info, Success, Warning y Error utilizan info-circle, circle-check, alert-triangle y circle-x. Se retiraron sus glifos geométricos anteriores; colores, disposición y efectos del contenedor se mantienen. El logo remoto predeterminado de NextUI se retiró; la introducción admite el logo explícito de la aplicación y sparkles como alternativa.
 
-Las paletas y geometrías de controles se conservan. La referencia de composición `.14` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 34 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
+Las paletas y geometrías de controles se conservan. La referencia de composición `.14` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 38 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
 
 La escala visual distingue funciones: marcas compactas de 12 píxeles, ayudas y flechas secundarias de 14, acciones y secciones de 16 y navegación principal de 18. Desde `.13`, los datos de InfoGrid utilizan también 16 y las reservas de imagen 24; se retiran los tamaños desproporcionados de 20 y 32 de ese control. Los logotipos y las imágenes de contenido conservan sus medidas propias. La paleta y el grosor original de los SVG Tabler no cambian.
 
@@ -21,3 +21,7 @@ La procedencia, licencia y ampliación del catálogo están en [sus fuentes](../
 La primera revisión local, 23055bd5, conserva la fuente original 1.3.5 en source/nextui.lua. Los iconos de pestañas medían 18 píxeles; los de sección y cabecera, 16; los auxiliares, normalmente 12–14, con un cierre compacto de 10. Esos tamaños se aplicaban al contenedor de imagen y no al tamaño nominal del recurso.
 
 InfoGrid se incorporó posteriormente: la release `.11` utilizaba 20 píxeles para datos y 32 para reservas; `.13` los redujo a 16 y 24. Las pestañas y cabeceras conservaron sus tamaños. La release `.16` ajusta etiquetas del reloj, sin cambiar iconos. Esta comparación se verificó mediante git show sobre 23055bd5, v1.3.5-valhalla.11 y la fuente actual.
+
+## Ampliación contextual en `.18`
+
+Se añaden únicamente magnet, chart-bar, shopping-bag-check y crosshair, utilizados por la pestaña de recolección y sus tarjetas de controles y estadísticas. Conservan el commit Tabler fijado, el render blanco de 48×48 y los tamaños nativos de presentación: navegación a 18 píxeles y cabeceras a 16. No cambian las paletas, los trazos ni la composición de referencia `.17`.

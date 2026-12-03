@@ -40,6 +40,12 @@
       "pngSha256": "3e66833f3410903889792b909624e96986425a0013a3878d8268e243e38968e5"
     },
     {
+      "name": "chart-bar",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/chart-bar.svg",
+      "svgSha256": "ca1d3717da5007a46a2cf7521f9df558fd6e159874696dd400626809ead41162",
+      "pngSha256": "41aa490102cec9bdc026163ec1a8cff6d6caacac7f198a1fa6e19635736bc361"
+    },
+    {
       "name": "check",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/check.svg",
       "svgSha256": "e206067a7d570997b5b3a7d30ab287c0b15a492787649a8b96dff8fad2862fbe",
@@ -74,6 +80,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/clock.svg",
       "svgSha256": "971b0b2d3b5b17ae240cd3aac1a09710ab680d8c41900f1a37a0e430994d7fda",
       "pngSha256": "53a28905cb883a83d22524697340bca760d812ea3c8db8960949d2f14ecc8369"
+    },
+    {
+      "name": "crosshair",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/crosshair.svg",
+      "svgSha256": "0d6d7f566c8b9232899f54381a28283baf51145e22bad2e82262f9ec056436a6",
+      "pngSha256": "1ae276d65a5dd22f65f1edbede7abc28dd6672968f7f33d9327e53d2be4445bf"
     },
     {
       "name": "device-floppy",
@@ -142,6 +154,12 @@
       "pngSha256": "a8fad92a608a39382786685244cb6280f04e75b86a7f880eee7fac8ebb0e9b8f"
     },
     {
+      "name": "magnet",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/magnet.svg",
+      "svgSha256": "6ff886aee9b391868d78db5b979354fcdfc27afbf82fe54f92e760ee7c3f2f7a",
+      "pngSha256": "22e0ed6e3ecaf1820e0bcd9051ab0d23f05a6f2573c8ad18988ddf3202ea7561"
+    },
+    {
       "name": "map",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/map.svg",
       "svgSha256": "d37d1048d3608b037ced3617196a2f28f8dbf61db0d5ffc510fcb85b5fdd71ba",
@@ -182,6 +200,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/settings.svg",
       "svgSha256": "ef9cf42d822c00b4fad5bc5eeceddd4e1ec3774bb7ddd09891d0fba274bc3e95",
       "pngSha256": "53f2e6aaf98df06d7de1a163b88aa0e4fcddf2b10c9cb591bac7859d6edf3bd1"
+    },
+    {
+      "name": "shopping-bag-check",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/shopping-bag-check.svg",
+      "svgSha256": "a5b4cf0d4b38f7cf627e9459985f7998c911952fab5aa40acf04857f0c2f6a34",
+      "pngSha256": "a25c7e412c9887d2ac86fffd0c35b4ed06056efb1abb88771fc5fd518af71a79"
     },
     {
       "name": "sparkles",

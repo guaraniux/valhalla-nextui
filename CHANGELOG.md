@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.18
+
+- Cuatro iconos Tabler contextuales: magnet, chart-bar, shopping-bag-check y crosshair; catálogo mínimo de 38 recursos.
+- SVG fijados al commit existente, PNG blancos de 48×48 y hashes de origen y render verificados.
+- Se conservan API 4, tamaños visuales nativos, paletas y referencia de composición `.17`.
+- Se documentan las opciones existentes TabWidth/CollapsedWidth y su relación con Size; la biblioteca no impone las dimensiones de Valhalla.
+
 ## 1.3.5-valhalla.17
 
 - Títulos completos al expandir el sidebar tras cambiar idioma o renombrar una pestaña; creación inicialmente colapsada incluida.

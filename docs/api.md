@@ -133,3 +133,7 @@ Desde `.14`, `FooterExecutor = true` presenta nombre y versión a la derecha del
 Desde `1.3.5-valhalla.10`, la cabecera muestra el título de la pestaña o subpestaña activa. `TitleKey` y `tab:SetTitle(text)` también actualizan ese título. Desplazar el contenido o colapsar secciones no lo cambia ni añade otros títulos. La geometría reserva espacio para los controles y el buscador. API 3 se mantiene; no hay un método adicional que la aplicación deba invocar.
 
 Desde `1.3.5-valhalla.11`, `AddInfoGrid` presenta imágenes y datos explícitos mediante tarjetas responsive. Expone `Set`, `SetValues`, `SetImage`, `Destroy` y `Gui`. No obtiene datos de jugadores ni juegos, y no registra valores en perfiles. Consulta [el contrato de la cuadrícula](info-grid.md). API 3 se mantiene.
+
+## Ancho de navegación
+
+CreateWindow acepta TabWidth (predeterminado 200 píxeles) y CollapsedWidth (predeterminado 60). Estas opciones ya existían antes de `.18`; no son una API nueva. Para ampliar la barra sin reducir el contenido en escritorio, el consumidor incrementa Size.X y TabWidth en la misma medida. Por ejemplo, Size=Vector2.new(880,520) y TabWidth=260 conservan los 619 píxeles del contenedor de contenido de la configuración anterior 820/200, incluido el divisor de un píxel. Responsive sigue ajustando la ventana al espacio disponible y la inicia colapsada por debajo de 640 unidades lógicas. En una pantalla que no permita el ancho solicitado, el tamaño disponible limita la disposición.

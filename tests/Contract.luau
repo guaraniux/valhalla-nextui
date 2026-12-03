@@ -30,7 +30,7 @@ end
 
 local library = luau.load(fs.readFile("dist/nextui.lua"), { environment = env, injectGlobals = true })()
 assert(library.ApiVersion == 4)
-assert(library.Version == "1.3.5-valhalla.17")
+assert(library.Version == "1.3.5-valhalla.18")
 assert(library._localizer == nil)
 library:SetLocalizer(function(key)
     return "ES:" .. key
