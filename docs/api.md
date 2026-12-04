@@ -137,3 +137,7 @@ Desde `1.3.5-valhalla.11`, `AddInfoGrid` presenta imágenes y datos explícitos 
 ## Ancho de navegación
 
 CreateWindow acepta TabWidth (predeterminado 200 píxeles) y CollapsedWidth (predeterminado 60). Estas opciones ya existían antes de `.18`; no son una API nueva. Para ampliar la barra sin reducir el contenido en escritorio, el consumidor incrementa Size.X y TabWidth en la misma medida. Por ejemplo, Size=Vector2.new(880,520) y TabWidth=260 conservan los 619 píxeles del contenedor de contenido de la configuración anterior 820/200, incluido el divisor de un píxel. Responsive sigue ajustando la ventana al espacio disponible y la inicia colapsada por debajo de 640 unidades lógicas. En una pantalla que no permita el ancho solicitado, el tamaño disponible limita la disposición.
+
+## Cuadrículas sin imagen desde 1.3.5-valhalla.19
+
+`AddInfoGrid({ ShowImage = false, Fields = ... })` construye únicamente tarjetas de datos, sin ImageCard, reserva ni trabajo de carga de imagen. `SetImage` devuelve false en esta variante. Las funciones Set, SetValues, localización, temas y cierre conservan su contrato. Un campo ocupa todo el ancho; con varios campos hay dos columnas desde 308 píxeles disponibles y una debajo. Omitir ShowImage conserva la variante con imagen. API 4 se mantiene; no hay datos del juego ni flags implícitos.

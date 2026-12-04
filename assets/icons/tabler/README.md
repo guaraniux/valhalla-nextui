@@ -1,6 +1,6 @@
 # Catálogo Tabler mínimo
 
-El catálogo actual contiene 38 iconos outline de [Tabler Icons](https://github.com/tabler/tabler-icons), fijados al commit `61253b1946364dd4bb187b423eb43ff5b52ed8fd`. Sustituye los 2533 registros anteriores. Solo se incluyen pictogramas utilizados por la aplicación o por controles y alternativas nativas actuales.
+El catálogo actual contiene 40 iconos outline de [Tabler Icons](https://github.com/tabler/tabler-icons), fijados al commit `61253b1946364dd4bb187b423eb43ff5b52ed8fd`. Sustituye los 2533 registros anteriores. Solo se incluyen pictogramas utilizados por la aplicación o por controles y alternativas nativas actuales.
 
 `manifest.json` conserva nombre, URL exacta, hash SVG, hash PNG y versión del renderer. `source/` contiene los SVG originales y `png/` sus PNG blancos de 48×48, con transparencia y trazo original. ImageColor3 aplica el tema. El aviso original se conserva en LICENSE.txt.
 
@@ -18,3 +18,5 @@ El bundle incrusta únicamente los PNG declarados. IconStore escribe cada recurs
 Graphify indexa código, manifiesto referido y esta documentación. Los SVG y PNG de origen se excluyen como recursos de terceros verificados y representaciones duplicadas del catálogo; sus hashes y cobertura se verifican en las pruebas de assets.
 
 La release `.18` añade magnet, chart-bar, shopping-bag-check y crosshair para recolección, estadísticas, bolsa llena y pistola. Se mantienen el mismo commit y renderer fijados; cada SVG y PNG tiene hash independiente.
+
+La release `.19` incorpora gauge y chart-line. Conserva los nombres existentes, incluido crosshair para acciones de combate, y alcanza 40 recursos. No se incorpora el catálogo completo.

@@ -10,6 +10,7 @@ return function(context)
 
     function context.self:AddInfoGrid(options)
         local fields = options.Fields
+        local showImage = options.ShowImage ~= false
         assert(type(fields) == "table" and #fields > 0, "InfoGrid requires fields")
         local ids = {}
         for _, field in ipairs(fields) do
@@ -33,22 +34,25 @@ return function(context)
                 Parent = root,
             }, { Corner(6), Stroke("Border", 0.3) })
         end
-        local photo = card("ImageCard")
-        local image = New("ImageLabel", {
-            Name = "Image",
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            BackgroundTransparency = 1,
-            ScaleType = Enum.ScaleType.Fit,
-            Image = "",
-            Parent = photo,
-        }, { Corner(6) })
-        local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 24, "Sub", {
-            Name = "Placeholder",
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-        })
-        local imageFallback = bindImageFallback(image, placeholder)
+        local photo, image, imageFallback
+        if showImage then
+            photo = card("ImageCard")
+            image = New("ImageLabel", {
+                Name = "Image",
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.5),
+                BackgroundTransparency = 1,
+                ScaleType = Enum.ScaleType.Fit,
+                Image = "",
+                Parent = photo,
+            }, { Corner(6) })
+            local placeholder = Icon(photo, options.PlaceholderIcon or "photo", 24, "Sub", {
+                Name = "Placeholder",
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.5),
+            })
+            imageFallback = bindImageFallback(image, placeholder)
+        end
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
             local iconBox = New("Frame", {
@@ -109,7 +113,7 @@ return function(context)
             end
             busy = true
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local geometry = InfoGridLayout.compute(width, #records)
+            local geometry = InfoGridLayout.compute(width, #records, nil, showImage)
             local textWidth = math.max(1, geometry.fieldWidth - 62)
             local height = 58
             for _, record in ipairs(records) do
@@ -117,10 +121,12 @@ return function(context)
                 record.valueHeight = measure(record.value, textWidth)
                 height = math.max(height, record.labelHeight + 4 + record.valueHeight + 20)
             end
-            geometry = InfoGridLayout.compute(width, #records, height)
-            photo.Position = UDim2.fromOffset(0, 0)
-            photo.Size = UDim2.fromOffset(geometry.photoWidth, geometry.photoHeight)
-            image.Size = UDim2.fromOffset(geometry.imageSize, geometry.imageSize)
+            geometry = InfoGridLayout.compute(width, #records, height, showImage)
+            if photo then
+                photo.Position = UDim2.fromOffset(0, 0)
+                photo.Size = UDim2.fromOffset(geometry.photoWidth, geometry.photoHeight)
+                image.Size = UDim2.fromOffset(geometry.imageSize, geometry.imageSize)
+            end
             for index, record in ipairs(records) do
                 record.frame.Position = UDim2.fromOffset(
                     geometry.gridX + ((index - 1) % geometry.columns) * (geometry.fieldWidth + geometry.gap),
@@ -172,14 +178,16 @@ return function(context)
             return true
         end
         function object:SetImage(source)
-            return imageFallback:Set(source)
+            return imageFallback and imageFallback:Set(source) or false
         end
         local function dispose()
             if not alive then
                 return
             end
             alive = false
-            imageFallback:Destroy()
+            if imageFallback then
+                imageFallback:Destroy()
+            end
             for _, connection in ipairs(connections) do
                 connection:Disconnect()
             end

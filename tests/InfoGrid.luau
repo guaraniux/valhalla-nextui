@@ -4,6 +4,10 @@ local luau = require("@lune/luau")
 local createEnvironment = require("./support/GuiEnvironment")
 local compute = luau.load(fs.readFile("source/rendering/InfoGridLayout.lua"))().compute
 assert(compute(600, 1).height >= 124 and compute(600, 1).photoHeight >= 124)
+local compact = compute(600, 6, nil, false)
+assert(compact.gridX == 0 and compact.gridY == 0 and compact.columns == 2)
+assert(compact.photoWidth == 0 and compact.photoHeight == 0 and compact.imageSize == 0)
+assert(compute(600, 1, nil, false).fieldWidth == 600, "An image-free single field must span the row")
 for _, width in ipairs({ 240, 320, 440, 600 }) do
     local layout = compute(width, 4)
     assert(layout.fieldWidth > 0 and layout.height > 0)
@@ -66,6 +70,27 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
             { Id = "fourth", Title = "Fourth" },
         },
     })
+    local imageJobs = #jobs
+    local plain = tab:AddInfoGrid({
+        ShowImage = false,
+        Image = "https://example.test/unused.png",
+        Fields = {
+            { Id = "state", TitleKey = "demo.title", Icon = "activity", Value = 0 },
+            { Id = "count", Title = "Count", Icon = "hash", Value = false },
+        },
+    })
+    assert(find(plain.Gui, "ImageCard") == nil and find(plain.Gui, "Placeholder") == nil)
+    assert(#jobs == imageJobs, "An image-free grid must not start image loading")
+    assert(not plain:SetImage("https://example.test/unused.png"))
+    assert(find(plain.Gui, "stateValue").Text == "0" and find(plain.Gui, "countValue").Text == "false")
+    for _, width in ipairs({ 240, 320, 440, 600 }) do
+        plain.Gui.Parent.Size = environment.UDim2.fromOffset(width, 1000)
+        plain.Gui:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+        local first, second = find(plain.Gui, "stateCard"), find(plain.Gui, "countCard")
+        assert(first.Position.X.Offset == 0 and first.Position.Y.Offset == 0)
+        assert(second.Position.X.Offset + second.Size.X.Offset <= width + 0.01)
+        assert((first.Position.Y.Offset == second.Position.Y.Offset) == (width >= 308))
+    end
     assert(find(grid.Gui, "firstValue").Text == "0" and find(grid.Gui, "secondValue").Text == "false")
     assert(find(grid.Gui, "thirdValue").Text == "—")
     assert(not grid:SetValues({ first = "Partial change", missing = "Invalid" }))
@@ -77,6 +102,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         callback("en")
     end
     assert(find(grid.Gui, "firstLabel").Text == "Field" and find(grid.Gui, "thirdValue").Text == "2 units")
+    assert(find(plain.Gui, "stateLabel").Text == "Field")
     grid:Set("fourth", string.rep("Long value ", 40))
     for _, width in ipairs({ 240, 320, 440, 600 }) do
         grid.Gui.Parent.Size = environment.UDim2.fromOffset(width, 1000)
@@ -90,6 +116,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     for _, theme in ipairs(nextUI.ThemeOrder) do
         assert(nextUI:SetTheme(theme, true))
         assert(find(grid.Gui, "firstCard").BackgroundColor3 == nextUI.Theme.Element)
+        assert(find(plain.Gui, "stateCard").BackgroundColor3 == nextUI.Theme.Element)
     end
     grid:SetImage("rbxthumb://explicit-image")
     assert(find(grid.Gui, "Image").Image == "rbxthumb://explicit-image")
@@ -107,6 +134,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     assert(find(grid.Gui, "Image").Image == "rbxassetid://42")
     grid:Destroy()
     assert(not grid:Set("first", "After close") and not grid:SetImage("rbxassetid://43"))
+    plain:Destroy()
     assert(nextUI:Destroy())
 end
 print(

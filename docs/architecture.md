@@ -96,3 +96,7 @@ Desde `.14`, windows/FooterText posee los textos del pie, centrado vertical y re
 Desde `.15`, windows/Viewport restablece el máximo ajustado cuando Resizable=false; windows/Interaction omite el control de resize. La aplicación decide tamaño y política; la biblioteca conserva áreas seguras, escala y adaptación a orientación. No se alteran los límites de ventanas redimensionables.
 
 Desde `.17`, Frame calcula el ancho disponible entre el botón lateral y las acciones, y Search aplica ese límite al cambiar foco, idioma o tamaño de cabecera. El estado expandido controla texto, placeholder y auxiliares. Tabs restaura el título completo de pestañas con icono y conserva iniciales únicamente en pestañas sin icono colapsadas. Cada subpestaña actualiza su etiqueta y geometría mediante su setter; MainNameKey reutiliza el proveedor. SearchText concentra la comparación de mayúsculas ASCII y Latin-1, manteniendo posiciones de bytes para resaltar el texto original.
+
+## InfoGrid opcional sin imagen en .19
+
+El consumidor elige ShowImage=false. controls/InfoGrid omite la creación y el ciclo de vida de ImageFallback cuando no existe imagen. rendering/InfoGridLayout calcula el ancho completo sin desplazamiento ni altura reservados para una portada; un único campo usa una columna completa. Se reutilizan las mismas tarjetas, medidas, iconos, temas y vínculos de localización. Esta opción no incorpora estadísticas ni reglas de juego a la biblioteca.

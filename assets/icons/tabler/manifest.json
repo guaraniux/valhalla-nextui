@@ -46,6 +46,12 @@
       "pngSha256": "41aa490102cec9bdc026163ec1a8cff6d6caacac7f198a1fa6e19635736bc361"
     },
     {
+      "name": "chart-line",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/chart-line.svg",
+      "svgSha256": "91ae4d96cfc8926df2c715438bd539da2703dc158828336c227ce23e62ca7cb4",
+      "pngSha256": "da531f697c81fce015b6af43e528129e8f21eb5900dd38d8a1955a827822ab59"
+    },
+    {
       "name": "check",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/check.svg",
       "svgSha256": "e206067a7d570997b5b3a7d30ab287c0b15a492787649a8b96dff8fad2862fbe",
@@ -110,6 +116,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/fingerprint.svg",
       "svgSha256": "cd1ff19081e56af42bd183a98eec4ba68d7a7affbfc37775b10604824489a96b",
       "pngSha256": "906982dca0420c1610c36f3f8b3441a890d5e1341c57b4e06ad22c7559991d44"
+    },
+    {
+      "name": "gauge",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/gauge.svg",
+      "svgSha256": "e7284d4e0f7e83f1b20ff31bd5254e4bd019ce89007e2b3c8f8b69358c9950e9",
+      "pngSha256": "63d04d3657a3fbd4622a999c1b4296a771744e3dbc93470481eeef14de0e1ac4"
     },
     {
       "name": "hash",

@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.19
+
+- AddInfoGrid admite ShowImage=false: solo tarjetas, sin imagen, reserva ni carga de recursos visuales de portada.
+- La cuadrícula utiliza todo el ancho y un único dato ocupa la fila completa; las dos columnas se mantienen desde 308 píxeles disponibles.
+- ShowImage omitido conserva la presentación existente con imagen; API 4 y perfiles no cambian.
+- Dos iconos Tabler outline fijados al mismo commit: gauge y chart-line. El catálogo contiene 40 recursos.
+- Pruebas de PC/móvil, doce temas, idiomas, medidas, carga ausente y limpieza para ambas variantes.
+
 ## 1.3.5-valhalla.18
 
 - Cuatro iconos Tabler contextuales: magnet, chart-bar, shopping-bag-check y crosshair; catálogo mínimo de 38 recursos.

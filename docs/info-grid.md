@@ -33,3 +33,9 @@ Desde 440 píxeles lógicos, la imagen queda a la izquierda. Con menos ancho apa
 `tests/InfoGrid.luau` cubre ancho reducido, una o varias filas, textos largos, doce temas, idiomas, valores false/0, validación atómica, imágenes antiguas y cierre. `tests/ImageFallback.luau` verifica estados exclusivos, precarga confirmada, fallos, respuestas antiguas y desconexión. La referencia de composición `.14` permanece válida para interfaces que no añaden este control. Las pruebas usan servicios simulados.
 
 Referencia de carga: [ImageLabel.IsLoaded](https://create.roblox.com/docs/reference/engine/classes/ImageLabel#IsLoaded) y [ContentProvider.PreloadAsync](https://create.roblox.com/docs/reference/engine/classes/ContentProvider#PreloadAsync).
+
+## Variante sin imagen desde .19
+
+ShowImage=false omite ImageCard, Image, Placeholder y cualquier carga de imagen, incluso si el consumidor proporciona Image por error. SetImage devuelve false. Los iconos de cada dato continúan visibles y miden 16 píxeles. Un dato ocupa la fila entera; varios usan dos columnas cuando hay al menos 308 píxeles disponibles y una columna en anchos menores. La altura incluye únicamente las filas de datos. SetValues mantiene actualización atómica, localización y ajuste al texto.
+
+ShowImage omitido o true conserva la variante anterior y sus umbrales de imagen, sin cambios en Inicio. InfoGrid.luau verifica ambas variantes en PC/móvil, doce temas e idiomas, sin trabajos de carga en la variante desactivada, filas dentro de límites y limpieza. Las pruebas usan servicios simulados.
