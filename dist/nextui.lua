@@ -3731,14 +3731,7 @@ return function(context)
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
             local iconBox = InfoCard.icon(context, frame, field.Icon)
-            local label = Text(frame, "", {
-                Name = field.Id .. "Label",
-                TextSize = 11,
-                TextColor3 = "$Sub",
-                TextWrapped = true,
-                TextYAlignment = Enum.TextYAlignment.Top,
-                RichText = false,
-            })
+            local label = InfoCard.caption(context, frame, "", field.Id .. "Label")
             local value = Text(frame, "", {
                 Name = field.Id .. "Value",
                 TextSize = 13,
@@ -3758,21 +3751,6 @@ return function(context)
             table.insert(records, record)
             byId[field.Id] = record
         end
-        local function measure(label, width)
-            local ok, bounds = pcall(function()
-                return context.TextService:GetTextSize(
-                    label.Text,
-                    label.TextSize,
-                    label.Font,
-                    Vector2.new(width, 100000)
-                )
-            end)
-            if ok then
-                return math.max(label.TextSize, math.ceil(bounds.Y))
-            end
-            return math.max(1, math.ceil(context.textWidth(label.Text, label.TextSize, label.Font) / width))
-                * label.TextSize
-        end
         local function layout()
             if not alive or busy then
                 return
@@ -3783,8 +3761,8 @@ return function(context)
             local textWidth = math.max(1, geometry.fieldWidth - 62)
             local height = 58
             for _, record in ipairs(records) do
-                record.labelHeight = measure(record.label, textWidth)
-                record.valueHeight = measure(record.value, textWidth)
+                record.labelHeight = InfoCard.measure(context, record.label, textWidth)
+                record.valueHeight = InfoCard.measure(context, record.value, textWidth)
                 height = math.max(height, record.labelHeight + 4 + record.valueHeight + 20)
             end
             geometry = InfoGridLayout.compute(width, #records, height, showImage)
@@ -3800,11 +3778,14 @@ return function(context)
                 )
                 record.frame.Size = UDim2.fromOffset(geometry.fieldWidth, height)
                 record.icon.Position = UDim2.fromOffset(10, (height - 32) / 2)
-                local y = (height - record.labelHeight - 4 - record.valueHeight) / 2
-                record.label.Position = UDim2.fromOffset(52, y)
-                record.label.Size = UDim2.fromOffset(textWidth, record.labelHeight)
-                record.value.Position = UDim2.fromOffset(52, y + record.labelHeight + 4)
-                record.value.Size = UDim2.fromOffset(textWidth, record.valueHeight)
+                InfoCard.placeText(
+                    record.label,
+                    record.value,
+                    textWidth,
+                    height,
+                    record.labelHeight,
+                    record.valueHeight
+                )
             end
             if root.Size.Y.Offset ~= geometry.height then
                 root.Size = UDim2.new(1, 0, 0, geometry.height)
@@ -5659,15 +5640,15 @@ return function(context)
         local center = o.WrapTitle and not (o.Description and o.Description ~= "") and h / 2 or 20
         local box = right(f, boxW, o.Style == "Switch" and 18 or 20, {
             BackgroundColor3 = o.Style == "Switch" and "$Off" or "$Card",
-            Position = UDim2.new(1, -4, 0, center),
         })
+        box.Position = UDim2.new(box.Position.X.Scale, box.Position.X.Offset, 0, center)
         if o.Style == "Switch" then
             paintBox, switch = Switch(box)
         else
             paintBox, switch = Checkbox(box)
         end
         if o.Card then
-            layoutCard(context, f, label, switch, o.Icon, badge)
+            layoutCard(context, f, label, switch, o.Icon, badge, o)
         end
         local obj, state = { Gui = f }, false
         function obj:SetTitle(title)
@@ -5678,7 +5659,7 @@ return function(context)
         end
         local function paint()
             paintBox(state)
-            Tween(label, { TextColor3 = state and T.Text or T.Sub })
+            Tween(label, { TextColor3 = (o.Card or state) and T.Text or T.Sub })
         end
         function obj:Set(v, silent)
             state = v and true or false
@@ -6318,7 +6299,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.25", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.26", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -9484,6 +9465,34 @@ function InfoCard.icon(context, parent, name)
     return box
 end
 
+function InfoCard.caption(context, parent, text, name)
+    return context.Text(parent, text, {
+        Name = name or "CardCaption",
+        TextSize = 11,
+        TextColor3 = "$Sub",
+        TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top,
+        RichText = false,
+    })
+end
+
+function InfoCard.measure(context, label, width)
+    local ok, bounds = pcall(function()
+        return context.TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(width, 100000))
+    end)
+    if ok then
+        return math.max(label.TextSize, math.ceil(bounds.Y))
+    end
+    return math.max(1, math.ceil(context.textWidth(label.Text, label.TextSize, label.Font) / width)) * label.TextSize
+end
+
+function InfoCard.placeText(caption, value, width, height, captionHeight, valueHeight)
+    local y = (height - captionHeight - 4 - valueHeight) / 2
+    caption.Position, caption.Size = UDim2.fromOffset(52, y), UDim2.fromOffset(width, captionHeight)
+    value.Position = UDim2.fromOffset(52, y + captionHeight + 4)
+    value.Size = UDim2.fromOffset(width, valueHeight)
+end
+
 return InfoCard
 end
 
@@ -9672,14 +9681,18 @@ __modules["rendering.ToggleCard"] = function(require)
 -- Propósito: Distribuye título, icono e interruptor con el formato de las tarjetas de información.
 local InfoCard = require("rendering.InfoCard")
 
-return function(context, frame, label, switch, icon, role)
-    local badge = InfoCard.icon(context, frame, icon)
-    if role then
-        role.Name = "RoleBadge"
-        role.AnchorPoint = Vector2.new(0, 0)
+return function(context, frame, label, switch, icon, badge, options)
+    local iconBox = InfoCard.icon(context, frame, icon)
+    local caption
+    if options.CaptionKey or options.Caption then
+        caption = InfoCard.caption(context, frame, context.optionText(options, "Caption"))
+    end
+    if badge then
+        badge.Name = "CardBadge"
+        badge.AnchorPoint = Vector2.new(0, 0)
     end
     label.TextWrapped = true
-    label.TextYAlignment = Enum.TextYAlignment.Center
+    label.TextYAlignment = caption and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center
     local alive, busy = true, false
     local function layout()
         if not alive or busy then
@@ -9688,33 +9701,44 @@ return function(context, frame, label, switch, icon, role)
         busy = true
         local width = math.max(
             1,
-            frame.AbsoluteSize.X / math.max(context.uiScaleOf(frame), 0.01) - 52 - switch.Size.X.Offset - 20
+            frame.AbsoluteSize.X / math.max(context.uiScaleOf(frame), 0.01)
+                - 52
+                - switch.Size.X.Offset
+                + switch.Position.X.Offset
+                - 10
         )
-        local bounds =
-            context.TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(width, 100000))
-        local titleHeight = math.max(label.TextSize, math.ceil(bounds.Y))
-        local captionHeight = titleHeight + (role and 19 or 0)
-        local height = math.max(58, captionHeight + 20)
+        local titleHeight = InfoCard.measure(context, label, width)
+        local captionHeight = caption and InfoCard.measure(context, caption, width) or 0
+        local contentHeight = titleHeight + (caption and captionHeight + 4 or badge and 19 or 0)
+        local height = math.max(58, contentHeight + 20)
         frame.Size = UDim2.new(1, 0, 0, height)
         local columnHeight = frame.Parent.AbsoluteSize.Y / math.max(context.uiScaleOf(frame), 0.01)
         frame.Position = UDim2.fromOffset(0, math.max(0, (columnHeight - height) / 2))
-        badge.Position = UDim2.fromOffset(10, (height - 32) / 2)
-        local top = (height - captionHeight) / 2
-        label.Position, label.Size = UDim2.fromOffset(52, top), UDim2.fromOffset(width, titleHeight)
-        if role then
-            role.Position = UDim2.fromOffset(52, top + titleHeight + 4)
+        iconBox.Position = UDim2.fromOffset(10, (height - 32) / 2)
+        if caption then
+            InfoCard.placeText(caption, label, width, height, captionHeight, titleHeight)
+        else
+            local top = (height - contentHeight) / 2
+            label.Position, label.Size = UDim2.fromOffset(52, top), UDim2.fromOffset(width, titleHeight)
+            if badge then
+                badge.Position = UDim2.fromOffset(52, top + titleHeight + 4)
+            end
         end
         switch.AnchorPoint = Vector2.new(1, 0.5)
-        switch.Position = UDim2.new(1, -10, 0.5, 0)
+        switch.Position = UDim2.new(switch.Position.X.Scale, switch.Position.X.Offset, 0.5, 0)
         busy = false
     end
     local resize = frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
     local text = label:GetPropertyChangedSignal("Text"):Connect(layout)
+    local captionText = caption and caption:GetPropertyChangedSignal("Text"):Connect(layout)
     local column = frame.Parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
     frame.Destroying:Connect(function()
         alive = false
         resize:Disconnect()
         text:Disconnect()
+        if captionText then
+            captionText:Disconnect()
+        end
         column:Disconnect()
     end)
     layout()

@@ -44,7 +44,7 @@ assert(find(window.Gui, "Fallback"))
 local row = section:AddToggleRow({
     Cards = true,
     Items = {
-        { Title = "Short", Badge = "role", Style = "Switch" },
+        { Title = "Short", Caption = "Role", Style = "Switch" },
         { Title = "A longer title that wraps naturally", Badge = "role", Style = "Checkbox" },
     },
 })
@@ -52,10 +52,15 @@ for _, toggle in ipairs(row.Controls) do
     local frame = toggle.Gui
     for _, child in ipairs(frame:GetChildren()) do
         if child:IsA("Frame") and (child.Size.X.Offset == 34 or child.Size.X.Offset == 20) then
-            assert(child.AnchorPoint.X == 1 and child.Position.X.Offset == -10 and child.Position.Y.Scale == 0.5)
+            assert(child.AnchorPoint.X == 1 and child.Position.X.Offset == -4 and child.Position.Y.Scale == 0.5)
         end
     end
 end
+local caption = assert(row.Controls[1].Gui:FindFirstChild("CardCaption"))
+local content = assert(find(row.Controls[1].Gui, "Short"))
+local scale = ui.TextScale or 1
+assert(caption:IsA("TextLabel") and caption.BackgroundTransparency == 1 and caption.TextSize == math.floor(11 * scale + 0.5))
+assert(content.TextSize == math.floor(13 * scale + 0.5) and caption.AbsolutePosition.Y + caption.AbsoluteSize.Y < content.AbsolutePosition.Y)
 ui:Destroy()
 print(
     "Localized controls passed: display labels, stable IDs, multi-select, dynamic messages and actual switch/checkbox geometry."

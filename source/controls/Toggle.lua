@@ -39,15 +39,15 @@ return function(context)
         local center = o.WrapTitle and not (o.Description and o.Description ~= "") and h / 2 or 20
         local box = right(f, boxW, o.Style == "Switch" and 18 or 20, {
             BackgroundColor3 = o.Style == "Switch" and "$Off" or "$Card",
-            Position = UDim2.new(1, -4, 0, center),
         })
+        box.Position = UDim2.new(box.Position.X.Scale, box.Position.X.Offset, 0, center)
         if o.Style == "Switch" then
             paintBox, switch = Switch(box)
         else
             paintBox, switch = Checkbox(box)
         end
         if o.Card then
-            layoutCard(context, f, label, switch, o.Icon, badge)
+            layoutCard(context, f, label, switch, o.Icon, badge, o)
         end
         local obj, state = { Gui = f }, false
         function obj:SetTitle(title)
@@ -58,7 +58,7 @@ return function(context)
         end
         local function paint()
             paintBox(state)
-            Tween(label, { TextColor3 = state and T.Text or T.Sub })
+            Tween(label, { TextColor3 = (o.Card or state) and T.Text or T.Sub })
         end
         function obj:Set(v, silent)
             state = v and true or false

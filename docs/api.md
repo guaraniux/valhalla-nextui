@@ -163,3 +163,7 @@ Cards=true hereda el título nativo de Toggle, con fuente del tema y tamaño de 
 ## Controles localizados en .25
 
 AddToggle y AddToggleRow aceptan BadgeKey/BadgeValues. Cards=true centra título nativo e insignia como bloque y alinea la instancia del interruptor a 10 píxeles del borde derecho. AddDropdown acepta ValueLabels = { [id] = textoOMessage }; SetValueLabels actualiza etiquetas sin cambiar selección ni flags. La búsqueda acepta etiqueta o ID; la selección múltiple conserva IDs. Label:Set admite Message y conserva un solo vínculo reactivo. API 4 se mantiene.
+
+## Etiquetas simples y margen nativo en .26
+
+AddToggleRow({ Cards = true, Items = { { CaptionKey = "app.role", TitleKey = "app.action", Style = "Switch", Flag = "example.action" } } }) muestra Caption como etiqueta simple arriba de Title, sin insignia. Se admiten Caption, CaptionKey y CaptionValues. Se comparten los 11/13 píxeles base y la colocación de InfoGrid; TextScale se respeta. El switch conserva la separación horizontal de Factory.right, actualmente 4 píxeles, igual a los interruptores normales. La superficie, icono y visibilidad condicional conservan sus contratos. Badge/BadgeKey siguen disponibles para insignias explícitas; son una alternativa visual a Caption. API 4 se mantiene.

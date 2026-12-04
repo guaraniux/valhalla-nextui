@@ -52,14 +52,7 @@ return function(context)
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
             local iconBox = InfoCard.icon(context, frame, field.Icon)
-            local label = Text(frame, "", {
-                Name = field.Id .. "Label",
-                TextSize = 11,
-                TextColor3 = "$Sub",
-                TextWrapped = true,
-                TextYAlignment = Enum.TextYAlignment.Top,
-                RichText = false,
-            })
+            local label = InfoCard.caption(context, frame, "", field.Id .. "Label")
             local value = Text(frame, "", {
                 Name = field.Id .. "Value",
                 TextSize = 13,
@@ -79,21 +72,6 @@ return function(context)
             table.insert(records, record)
             byId[field.Id] = record
         end
-        local function measure(label, width)
-            local ok, bounds = pcall(function()
-                return context.TextService:GetTextSize(
-                    label.Text,
-                    label.TextSize,
-                    label.Font,
-                    Vector2.new(width, 100000)
-                )
-            end)
-            if ok then
-                return math.max(label.TextSize, math.ceil(bounds.Y))
-            end
-            return math.max(1, math.ceil(context.textWidth(label.Text, label.TextSize, label.Font) / width))
-                * label.TextSize
-        end
         local function layout()
             if not alive or busy then
                 return
@@ -104,8 +82,8 @@ return function(context)
             local textWidth = math.max(1, geometry.fieldWidth - 62)
             local height = 58
             for _, record in ipairs(records) do
-                record.labelHeight = measure(record.label, textWidth)
-                record.valueHeight = measure(record.value, textWidth)
+                record.labelHeight = InfoCard.measure(context, record.label, textWidth)
+                record.valueHeight = InfoCard.measure(context, record.value, textWidth)
                 height = math.max(height, record.labelHeight + 4 + record.valueHeight + 20)
             end
             geometry = InfoGridLayout.compute(width, #records, height, showImage)
@@ -121,11 +99,14 @@ return function(context)
                 )
                 record.frame.Size = UDim2.fromOffset(geometry.fieldWidth, height)
                 record.icon.Position = UDim2.fromOffset(10, (height - 32) / 2)
-                local y = (height - record.labelHeight - 4 - record.valueHeight) / 2
-                record.label.Position = UDim2.fromOffset(52, y)
-                record.label.Size = UDim2.fromOffset(textWidth, record.labelHeight)
-                record.value.Position = UDim2.fromOffset(52, y + record.labelHeight + 4)
-                record.value.Size = UDim2.fromOffset(textWidth, record.valueHeight)
+                InfoCard.placeText(
+                    record.label,
+                    record.value,
+                    textWidth,
+                    height,
+                    record.labelHeight,
+                    record.valueHeight
+                )
             end
             if root.Size.Y.Offset ~= geometry.height then
                 root.Size = UDim2.new(1, 0, 0, geometry.height)

@@ -56,3 +56,7 @@ Desde `.17`, traducir con el sidebar colapsado conserva el nombre completo para 
 ## Insignias y selecciones en .25
 
 BadgeKey y BadgeValues traducen insignias de controles sin alterar TitleKey. ValueLabels permite etiquetas de Dropdown basadas en Message, manteniendo IDs estables en perfiles. SetValueLabels actualiza mapas dinámicos; las etiquetas abiertas y seleccionadas reaccionan al idioma. Label:Set sustituye el descriptor actual sin crear otro observador. Los textos y datos del juego siguen perteneciendo a la aplicación.
+
+## Etiqueta superior en .26
+
+CaptionKey/CaptionValues resuelven una etiqueta simple y reactiva en tarjetas de interruptores, encima de TitleKey. No crean una insignia. Los nombres de roles y sus traducciones siguen en los catálogos de cada aplicación; los IDs y flags se conservan. BadgeKey permanece como opción genérica independiente.

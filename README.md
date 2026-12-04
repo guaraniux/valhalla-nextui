@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.25`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.26`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -113,3 +113,5 @@ La release .23 añade Cards=true a AddToggleRow. InfoGrid y las columnas de cont
 Referencia histórica de .22: https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@f088ecfa4ecc0714df9114528a7d05c8c80a6a98/dist/nextui.lua . La release vigente de las tarjetas es .23.
 
 La release .24 devuelve a los títulos de ToggleCard la fuente y el tamaño nativos de 13 píxeles. Título, insignia y switch quedan centrados verticalmente; el switch se ubica a la derecha y su espacio se reserva al medir el texto. Se mantienen las superficies de tarjeta, los valores de las opciones y los tamaños de las estadísticas.
+
+Desde .26, las tarjetas de interruptores admiten CaptionKey para una etiqueta simple sobre la acción, con la tipografía y distribución compartidas de InfoGrid. El margen del switch se hereda del control nativo, sin un valor distinto por tarjeta. BadgeKey continúa disponible para insignias explícitas. API 4 y catálogo de 45 iconos se conservan.

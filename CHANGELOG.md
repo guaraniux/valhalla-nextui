@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.26
+
+- Añade Caption/CaptionKey/CaptionValues a tarjetas: etiqueta simple encima de la acción, con el formato de InfoGrid.
+- Comparte etiqueta, medición y distribución de texto mediante InfoCard; conserva la escala nativa y los tonos originales.
+- Hereda el margen X del interruptor normal: 4 píxeles, eliminando el valor particular de 10. Mantiene centrado vertical, visibilidad y perfiles.
+- Conserva API 4, catálogo de 45 iconos y soporte genérico de insignias explícitas.
+
 ## 1.3.5-valhalla.25
 
 - Corrige el margen real de tarjetas: Switch y Checkbox exponen su instancia como segundo resultado interno; ToggleCard distribuye el control visible a 10 píxeles y lo centra al envolver texto.

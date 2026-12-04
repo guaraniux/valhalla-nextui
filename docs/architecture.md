@@ -116,3 +116,7 @@ Rendering/ToggleCard conserva la tipografía recibida del encabezado nativo. Su 
 ## Instancias e insignias en .25
 
 Primitives conserva el callback de pintura como primer resultado de Switch/Checkbox y expone la instancia GUI como segundo resultado. Toggle entrega esa instancia a ToggleCard: modificar la antigua tabla de propiedades no movía el control ya construido. Badges posee traducción y ancho; Factory reserva espacio en cabeceras; ToggleCard centra el bloque de título e insignia y aplica el margen efectivo. Dropdown resuelve etiquetas genéricas sin cambiar IDs. Label posee un único descriptor reactivo. Políticas de reconexión, prestigio, gasto y remotes permanecen fuera de la biblioteca.
+
+## Formato compartido de tarjetas en .26
+
+InfoCard posee caption, measure y placeText, reutilizados por InfoGrid y ToggleCard. Caption es una etiqueta simple encima del valor o acción: 11 píxeles Sub, 4 de separación y valor nativo de 13 píxeles Text, respetando TextScale. Toggle conserva el desplazamiento X de Factory.right y ToggleCard solo centra Y; se elimina el margen particular de 10 píxeles. La aplicación declara claves de rol y acción; NextUI no conoce roles ni armas. Se conservan paletas, superficies, iconos y callbacks.
