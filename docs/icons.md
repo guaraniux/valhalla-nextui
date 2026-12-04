@@ -1,6 +1,6 @@
 # Iconos desde API 4
 
-NextUI `1.3.5-valhalla.19` utiliza un catálogo mínimo de 40 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
+NextUI `1.3.5-valhalla.20` utiliza un catálogo mínimo de 40 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
 
 `NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.
 
@@ -27,3 +27,7 @@ InfoGrid se incorporó posteriormente: la release `.11` utilizaba 20 píxeles pa
 Se añaden únicamente magnet, chart-bar, shopping-bag-check y crosshair, utilizados por la pestaña de recolección y sus tarjetas de controles y estadísticas. Conservan el commit Tabler fijado, el render blanco de 48×48 y los tamaños nativos de presentación: navegación a 18 píxeles y cabeceras a 16. No cambian las paletas, los trazos ni la composición de referencia `.17`.
 
 La release `.19` añade gauge y chart-line al catálogo mínimo, manteniendo los 38 nombres anteriores. Los dos SVG usan el commit fijado y se convierten a PNG de 48×48 con resvg 2.6.2; manifiesto y pruebas verifican los 40 hashes y recursos.
+
+## Tractor en .20
+
+El consumidor seleccionó [tractor](https://tabler.io/icons?icon=tractor) para reemplazar magnet. Se incorpora el SVG outline desde el commit fijado 61253b1946364dd4bb187b423eb43ff5b52ed8fd, con URL y hash en el manifiesto. Se regenera su PNG blanco de 48×48 mediante resvg 2.6.2. Los SVG y PNG de magnet se retiran del catálogo y del bundle; no queda un alias. El registro mantiene 40 nombres. Las medidas continúan definidas por el contexto: 18 en navegación y 16 en sección. Las etiquetas antiguas del CDN conservan su propio catálogo.

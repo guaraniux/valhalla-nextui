@@ -166,12 +166,6 @@
       "pngSha256": "a8fad92a608a39382786685244cb6280f04e75b86a7f880eee7fac8ebb0e9b8f"
     },
     {
-      "name": "magnet",
-      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/magnet.svg",
-      "svgSha256": "6ff886aee9b391868d78db5b979354fcdfc27afbf82fe54f92e760ee7c3f2f7a",
-      "pngSha256": "22e0ed6e3ecaf1820e0bcd9051ab0d23f05a6f2573c8ad18988ddf3202ea7561"
-    },
-    {
       "name": "map",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/map.svg",
       "svgSha256": "d37d1048d3608b037ced3617196a2f28f8dbf61db0d5ffc510fcb85b5fdd71ba",
@@ -230,6 +224,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/star.svg",
       "svgSha256": "c0b4afc60d311585f7c79c2ffd68d58eb5c1e3a3cd6d626cdc7792c5d3bbb49b",
       "pngSha256": "a76c0b5223b1d807de67f699781fb842f056287791b5d98e40f4875615bf1bad"
+    },
+    {
+      "name": "tractor",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/tractor.svg",
+      "svgSha256": "8b951cbaa850c731e62862b40684b523aca33c85db1c9f483106f0b97a0e8856",
+      "pngSha256": "20497704b9d2a8025b411ad16cfce66c1ce09364727da20908a88058a777b9a9"
     },
     {
       "name": "user",

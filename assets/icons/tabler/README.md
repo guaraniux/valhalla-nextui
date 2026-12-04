@@ -20,3 +20,5 @@ Graphify indexa código, manifiesto referido y esta documentación. Los SVG y PN
 La release `.18` añade magnet, chart-bar, shopping-bag-check y crosshair para recolección, estadísticas, bolsa llena y pistola. Se mantienen el mismo commit y renderer fijados; cada SVG y PNG tiene hash independiente.
 
 La release `.19` incorpora gauge y chart-line. Conserva los nombres existentes, incluido crosshair para acciones de combate, y alcanza 40 recursos. No se incorpora el catálogo completo.
+
+En `.20`, tractor sustituye a magnet por selección explícita del consumidor. Se conserva el mismo commit y renderer, y los hashes de ambos formatos se verifican en el build. Los recursos de magnet se retiran; el conjunto permanece en 40 iconos.

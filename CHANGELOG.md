@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.20
+
+- El catálogo seleccionado sustituye magnet por tractor, elegido desde Tabler Icons. Se conservan 40 recursos y no se mantiene un alias del icono retirado.
+- Tractor usa el mismo commit fijado, renderer resvg 2.6.2, PNG blanco de 48×48 y hashes SVG/PNG verificados.
+- API 4, controles, medidas de iconos, temas y cuadrículas conservan sus implementaciones. Los consumidores de esta release deben usar tractor.
+- Contratos e iconos verificados; las etiquetas publicadas anteriores no se modifican.
+
 ## 1.3.5-valhalla.19
 
 - AddInfoGrid admite ShowImage=false: solo tarjetas, sin imagen, reserva ni carga de recursos visuales de portada.

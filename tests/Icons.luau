@@ -9,6 +9,7 @@ assert(#manifest.icons == 40)
 local environment, services = createEnvironment(1280, 720, false)
 local nextUI = luau.load(source, { environment = environment, injectGlobals = true })()
 assert(next(services.IconFiles) == nil and #nextUI.IconNames == 40)
+assert(nextUI:GetIcon("magnet") == nil, "The selected catalog retires the replaced magnet icon")
 nextUI:ConfigureStorage({ IconsFolder = "Valhalla/assets/icons" })
 for _, icon in ipairs(manifest.icons) do
     local uri = assert(nextUI:GetIcon(icon.name), icon.name)
