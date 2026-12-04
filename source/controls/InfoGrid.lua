@@ -1,11 +1,12 @@
 -- Propósito: Presenta imágenes y datos explícitos en tarjetas reutilizables, sin consultar datos del juego.
 local InfoGridLayout = require("rendering.InfoGridLayout")
 local createImageFallback = require("assets.ImageFallback")
+local InfoCard = require("rendering.InfoCard")
 
 return function(context)
     local nextUI = context.NextUI
     local New, Text, Icon = context.New, context.Text, context.Icon
-    local Corner, Stroke = context.Corner, context.Stroke
+    local Corner = context.Corner
     local bindImageFallback = createImageFallback(context)
 
     function context.self:AddInfoGrid(options)
@@ -27,12 +28,7 @@ return function(context)
         local alive, busy = true, false
         local connections, records, byId = {}, {}, {}
         local function card(name)
-            return New("Frame", {
-                Name = name,
-                BackgroundColor3 = "$Element",
-                BorderSizePixel = 0,
-                Parent = root,
-            }, { Corner(6), Stroke("Border", 0.3) })
+            return InfoCard.create(context, root, name)
         end
         local photo, image, imageFallback
         if showImage then
@@ -55,16 +51,7 @@ return function(context)
         end
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
-            local iconBox = New("Frame", {
-                Size = UDim2.fromOffset(32, 32),
-                BackgroundColor3 = "$Hover",
-                BorderSizePixel = 0,
-                Parent = frame,
-            }, { Corner(6) })
-            Icon(iconBox, field.Icon or "info-circle", 16, "Accent", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.fromScale(0.5, 0.5),
-            })
+            local iconBox = InfoCard.icon(context, frame, field.Icon)
             local label = Text(frame, "", {
                 Name = field.Id .. "Label",
                 TextSize = 11,

@@ -104,3 +104,7 @@ El consumidor elige ShowImage=false. controls/InfoGrid omite la creación y el c
 ## Composición de interruptores en .22
 
 controls/ToggleRow administra únicamente columnas y visibilidad compartida. Cada columna obtiene Elements con el contexto de sección heredado y construye AddToggle nativo; no duplica flags, callbacks, perfiles, búsqueda ni lógica de pulsación. controls/Factory admite el icono opcional y la etiqueta envuelta en el encabezado común. controls/Toggle conserva el comportamiento y centra el interruptor cuando se solicita WrapTitle. El consumidor elige iconos, condiciones y significados; no existe lógica de juegos o filtrado temporal de estados en la biblioteca.
+
+## Superficie compartida de tarjetas en .23
+
+Rendering/InfoCard crea exclusivamente la superficie y la insignia de icono. InfoGrid conserva sus datos y su distribución; ToggleRow usa esa misma superficie para las columnas cuando Cards=true. Toggle sigue administrando flags, callbacks y pulsaciones. Rendering/ToggleCard solo mide y distribuye título, icono e interruptor, y desconecta sus observadores al destruirse. Se conserva el formato visual de las estadísticas sin duplicar la lógica de los controles ni incorporar estados del juego a la biblioteca.

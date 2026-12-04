@@ -3648,11 +3648,12 @@ __modules["controls.InfoGrid"] = function(require)
 -- Propósito: Presenta imágenes y datos explícitos en tarjetas reutilizables, sin consultar datos del juego.
 local InfoGridLayout = require("rendering.InfoGridLayout")
 local createImageFallback = require("assets.ImageFallback")
+local InfoCard = require("rendering.InfoCard")
 
 return function(context)
     local nextUI = context.NextUI
     local New, Text, Icon = context.New, context.Text, context.Icon
-    local Corner, Stroke = context.Corner, context.Stroke
+    local Corner = context.Corner
     local bindImageFallback = createImageFallback(context)
 
     function context.self:AddInfoGrid(options)
@@ -3674,12 +3675,7 @@ return function(context)
         local alive, busy = true, false
         local connections, records, byId = {}, {}, {}
         local function card(name)
-            return New("Frame", {
-                Name = name,
-                BackgroundColor3 = "$Element",
-                BorderSizePixel = 0,
-                Parent = root,
-            }, { Corner(6), Stroke("Border", 0.3) })
+            return InfoCard.create(context, root, name)
         end
         local photo, image, imageFallback
         if showImage then
@@ -3702,16 +3698,7 @@ return function(context)
         end
         for _, field in ipairs(fields) do
             local frame = card(field.Id .. "Card")
-            local iconBox = New("Frame", {
-                Size = UDim2.fromOffset(32, 32),
-                BackgroundColor3 = "$Hover",
-                BorderSizePixel = 0,
-                Parent = frame,
-            }, { Corner(6) })
-            Icon(iconBox, field.Icon or "info-circle", 16, "Accent", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.fromScale(0.5, 0.5),
-            })
+            local iconBox = InfoCard.icon(context, frame, field.Icon)
             local label = Text(frame, "", {
                 Name = field.Id .. "Label",
                 TextSize = 11,
@@ -5589,6 +5576,7 @@ end
 
 __modules["controls.Toggle"] = function(require)
 -- Propósito: Construye el control Toggle.
+local layoutCard = require("rendering.ToggleCard")
 return function(context)
     local UIS = context.UIS
     local NextUI = context.NextUI
@@ -5614,17 +5602,29 @@ return function(context)
     function self:AddToggle(o)
         local h = o.WrapTitle and math.max(58, hgt(o)) or hgt(o)
         local f = row(h)
+        local headerOptions = o
+        if o.Card then
+            headerOptions = table.clone(o)
+            headerOptions.Icon = nil
+        end
         local hasBind = o.Keybind ~= nil or o.Bind == true
         local boxW = o.Style == "Switch" and 34 or 20
         local extraW = (o.Options ~= nil and 28 or 0) + (o.Color ~= nil and 28 or 0)
-        local label, setTitle, _, setVisible = head(f, o, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
+        local label, setTitle, _, setVisible =
+            head(f, headerOptions, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
         local paintBox
         local center = o.WrapTitle and not (o.Description and o.Description ~= "") and h / 2 or 20
+        local box = right(f, boxW, o.Style == "Switch" and 18 or 20, {
+            BackgroundColor3 = o.Style == "Switch" and "$Off" or "$Card",
+            Position = UDim2.new(1, -4, 0, center),
+        })
         if o.Style == "Switch" then
-            paintBox = Switch(right(f, 34, 18, { BackgroundColor3 = "$Off", Position = UDim2.new(1, -4, 0, center) }))
+            paintBox = Switch(box)
         else
-            paintBox =
-                Checkbox(right(f, 20, 20, { BackgroundColor3 = "$Card", Position = UDim2.new(1, -4, 0, center) }))
+            paintBox = Checkbox(box)
+        end
+        if o.Card then
+            layoutCard(context, f, label, box, o.Icon)
         end
         local obj, state = { Gui = f }, false
         function obj:SetTitle(title)
@@ -5759,6 +5759,7 @@ end
 
 __modules["controls.ToggleRow"] = function(require)
 -- Propósito: Compone una fila de interruptores nativos con visibilidad compartida.
+local InfoCard = require("rendering.InfoCard")
 return function(context)
     function context.self:AddToggleRow(options)
         assert(type(options.Items) == "table" and #options.Items > 0, "ToggleRow requires items")
@@ -5774,22 +5775,31 @@ return function(context)
         })
         local object = { Gui = root, Controls = {} }
         local count, gap = #options.Items, 8
+        local function syncHeight()
+            local height = 58
+            for _, control in ipairs(object.Controls) do
+                height = math.max(height, control.Gui.Size.Y.Offset)
+            end
+            if root.Size.Y.Offset ~= height then
+                root.Size = UDim2.new(1, 0, 0, height)
+            end
+        end
         for index, item in ipairs(options.Items) do
-            local column = context.New("Frame", {
-                Name = "Column" .. index,
-                Position = UDim2.new((index - 1) / count, gap * (index - 1) / count, 0, 0),
-                Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0),
-                BackgroundTransparency = 1,
-                Parent = root,
-            })
+            local column = options.Cards and InfoCard.create(context, root, "Column" .. index)
+                or context.New("Frame", { Name = "Column" .. index, BackgroundTransparency = 1, Parent = root })
+            column.Position = UDim2.new((index - 1) / count, gap * (index - 1) / count, 0, 0)
+            column.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
             local container = { _ctx = context.self._ctx }
             context.Elements(container, function()
                 return column
             end)
             local toggle = table.clone(item)
             toggle.WrapTitle, toggle.VisibleWhen = true, options.VisibleWhen
+            toggle.Card = options.Cards == true
             object.Controls[index] = container:AddToggle(toggle)
+            object.Controls[index].Gui:GetPropertyChangedSignal("Size"):Connect(syncHeight)
         end
+        syncHeight()
         local setVisible = context.bindVisibility(root, options.VisibleWhen)
         function object:SetVisible(value)
             setVisible(value)
@@ -6262,7 +6272,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.22", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.23", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -9384,6 +9394,36 @@ return function(context)
 end
 end
 
+__modules["rendering.InfoCard"] = function(require)
+-- Propósito: Comparte la superficie y la insignia visual de las tarjetas de información.
+local InfoCard = {}
+
+function InfoCard.create(context, parent, name)
+    return context.New("Frame", {
+        Name = name,
+        BackgroundColor3 = "$Element",
+        BorderSizePixel = 0,
+        Parent = parent,
+    }, { context.Corner(6), context.Stroke("Border", 0.3) })
+end
+
+function InfoCard.icon(context, parent, name)
+    local box = context.New("Frame", {
+        Size = UDim2.fromOffset(32, 32),
+        BackgroundColor3 = "$Hover",
+        BorderSizePixel = 0,
+        Parent = parent,
+    }, { context.Corner(6) })
+    context.Icon(box, name or "info-circle", 16, "Accent", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+    })
+    return box
+end
+
+return InfoCard
+end
+
 __modules["rendering.InfoGridLayout"] = function(require)
 -- Propósito: Calcula la distribución responsive de una imagen y sus tarjetas de datos.
 local InfoGridLayout = {}
@@ -9562,6 +9602,48 @@ return function(context)
     context.Tween = Tween
     context.Text = Text
     context.Icon = Icon
+end
+end
+
+__modules["rendering.ToggleCard"] = function(require)
+-- Propósito: Distribuye título, icono e interruptor con el formato de las tarjetas de información.
+local InfoCard = require("rendering.InfoCard")
+
+return function(context, frame, label, switch, icon)
+    local badge = InfoCard.icon(context, frame, icon)
+    label.TextSize, label.TextWrapped = 11, true
+    label.TextYAlignment = Enum.TextYAlignment.Top
+    local alive, busy = true, false
+    local function layout()
+        if not alive or busy then
+            return
+        end
+        busy = true
+        local width = math.max(1, frame.AbsoluteSize.X / math.max(context.uiScaleOf(frame), 0.01) - 62)
+        local bounds =
+            context.TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(width, 100000))
+        local titleHeight = math.max(11, math.ceil(bounds.Y))
+        local height = math.max(58, titleHeight + 4 + switch.Size.Y.Offset + 20)
+        local top = (height - titleHeight - 4 - switch.Size.Y.Offset) / 2
+        frame.Size = UDim2.new(1, 0, 0, height)
+        local columnHeight = frame.Parent.AbsoluteSize.Y / math.max(context.uiScaleOf(frame), 0.01)
+        frame.Position = UDim2.fromOffset(0, math.max(0, (columnHeight - height) / 2))
+        badge.Position = UDim2.fromOffset(10, (height - 32) / 2)
+        label.Position, label.Size = UDim2.fromOffset(52, top), UDim2.fromOffset(width, titleHeight)
+        switch.AnchorPoint = Vector2.new(0, 0)
+        switch.Position = UDim2.fromOffset(52, top + titleHeight + 4)
+        busy = false
+    end
+    local resize = frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+    local text = label:GetPropertyChangedSignal("Text"):Connect(layout)
+    local column = frame.Parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+    frame.Destroying:Connect(function()
+        alive = false
+        resize:Disconnect()
+        text:Disconnect()
+        column:Disconnect()
+    end)
+    layout()
 end
 end
 

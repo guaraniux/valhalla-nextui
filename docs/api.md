@@ -151,3 +151,7 @@ Los títulos se envuelven dentro de filas de 58 píxeles, sin puntos suspensivos
 ## CDN fijado por commit para .22
 
 La release v1.3.5-valhalla.22 corresponde al commit f088ecfa4ecc0714df9114528a7d05c8c80a6a98. El consumidor usa [el bundle de ese commit](https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@f088ecfa4ecc0714df9114528a7d05c8c80a6a98/dist/nextui.lua), verificado con HTTP 200 y hash idéntico a dist/nextui.lua. La ruta CDN por etiqueta devolvió 404 durante la entrega pese a que GitHub ya publicaba el archivo. Se mantiene la etiqueta inmutable y se fija la dependencia al commit completo; la versión interna continúa siendo .22 y API 4. Una actualización posterior de esta documentación no modifica los bytes de ese commit ni de la release.
+
+## Tarjetas de interruptores en .23
+
+AddToggleRow({ Cards = true, VisibleWhen, Items }) conserva la API de .22 y presenta cada columna con el mismo formato de InfoGrid. La insignia tiene 32×32 píxeles y su icono 16; el título usa 11 y el switch nativo ocupa el área del valor, debajo del título. Las columnas mantienen separación de 8 píxeles y comparten el alto necesario para el texto, desde 58 píxeles. Cards omitido conserva la fila simple. No se añaden etiquetas de estado ni flags nuevas.

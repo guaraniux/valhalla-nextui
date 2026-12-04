@@ -1,4 +1,5 @@
 -- Propósito: Construye el control Toggle.
+local layoutCard = require("rendering.ToggleCard")
 return function(context)
     local UIS = context.UIS
     local NextUI = context.NextUI
@@ -24,17 +25,29 @@ return function(context)
     function self:AddToggle(o)
         local h = o.WrapTitle and math.max(58, hgt(o)) or hgt(o)
         local f = row(h)
+        local headerOptions = o
+        if o.Card then
+            headerOptions = table.clone(o)
+            headerOptions.Icon = nil
+        end
         local hasBind = o.Keybind ~= nil or o.Bind == true
         local boxW = o.Style == "Switch" and 34 or 20
         local extraW = (o.Options ~= nil and 28 or 0) + (o.Color ~= nil and 28 or 0)
-        local label, setTitle, _, setVisible = head(f, o, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
+        local label, setTitle, _, setVisible =
+            head(f, headerOptions, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
         local paintBox
         local center = o.WrapTitle and not (o.Description and o.Description ~= "") and h / 2 or 20
+        local box = right(f, boxW, o.Style == "Switch" and 18 or 20, {
+            BackgroundColor3 = o.Style == "Switch" and "$Off" or "$Card",
+            Position = UDim2.new(1, -4, 0, center),
+        })
         if o.Style == "Switch" then
-            paintBox = Switch(right(f, 34, 18, { BackgroundColor3 = "$Off", Position = UDim2.new(1, -4, 0, center) }))
+            paintBox = Switch(box)
         else
-            paintBox =
-                Checkbox(right(f, 20, 20, { BackgroundColor3 = "$Card", Position = UDim2.new(1, -4, 0, center) }))
+            paintBox = Checkbox(box)
+        end
+        if o.Card then
+            layoutCard(context, f, label, box, o.Icon)
         end
         local obj, state = { Gui = f }, false
         function obj:SetTitle(title)

@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.23
+
+- Cards=true en AddToggleRow presenta cada control con el mismo formato visual de InfoGrid.
+- Rendering/InfoCard comparte superficie e insignia; rendering/ToggleCard distribuye título e interruptor y adapta el alto al texto.
+- Flags, callbacks, visibilidad, perfiles y switches se reutilizan sin duplicar su lógica. Se conservan API 4, los 42 iconos y los estilos predeterminados de controles existentes.
+
 ## 1.3.5-valhalla.22
 
 - AddToggleRow compone interruptores nativos en columnas con visibilidad compartida, flags independientes y títulos de varias líneas.

@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.22`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.23`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -63,7 +63,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@f088ecfa4ecc0714df9114528a7d05c8c80a6a98/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.23/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -107,3 +107,7 @@ Desde `.20`, el catálogo versionado utiliza tractor en lugar de magnet. Se reti
 La release .21 añade coins, time-duration-45 y time-duration-60 para las estadísticas del consumidor y retira gauge y chart-line sin uso. El catálogo contiene 41 recursos. AddInfoGrid conserva su implementación y distribuye los campos según el orden declarado por la aplicación.
 
 La release .22 incorpora AddToggleRow: compone interruptores nativos en columnas, con visibilidad y búsqueda condicionadas por una flag compartida. AddToggle admite Icon y WrapTitle; sus valores predeterminados conservan la presentación anterior. Se añaden slice y shield y se retira crosshair sin consumidores, quedando 42 recursos. API 4 se conserva.
+
+La release .23 añade Cards=true a AddToggleRow. InfoGrid y las columnas de controles comparten rendering/InfoCard para su superficie e insignia. El interruptor conserva su implementación nativa; rendering/ToggleCard distribuye título e interruptor dentro de ese formato. API 4, catálogo de 42 iconos y variante de fila simple se conservan.
+
+Referencia histórica de .22: https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@f088ecfa4ecc0714df9114528a7d05c8c80a6a98/dist/nextui.lua . La release vigente de las tarjetas es .23.
