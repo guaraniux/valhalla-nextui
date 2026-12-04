@@ -63,13 +63,22 @@ return function(context)
         end
 
         local function head(f, o, rpad, h, static)
-            local d = h > 40
+            local d = h > 40 and (not o.WrapTitle or (o.Description and o.Description ~= ""))
+            local hasIcon = o.Icon and context.resolveIcon(o.Icon) ~= nil
+            local inset = hasIcon and 22 or 0
+            if hasIcon then
+                Icon(f, o.Icon, 16, "Sub", {
+                    AnchorPoint = Vector2.new(0, 0.5),
+                    Position = UDim2.fromOffset(0, o.WrapTitle and not d and h / 2 or 20),
+                })
+            end
             local badge, bw = Badge(f, o.Badge)
             local label = Text(f, TC(o.Title or o.Name or ""), {
-                Position = UDim2.fromOffset(0, d and 6 or 0),
-                Size = UDim2.new(1, -(rpad + (bw and (bw + 6) or 0)), 0, d and 28 or 40),
+                Position = UDim2.fromOffset(inset, d and 6 or 0),
+                Size = UDim2.new(1, -(inset + rpad + (bw and (bw + 6) or 0)), 0, d and 28 or o.WrapTitle and h or 40),
                 TextColor3 = static and T.Sub or "$Sub",
-                TextTruncate = Enum.TextTruncate.AtEnd,
+                TextTruncate = o.WrapTitle and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd,
+                TextWrapped = o.WrapTitle == true,
             })
             local tipEntry = attachTip(label, TC(o.Title or o.Name or ""))
             attachBadge(label, badge, 0, 20)
@@ -386,6 +395,7 @@ return function(context)
         require("controls.Paragraph")(container)
         require("controls.Button")(container)
         require("controls.Toggle")(container)
+        require("controls.ToggleRow")(container)
         require("controls.Slider")(container)
         require("controls.NumberInput")(container)
         require("controls.Dropdown")(container)

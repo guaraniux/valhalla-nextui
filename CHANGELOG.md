@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.22
+
+- AddToggleRow compone interruptores nativos en columnas con visibilidad compartida, flags independientes y títulos de varias líneas.
+- AddToggle admite Icon opcional de 16 píxeles, WrapTitle y Gui. Los controles existentes conservan sus valores predeterminados y geometría.
+- Slice y shield desde el commit Tabler fijado; se retira crosshair sin uso. Catálogo de 42 recursos verificados, API 4 y perfiles sin cambios.
+
 ## 1.3.5-valhalla.21
 
 - Tres iconos Tabler solicitados: coins, time-duration-45 y time-duration-60. SVG fijados al commit existente y PNG blancos de 48×48 con hashes verificados.

@@ -98,6 +98,31 @@ local target = entry("FPS")
 target.frame:Destroy()
 parent:Set(false)
 assert(target.visible == true)
+local row = section:AddToggleRow({
+    VisibleWhen = "example.enabled",
+    Items = {
+        { Title = "Matar a todos", Icon = "slice", Flag = "example.first", Default = true, Style = "Switch" },
+        { Title = "Disparar al asesino", Icon = "shield", Flag = "example.second", Style = "Switch" },
+    },
+})
+assert(not row.Gui.Visible and not entry("Matar a todos").visible and not entry("Disparar al asesino").visible)
+parent:Set(true)
+assert(row.Gui.Visible and row.Controls[1]:Get() and not row.Controls[2]:Get())
+local first, second = row.Controls[1].Gui, row.Controls[2].Gui
+assert(first.Parent.AbsolutePosition.X + first.Parent.AbsoluteSize.X < second.Parent.AbsolutePosition.X)
+assert(first.Parent.AbsolutePosition.Y == second.Parent.AbsolutePosition.Y)
+row:SetVisible(false)
+assert(not row.Gui.Visible and not entry("Matar a todos").visible)
+parent:Set(false)
+parent:Set(true)
+assert(not row.Gui.Visible)
+row:SetVisible(true)
+assert(row.Gui.Visible and entry("Matar a todos").visible)
+assert(nextUI:ApplyConfig({ ["example.enabled"] = false, ["example.second"] = true }))
+assert(not row.Gui.Visible and row.Controls[2]:Get())
+assert(nextUI:ExportConfig()["example.first"] and nextUI:ExportConfig()["example.second"])
+row.Gui:Destroy()
+parent:Set(true)
 assert(nextUI:Destroy())
 print(
     "Native features passed: executor APIs, fallback, UTF-8, locale, declarative visibility, silent setters, profile load and cleanup."

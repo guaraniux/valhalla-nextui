@@ -100,3 +100,7 @@ Desde `.17`, Frame calcula el ancho disponible entre el botón lateral y las acc
 ## InfoGrid opcional sin imagen en .19
 
 El consumidor elige ShowImage=false. controls/InfoGrid omite la creación y el ciclo de vida de ImageFallback cuando no existe imagen. rendering/InfoGridLayout calcula el ancho completo sin desplazamiento ni altura reservados para una portada; un único campo usa una columna completa. Se reutilizan las mismas tarjetas, medidas, iconos, temas y vínculos de localización. Esta opción no incorpora estadísticas ni reglas de juego a la biblioteca.
+
+## Composición de interruptores en .22
+
+controls/ToggleRow administra únicamente columnas y visibilidad compartida. Cada columna obtiene Elements con el contexto de sección heredado y construye AddToggle nativo; no duplica flags, callbacks, perfiles, búsqueda ni lógica de pulsación. controls/Factory admite el icono opcional y la etiqueta envuelta en el encabezado común. controls/Toggle conserva el comportamiento y centra el interruptor cuando se solicita WrapTitle. El consumidor elige iconos, condiciones y significados; no existe lógica de juegos o filtrado temporal de estados en la biblioteca.

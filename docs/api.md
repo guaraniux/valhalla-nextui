@@ -141,3 +141,9 @@ CreateWindow acepta TabWidth (predeterminado 200 píxeles) y CollapsedWidth (pre
 ## Cuadrículas sin imagen desde 1.3.5-valhalla.19
 
 `AddInfoGrid({ ShowImage = false, Fields = ... })` construye únicamente tarjetas de datos, sin ImageCard, reserva ni trabajo de carga de imagen. `SetImage` devuelve false en esta variante. Las funciones Set, SetValues, localización, temas y cierre conservan su contrato. Un campo ocupa todo el ancho; con varios campos hay dos columnas desde 308 píxeles disponibles y una debajo. Omitir ShowImage conserva la variante con imagen. API 4 se mantiene; no hay datos del juego ni flags implícitos.
+
+## Filas de interruptores en .22
+
+AddToggleRow({ Name, VisibleWhen, Items }) distribuye los Items en columnas iguales, en el orden declarado y con 8 píxeles entre columnas. Cada Item utiliza AddToggle nativo y conserva Flag, Default, Callback, Style, TitleKey e Icon. La fila comparte una única regla VisibleWhen; los Items no deben declarar reglas individuales. El resultado expone Gui, Controls en el mismo orden y SetVisible. La visibilidad manual se combina con la regla compartida y también excluye los controles ocultos de la búsqueda. Ocultar no modifica valores ni flags.
+
+Los títulos se envuelven dentro de filas de 58 píxeles, sin puntos suspensivos, conservando dos columnas para dos Items en PC y móvil. AddToggle acepta Icon opcional de 16 píxeles y WrapTitle=true, además de exponer Gui. Omitir esas opciones conserva las dimensiones existentes. La fila no registra una flag adicional ni conoce módulos del consumidor. La limpieza de las reglas se realiza al destruir sus instancias. Es una extensión aditiva de API 4.

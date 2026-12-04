@@ -24,3 +24,5 @@ La release `.19` incorpora gauge y chart-line. Conserva los nombres existentes, 
 En `.20`, tractor sustituye a magnet por selección explícita del consumidor. Se conserva el mismo commit y renderer, y los hashes de ambos formatos se verifican en el build. Los recursos de magnet se retiran; el conjunto permanece en 40 iconos.
 
 La release .21 incorpora coins, time-duration-45 y time-duration-60 desde el mismo commit fijado. Se retiran gauge y chart-line por falta de consumidores. El manifiesto registra los 41 recursos restantes, sus fuentes y hashes. No se modifican el renderer ni los tamaños de presentación.
+
+La release .22 añade slice y shield desde el mismo commit y renderer fijados. Se retira crosshair porque su sección consumidora fue eliminada. El manifiesto contiene 42 nombres con hashes SVG y PNG. Los iconos de controles miden 16 píxeles en pantalla.

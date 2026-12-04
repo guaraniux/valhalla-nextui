@@ -5,11 +5,11 @@ local serde = require("@lune/serde")
 local createEnvironment = require("./support/GuiEnvironment")
 local source = fs.readFile("dist/nextui.lua")
 local manifest = serde.decode("json", fs.readFile("assets/icons/tabler/manifest.json"))
-assert(#manifest.icons == 41)
+assert(#manifest.icons == 42)
 local environment, services = createEnvironment(1280, 720, false)
 local nextUI = luau.load(source, { environment = environment, injectGlobals = true })()
-assert(next(services.IconFiles) == nil and #nextUI.IconNames == 41)
-for _, name in ipairs({ "magnet", "gauge", "chart-line" }) do
+assert(next(services.IconFiles) == nil and #nextUI.IconNames == 42)
+for _, name in ipairs({ "magnet", "gauge", "chart-line", "crosshair" }) do
     assert(nextUI:GetIcon(name) == nil, "The selected catalog retires replaced icons")
 end
 nextUI:ConfigureStorage({ IconsFolder = "Valhalla/assets/icons" })
@@ -57,4 +57,4 @@ end
 nextUI = luau.load(source, { environment = unsupported, injectGlobals = true })()
 assert(nextUI:GetIcon("home") == nil and nextUI:GetIcon("user") == nil and warnings == 1)
 assert(nextUI:Destroy())
-print("Icons passed: 41 verified Tabler PNGs, lazy storage, cache repair, notification kinds and missing APIs.")
+print("Icons passed: 42 verified Tabler PNGs, lazy storage, cache repair, notification kinds and missing APIs.")
