@@ -33,21 +33,21 @@ return function(context)
         local hasBind = o.Keybind ~= nil or o.Bind == true
         local boxW = o.Style == "Switch" and 34 or 20
         local extraW = (o.Options ~= nil and 28 or 0) + (o.Color ~= nil and 28 or 0)
-        local label, setTitle, _, setVisible =
+        local label, setTitle, _, setVisible, badge =
             head(f, headerOptions, boxW + 14 + extraW + (hasBind and 100 or 0), h, true)
-        local paintBox
+        local paintBox, switch
         local center = o.WrapTitle and not (o.Description and o.Description ~= "") and h / 2 or 20
         local box = right(f, boxW, o.Style == "Switch" and 18 or 20, {
             BackgroundColor3 = o.Style == "Switch" and "$Off" or "$Card",
             Position = UDim2.new(1, -4, 0, center),
         })
         if o.Style == "Switch" then
-            paintBox = Switch(box)
+            paintBox, switch = Switch(box)
         else
-            paintBox = Checkbox(box)
+            paintBox, switch = Checkbox(box)
         end
         if o.Card then
-            layoutCard(context, f, label, box, o.Icon)
+            layoutCard(context, f, label, switch, o.Icon, badge)
         end
         local obj, state = { Gui = f }, false
         function obj:SetTitle(title)

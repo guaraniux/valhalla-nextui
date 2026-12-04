@@ -21,6 +21,10 @@ return function(context)
     local register = context.register
     function self:AddDropdown(o)
         local values, multi = o.Values or {}, o.Multi == true
+        local valueLabels = o.ValueLabels or {}
+        local function display(value)
+            return NextUI:ResolveText(valueLabels[value] or value)
+        end
         local h = hgt(o)
         local f = row(h)
         local _, setTitle = head(f, o, 126, h)
@@ -72,6 +76,7 @@ return function(context)
         end
         local function paint()
             for v, it in pairs(items) do
+                it.label.Text = display(v)
                 local on = multi and sel[v] or (cur == v)
                 Tween(it.btn, { BackgroundColor3 = on and T.Hover or T.Element })
                 Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
@@ -79,9 +84,13 @@ return function(context)
             end
             if multi then
                 local r = result()
-                shown.Text = #r > 0 and table.concat(r, ", ") or NextUI:Localize("none", "None")
+                local labels = {}
+                for _, value in ipairs(r) do
+                    labels[#labels + 1] = display(value)
+                end
+                shown.Text = #labels > 0 and table.concat(labels, ", ") or NextUI:Localize("none", "None")
             else
-                shown.Text = cur and tostring(cur) or NextUI:Localize("none", "None")
+                shown.Text = cur and display(cur) or NextUI:Localize("none", "None")
             end
         end
         local function fire(silent)
@@ -250,7 +259,7 @@ return function(context)
                     LayoutOrder = idx,
                     Parent = list,
                 }, { Corner(4) })
-                local lbl = Text(b, tostring(v), {
+                local lbl = Text(b, display(v), {
                     Position = UDim2.fromOffset(10, 0),
                     Size = UDim2.new(1, -34, 1, 0),
                     TextSize = 12,
@@ -296,7 +305,9 @@ return function(context)
                 q = q:lower():match("^%s*(.-)%s*$")
                 local n = 0
                 for _, it in ipairs(order) do
-                    local show = q == "" or tostring(it.value):lower():find(q, 1, true) ~= nil
+                    local show = q == ""
+                        or display(it.value):lower():find(q, 1, true) ~= nil
+                        or tostring(it.value):lower():find(q, 1, true) ~= nil
                     it.btn.Visible = show
                     if show then
                         n = n + 1
@@ -376,6 +387,11 @@ return function(context)
         end
         function obj:Get()
             return result()
+        end
+        function obj:SetValueLabels(labels)
+            valueLabels = labels or {}
+            close()
+            paint()
         end
         function obj:Refresh(newValues)
             values, sel, cur = newValues or {}, {}, nil

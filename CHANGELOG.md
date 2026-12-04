@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.25
+
+- Corrige el margen real de tarjetas: Switch y Checkbox exponen su instancia como segundo resultado interno; ToggleCard distribuye el control visible a 10 píxeles y lo centra al envolver texto.
+- Añade BadgeKey/BadgeValues y un bloque centrado de título e insignia en tarjetas. Conserva título nativo de 13 píxeles, superficies y paletas.
+- Dropdown admite ValueLabels y SetValueLabels, con búsqueda por etiqueta o ID; las flags conservan IDs estables.
+- Label:Set admite descriptores reactivos sin acumular observadores.
+- Incorpora únicamente crown, package y refresh de Tabler. Total: 45 iconos; API 4.
+
 ## 1.3.5-valhalla.24
 
 - ToggleCard deja de forzar títulos a 11 píxeles y hereda los 13 píxeles y la fuente del Toggle nativo.

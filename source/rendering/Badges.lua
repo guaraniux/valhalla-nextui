@@ -17,11 +17,12 @@ return function(context)
         if not spec or spec == "" then
             return nil
         end
-        local text, col = spec, nil
-        if type(spec) == "table" then
+        local message = type(spec) == "table" and spec.__nextUIText and spec or nil
+        local text, col = message and context.NextUI:ResolveText(message) or spec, nil
+        if type(spec) == "table" and not message then
             text, col = spec.Text or spec.Title or "", spec.Color
         end
-        text = TC(string.lower(tostring(text)))
+        text = message and tostring(text) or TC(string.lower(tostring(text)))
         if text == "" then
             return nil
         end
@@ -41,7 +42,7 @@ return function(context)
                 { Color = col or "$Accent", Transparency = 0.55, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
             ),
         })
-        Text(frame, text, {
+        local caption = Text(frame, text, {
             Position = UDim2.fromOffset(0, -1),
             Size = UDim2.fromScale(1, 1),
             Font = T.FontBold,
@@ -50,6 +51,13 @@ return function(context)
             TextXAlignment = Enum.TextXAlignment.Center,
             TextYAlignment = Enum.TextYAlignment.Center,
         })
+        if message then
+            context.NextUI:BindLocalization(frame, function()
+                caption.Text = context.NextUI:ResolveText(message)
+                local width = math.ceil(textWidth(caption.Text, fs(9), T.FontBold)) + 12
+                frame.Size = UDim2.fromOffset(width + width % 2, 15)
+            end)
+        end
         return frame, w
     end
 
@@ -61,7 +69,16 @@ return function(context)
             local tw = textWidth(label.Text, label.TextSize, label.Font)
             badge.Position = UDim2.fromOffset(x0 + math.min(tw, label.AbsoluteSize.X) + 6, cy)
         end
-        label:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+        local connections = {
+            label:GetPropertyChangedSignal("AbsoluteSize"):Connect(place),
+            label:GetPropertyChangedSignal("Text"):Connect(place),
+            badge:GetPropertyChangedSignal("Size"):Connect(place),
+        }
+        badge.Destroying:Connect(function()
+            for _, connection in ipairs(connections) do
+                connection:Disconnect()
+            end
+        end)
         place()
     end
 

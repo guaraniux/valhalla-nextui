@@ -359,7 +359,8 @@ return function(context)
             Tween(knob, { BackgroundColor3 = on and T.OnAccent or Color3.new(1, 1, 1) })
             Tween(st, { Color = on and T.Accent or T.Border })
             Tween(knob, { Position = on and UDim2.new(1, -17, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) })
-        end
+        end,
+            sw
     end
 
     local function Checkbox(props)
@@ -379,7 +380,8 @@ return function(context)
             Tween(box, { BackgroundColor3 = on and T.Accent or T.Card })
             Tween(st, { Transparency = on and 1 or 0.5 })
             Tween(mark, { ImageTransparency = on and 0 or 1 })
-        end
+        end,
+            box
     end
 
     context.uiScaleOf = uiScaleOf

@@ -159,3 +159,7 @@ AddToggleRow({ Cards = true, VisibleWhen, Items }) conserva la API de .22 y pres
 ## Tipografía y centrado de las tarjetas en .24
 
 Cards=true hereda el título nativo de Toggle, con fuente del tema y tamaño de 13 píxeles. Se elimina la reducción a 11 de .23. Título, insignia y switch se alinean al centro vertical de la tarjeta. El switch queda a la derecha, a 10 píxeles del borde; el título reserva su ancho y un espacio adicional de 10 píxeles para evitar solapamiento. El alto se adapta a las líneas del título con un mínimo de 58 píxeles. La superficie InfoCard y el espaciado entre columnas permanecen iguales; no se modifica el tamaño de las etiquetas de estadísticas.
+
+## Controles localizados en .25
+
+AddToggle y AddToggleRow aceptan BadgeKey/BadgeValues. Cards=true centra título nativo e insignia como bloque y alinea la instancia del interruptor a 10 píxeles del borde derecho. AddDropdown acepta ValueLabels = { [id] = textoOMessage }; SetValueLabels actualiza etiquetas sin cambiar selección ni flags. La búsqueda acepta etiqueta o ID; la selección múltiple conserva IDs. Label:Set admite Message y conserva un solo vínculo reactivo. API 4 se mantiene.

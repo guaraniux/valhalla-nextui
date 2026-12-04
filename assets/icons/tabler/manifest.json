@@ -88,6 +88,12 @@
       "pngSha256": "ea38cebb9a5c44317bfebc60047c7585ab225d25782c82ea7e4343efc4897259"
     },
     {
+      "name": "crown",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/crown.svg",
+      "svgSha256": "cd10a7c312375a9d9e6b5439b972d652e3472416fa9097172a4769f8322513b0",
+      "pngSha256": "f7fa98a1860d277ebf242547738894d5c1d883cec7398fd3176533000a18bb87"
+    },
+    {
       "name": "device-floppy",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/device-floppy.svg",
       "svgSha256": "332fb64778e96e0de3ef6a4262baa8bf2c1983d478bb14d284c4a2450f9e0130",
@@ -172,6 +178,12 @@
       "pngSha256": "c6ee9041f8557353de9021fc04ab00c84243833a9ebe56685c7e03d99217c38a"
     },
     {
+      "name": "package",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/package.svg",
+      "svgSha256": "b489f941e44e8208631608bdcd0ec89d252455ada2f29cf0318fa14abfb86c69",
+      "pngSha256": "85bfab9054d0890b546fa270f5fb763eec4865d2ae60cec83d3f5a818fe003b8"
+    },
+    {
       "name": "palette",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/palette.svg",
       "svgSha256": "d9c39bf1ce00d10694015d9d736ae6006a7e7b2f0df776dd206e1058a9a700a7",
@@ -182,6 +194,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/photo.svg",
       "svgSha256": "67d9b3ec02867e98ad17739380919a2d82287d15d3463161f450e17047ed319b",
       "pngSha256": "3b649da0d95e9e1f60dba500b7bcad575b1fad16854021fbf3e559d94ebee571"
+    },
+    {
+      "name": "refresh",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/refresh.svg",
+      "svgSha256": "9dd8ab8cac268489501cbb0a106d93cc3f367add493d20c47ec1e1d9804c760a",
+      "pngSha256": "653eaf36a98f41a89c053588f440efce03fa582757f23ef595e03cb0a38666e9"
     },
     {
       "name": "search",

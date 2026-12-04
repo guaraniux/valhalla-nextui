@@ -112,3 +112,7 @@ Rendering/InfoCard crea exclusivamente la superficie y la insignia de icono. Inf
 ## Alineación de controles en .24
 
 Rendering/ToggleCard conserva la tipografía recibida del encabezado nativo. Su única responsabilidad sigue siendo la medida y distribución de título, insignia y switch: mide el texto con el espacio real disponible, reserva el switch derecho y centra los tres elementos. InfoCard, InfoGrid y las políticas de la aplicación no cambian. Los estilos y controles ajenos a Cards=true conservan sus implementaciones.
+
+## Instancias e insignias en .25
+
+Primitives conserva el callback de pintura como primer resultado de Switch/Checkbox y expone la instancia GUI como segundo resultado. Toggle entrega esa instancia a ToggleCard: modificar la antigua tabla de propiedades no movía el control ya construido. Badges posee traducción y ancho; Factory reserva espacio en cabeceras; ToggleCard centra el bloque de título e insignia y aplica el margen efectivo. Dropdown resuelve etiquetas genéricas sin cambiar IDs. Label posee un único descriptor reactivo. Políticas de reconexión, prestigio, gasto y remotes permanecen fuera de la biblioteca.

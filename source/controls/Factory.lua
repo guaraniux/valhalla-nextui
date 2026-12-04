@@ -72,7 +72,7 @@ return function(context)
                     Position = UDim2.fromOffset(0, o.WrapTitle and not d and h / 2 or 20),
                 })
             end
-            local badge, bw = Badge(f, o.Badge)
+            local badge, bw = Badge(f, o.BadgeKey and NextUI:Message(o.BadgeKey, o.Badge, o.BadgeValues) or o.Badge)
             local label = Text(f, TC(o.Title or o.Name or ""), {
                 Position = UDim2.fromOffset(inset, d and 6 or 0),
                 Size = UDim2.new(1, -(inset + rpad + (bw and (bw + 6) or 0)), 0, d and 28 or o.WrapTitle and h or 40),
@@ -81,7 +81,22 @@ return function(context)
                 TextWrapped = o.WrapTitle == true,
             })
             local tipEntry = attachTip(label, TC(o.Title or o.Name or ""))
-            attachBadge(label, badge, 0, 20)
+            if not o.Card then
+                attachBadge(label, badge, inset, 20)
+                if badge then
+                    local changed = badge:GetPropertyChangedSignal("Size"):Connect(function()
+                        label.Size = UDim2.new(
+                            1,
+                            -(inset + rpad + badge.Size.X.Offset + 6),
+                            0,
+                            d and 28 or o.WrapTitle and h or 40
+                        )
+                    end)
+                    f.Destroying:Connect(function()
+                        changed:Disconnect()
+                    end)
+                end
+            end
             local searchEntry = index(o.Title or o.Name, o.Description, f, o.TitleKey and (o.Flag or o.TitleKey))
             local setVisible = bindVisibility(f, o.VisibleWhen, searchEntry)
             context.bindOption(f, o, "Title", function(title)
@@ -120,7 +135,8 @@ return function(context)
                     end
                 end,
                 searchEntry,
-                setVisible
+                setVisible,
+                badge
         end
 
         local function right(f, w, ht, props)

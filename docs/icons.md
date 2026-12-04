@@ -1,6 +1,6 @@
 # Iconos desde API 4
 
-NextUI `1.3.5-valhalla.24` utiliza un catálogo mínimo de 42 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
+NextUI `1.3.5-valhalla.25` utiliza un catálogo mínimo de 45 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
 
 `NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.
 
@@ -45,3 +45,7 @@ Slice y shield se incorporan por selección explícita del consumidor para los d
 La release .23 comparte la insignia de las tarjetas y conserva el catálogo de 42 recursos; no añade ni elimina iconos.
 
 La release .24 mantiene los 42 recursos y los iconos de 16 píxeles; cambia exclusivamente la tipografía y alineación del contenido de ToggleCard.
+
+## Ampliación mínima en .25
+
+Se incorporan crown, package y refresh para progreso, inventario y reconexión. El catálogo contiene 45 iconos verificados del mismo commit Tabler y renderer fijados. Se conservan tamaños nativos y paletas.
