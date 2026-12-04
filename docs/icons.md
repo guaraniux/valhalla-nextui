@@ -1,6 +1,6 @@
 # Iconos desde API 4
 
-NextUI `1.3.5-valhalla.23` utiliza un catálogo mínimo de 42 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
+NextUI `1.3.5-valhalla.24` utiliza un catálogo mínimo de 42 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
 
 `NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.
 
@@ -43,3 +43,5 @@ Se eliminan SVG, PNG y nombres de gauge y chart-line porque ninguna fuente de bi
 Slice y shield se incorporan por selección explícita del consumidor para los dos interruptores. Sus SVG outline usan el commit fijado 61253b1946364dd4bb187b423eb43ff5b52ed8fd y se renderizan mediante resvg 2.6.2 como PNG blancos transparentes de 48×48. Los hashes se registran en el manifiesto. Los controles presentan estos iconos a 16 píxeles. Crosshair se retira con sus SVG y PNG al quedar sin consumidores; no se añade un alias. El catálogo contiene 42 recursos y las etiquetas anteriores conservan sus catálogos inmutables.
 
 La release .23 comparte la insignia de las tarjetas y conserva el catálogo de 42 recursos; no añade ni elimina iconos.
+
+La release .24 mantiene los 42 recursos y los iconos de 16 píxeles; cambia exclusivamente la tipografía y alineación del contenido de ToggleCard.

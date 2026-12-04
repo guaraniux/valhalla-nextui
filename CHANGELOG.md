@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.24
+
+- ToggleCard deja de forzar títulos a 11 píxeles y hereda los 13 píxeles y la fuente del Toggle nativo.
+- Título, insignia y switch comparten el centro vertical. El switch queda a la derecha con margen de 10 píxeles y el texto reserva su ancho.
+- Se conservan superficie InfoCard, altura adaptable, dos columnas, API 4, flags, catálogo de 42 iconos y estilos de las estadísticas.
+
 ## 1.3.5-valhalla.23
 
 - Cards=true en AddToggleRow presenta cada control con el mismo formato visual de InfoGrid.

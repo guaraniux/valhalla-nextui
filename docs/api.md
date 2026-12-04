@@ -155,3 +155,7 @@ La release v1.3.5-valhalla.22 corresponde al commit f088ecfa4ecc0714df9114528a7d
 ## Tarjetas de interruptores en .23
 
 AddToggleRow({ Cards = true, VisibleWhen, Items }) conserva la API de .22 y presenta cada columna con el mismo formato de InfoGrid. La insignia tiene 32×32 píxeles y su icono 16; el título usa 11 y el switch nativo ocupa el área del valor, debajo del título. Las columnas mantienen separación de 8 píxeles y comparten el alto necesario para el texto, desde 58 píxeles. Cards omitido conserva la fila simple. No se añaden etiquetas de estado ni flags nuevas.
+
+## Tipografía y centrado de las tarjetas en .24
+
+Cards=true hereda el título nativo de Toggle, con fuente del tema y tamaño de 13 píxeles. Se elimina la reducción a 11 de .23. Título, insignia y switch se alinean al centro vertical de la tarjeta. El switch queda a la derecha, a 10 píxeles del borde; el título reserva su ancho y un espacio adicional de 10 píxeles para evitar solapamiento. El alto se adapta a las líneas del título con un mínimo de 58 píxeles. La superficie InfoCard y el espaciado entre columnas permanecen iguales; no se modifica el tamaño de las etiquetas de estadísticas.

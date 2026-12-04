@@ -108,3 +108,7 @@ controls/ToggleRow administra únicamente columnas y visibilidad compartida. Cad
 ## Superficie compartida de tarjetas en .23
 
 Rendering/InfoCard crea exclusivamente la superficie y la insignia de icono. InfoGrid conserva sus datos y su distribución; ToggleRow usa esa misma superficie para las columnas cuando Cards=true. Toggle sigue administrando flags, callbacks y pulsaciones. Rendering/ToggleCard solo mide y distribuye título, icono e interruptor, y desconecta sus observadores al destruirse. Se conserva el formato visual de las estadísticas sin duplicar la lógica de los controles ni incorporar estados del juego a la biblioteca.
+
+## Alineación de controles en .24
+
+Rendering/ToggleCard conserva la tipografía recibida del encabezado nativo. Su única responsabilidad sigue siendo la medida y distribución de título, insignia y switch: mide el texto con el espacio real disponible, reserva el switch derecho y centra los tres elementos. InfoCard, InfoGrid y las políticas de la aplicación no cambian. Los estilos y controles ajenos a Cards=true conservan sus implementaciones.

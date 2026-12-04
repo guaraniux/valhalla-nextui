@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.23`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.24`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -63,7 +63,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.23/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.24/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -111,3 +111,5 @@ La release .22 incorpora AddToggleRow: compone interruptores nativos en columnas
 La release .23 añade Cards=true a AddToggleRow. InfoGrid y las columnas de controles comparten rendering/InfoCard para su superficie e insignia. El interruptor conserva su implementación nativa; rendering/ToggleCard distribuye título e interruptor dentro de ese formato. API 4, catálogo de 42 iconos y variante de fila simple se conservan.
 
 Referencia histórica de .22: https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@f088ecfa4ecc0714df9114528a7d05c8c80a6a98/dist/nextui.lua . La release vigente de las tarjetas es .23.
+
+La release .24 devuelve a los títulos de ToggleCard la fuente y el tamaño nativos de 13 píxeles. Título, insignia y switch quedan centrados verticalmente; el switch se ubica a la derecha y su espacio se reserva al medir el texto. Se mantienen las superficies de tarjeta, los valores de las opciones y los tamaños de las estadísticas.
