@@ -46,12 +46,6 @@
       "pngSha256": "41aa490102cec9bdc026163ec1a8cff6d6caacac7f198a1fa6e19635736bc361"
     },
     {
-      "name": "chart-line",
-      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/chart-line.svg",
-      "svgSha256": "91ae4d96cfc8926df2c715438bd539da2703dc158828336c227ce23e62ca7cb4",
-      "pngSha256": "da531f697c81fce015b6af43e528129e8f21eb5900dd38d8a1955a827822ab59"
-    },
-    {
       "name": "check",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/check.svg",
       "svgSha256": "e206067a7d570997b5b3a7d30ab287c0b15a492787649a8b96dff8fad2862fbe",
@@ -88,6 +82,12 @@
       "pngSha256": "53a28905cb883a83d22524697340bca760d812ea3c8db8960949d2f14ecc8369"
     },
     {
+      "name": "coins",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/coins.svg",
+      "svgSha256": "be086092d708837fdbb732e5a4341d082ed57dc246749ef6b163c8ca06f9f9d8",
+      "pngSha256": "ea38cebb9a5c44317bfebc60047c7585ab225d25782c82ea7e4343efc4897259"
+    },
+    {
       "name": "crosshair",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/crosshair.svg",
       "svgSha256": "0d6d7f566c8b9232899f54381a28283baf51145e22bad2e82262f9ec056436a6",
@@ -116,12 +116,6 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/fingerprint.svg",
       "svgSha256": "cd1ff19081e56af42bd183a98eec4ba68d7a7affbfc37775b10604824489a96b",
       "pngSha256": "906982dca0420c1610c36f3f8b3441a890d5e1341c57b4e06ad22c7559991d44"
-    },
-    {
-      "name": "gauge",
-      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/gauge.svg",
-      "svgSha256": "e7284d4e0f7e83f1b20ff31bd5254e4bd019ce89007e2b3c8f8b69358c9950e9",
-      "pngSha256": "63d04d3657a3fbd4622a999c1b4296a771744e3dbc93470481eeef14de0e1ac4"
     },
     {
       "name": "hash",
@@ -224,6 +218,18 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/star.svg",
       "svgSha256": "c0b4afc60d311585f7c79c2ffd68d58eb5c1e3a3cd6d626cdc7792c5d3bbb49b",
       "pngSha256": "a76c0b5223b1d807de67f699781fb842f056287791b5d98e40f4875615bf1bad"
+    },
+    {
+      "name": "time-duration-45",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/time-duration-45.svg",
+      "svgSha256": "5ca5400b1c84c3c6795672c9817d1169ae686b653769e1c3ce33e9ec2e6df0c8",
+      "pngSha256": "620fd0dd2ee1d68bfebd1b217b5f20ed498fd8233811030d0063259deae03760"
+    },
+    {
+      "name": "time-duration-60",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/time-duration-60.svg",
+      "svgSha256": "e9d0d060f988649e56c591d1b6fb9352a8b6823805e3a5716b72587cf3629d17",
+      "pngSha256": "ba5f3e273ca3eac4528c0459876e818dce4a2a359d7bcfee84d57fdd84e27a41"
     },
     {
       "name": "tractor",

@@ -1,6 +1,6 @@
 # Iconos desde API 4
 
-NextUI `1.3.5-valhalla.20` utiliza un catálogo mínimo de 40 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
+NextUI `1.3.5-valhalla.21` utiliza un catálogo mínimo de 41 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
 
 `NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.
 
@@ -10,7 +10,7 @@ NextUI `1.3.5-valhalla.20` utiliza un catálogo mínimo de 40 iconos Tabler outl
 
 Las notificaciones usan el mismo catálogo mediante un resolver de imágenes inyectado en NextNotify. Info, Success, Warning y Error utilizan info-circle, circle-check, alert-triangle y circle-x. Se retiraron sus glifos geométricos anteriores; colores, disposición y efectos del contenedor se mantienen. El logo remoto predeterminado de NextUI se retiró; la introducción admite el logo explícito de la aplicación y sparkles como alternativa.
 
-Las paletas y geometrías de controles se conservan. La referencia de composición `.14` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 40 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
+Las paletas y geometrías de controles se conservan. La referencia de composición `.14` continúa aprobada; no compara píxeles de iconos. `tests/Icons.luau` comprueba los 41 PNG, rutas, materialización diferida, reparación de caché, tipos de notificación, rechazo de nombres antiguos y falta de APIs. La comprobación visual en un ejecutor real sigue siendo necesaria.
 
 La escala visual distingue funciones: marcas compactas de 12 píxeles, ayudas y flechas secundarias de 14, acciones y secciones de 16 y navegación principal de 18. Desde `.13`, los datos de InfoGrid utilizan también 16 y las reservas de imagen 24; se retiran los tamaños desproporcionados de 20 y 32 de ese control. Los logotipos y las imágenes de contenido conservan sus medidas propias. La paleta y el grosor original de los SVG Tabler no cambian.
 
@@ -31,3 +31,9 @@ La release `.19` añade gauge y chart-line al catálogo mínimo, manteniendo los
 ## Tractor en .20
 
 El consumidor seleccionó [tractor](https://tabler.io/icons?icon=tractor) para reemplazar magnet. Se incorpora el SVG outline desde el commit fijado 61253b1946364dd4bb187b423eb43ff5b52ed8fd, con URL y hash en el manifiesto. Se regenera su PNG blanco de 48×48 mediante resvg 2.6.2. Los SVG y PNG de magnet se retiran del catálogo y del bundle; no queda un alias. El registro mantiene 40 nombres. Las medidas continúan definidas por el contexto: 18 en navegación y 16 en sección. Las etiquetas antiguas del CDN conservan su propio catálogo.
+
+## Iconos de estadísticas en .21
+
+Se añaden [coins](https://tabler.io/icons?icon=coins), [time-duration-45](https://tabler.io/icons?icon=time-duration-45) y [time-duration-60](https://tabler.io/icons?icon=time-duration-60), elegidos por el consumidor para total y tasas. Los SVG outline provienen del commit fijado 61253b1946364dd4bb187b423eb43ff5b52ed8fd; resvg 2.6.2 genera PNG blancos de 48×48. Los hashes de procedencia y render se registran en manifest.json. No cambian las medidas de presentación.
+
+Se eliminan SVG, PNG y nombres de gauge y chart-line porque ninguna fuente de biblioteca o aplicación los usa. Hash y device-gamepad-2 se conservan para Inicio. El catálogo suma 41 recursos y no mantiene alias de los nombres retirados. Las etiquetas anteriores permanecen inmutables. AddInfoGrid no cambia: el consumidor reúne seis campos en una sola cuadrícula y decide su orden.

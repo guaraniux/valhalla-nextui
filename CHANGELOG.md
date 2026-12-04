@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.21
+
+- Tres iconos Tabler solicitados: coins, time-duration-45 y time-duration-60. SVG fijados al commit existente y PNG blancos de 48×48 con hashes verificados.
+- Se retiran gauge y chart-line al quedar sin consumidores. Catálogo seleccionado de 41 recursos.
+- API 4, tamaños de presentación, controles y layout de InfoGrid conservan sus implementaciones. El orden de los campos pertenece al consumidor.
+
 ## 1.3.5-valhalla.20
 
 - El catálogo seleccionado sustituye magnet por tractor, elegido desde Tabler Icons. Se conservan 40 recursos y no se mantiene un alias del icono retirado.

@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.20`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.21`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -63,7 +63,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.20/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.21/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
@@ -103,3 +103,5 @@ Desde `.18`, el catálogo incluye 38 iconos Tabler verificados. Se añaden magne
 Desde `.19`, `AddInfoGrid({ ShowImage = false, Fields = ... })` presenta únicamente tarjetas. No reserva ni carga una imagen. Un campo ocupa todo el ancho y varios campos utilizan dos columnas desde 308 píxeles disponibles; debajo se adapta a una. Se mantienen 16 píxeles para iconos de datos, localización y estilos nativos. La opción omitida conserva la composición con imagen. El catálogo mínimo añade gauge y chart-line, para un total de 40 iconos fijados.
 
 Desde `.20`, el catálogo versionado utiliza tractor en lugar de magnet. Se retiran los dos recursos del imán y se incorpora únicamente el tractor de Tabler al mismo commit fijado. El total continúa en 40 iconos. Los consumidores de `.20` utilizan el nombre tractor; la API de resolución y los tamaños de presentación no cambian.
+
+La release .21 añade coins, time-duration-45 y time-duration-60 para las estadísticas del consumidor y retira gauge y chart-line sin uso. El catálogo contiene 41 recursos. AddInfoGrid conserva su implementación y distribuye los campos según el orden declarado por la aplicación.
