@@ -63,7 +63,7 @@ Las pruebas inician el bundle real con servicios simulados y comprueban contrato
 ## CDN versionado
 
 ```text
-https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@v1.3.5-valhalla.22/dist/nextui.lua
+https://cdn.jsdelivr.net/gh/guaraniux/valhalla-nextui@f088ecfa4ecc0714df9114528a7d05c8c80a6a98/dist/nextui.lua
 ```
 
 Cada cambio publicado usa una etiqueta nueva. La aplicación fija la URL y valida `ApiVersion` antes de crear la interfaz. La biblioteca no descarga código remoto: incluye NextNotify e iconos; solo descarga imágenes externas cuando se solicitan.
