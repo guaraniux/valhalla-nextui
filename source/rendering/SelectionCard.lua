@@ -2,7 +2,8 @@
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset)
+    trailingInset = trailingInset or (caption and 32 or 10)
     local root = InfoCard.create(context, parent, "SelectionCard")
     root.Size = UDim2.fromScale(1, 1)
     local border = root:FindFirstChildOfClass("UIStroke")
@@ -31,7 +32,7 @@ function Card.create(context, parent, placeholderIcon, caption)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
         Position = UDim2.fromOffset(68, 0),
-        Size = UDim2.new(1, caption and -100 or -78, 1, 0),
+        Size = UDim2.new(1, -68 - trailingInset, 1, 0),
         TextSize = 13,
         TextWrapped = true,
         RichText = false,
@@ -44,8 +45,8 @@ function Card.create(context, parent, placeholderIcon, caption)
     end
     local self = { Gui = root, Label = label, Border = border }
     function self:Layout()
-        local width = math.max(1, root.AbsoluteSize.X - (caption and 100 or 78))
-        local height = root.AbsoluteSize.Y
+        local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 68 - trailingInset)
+        local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
         local valueHeight = InfoCard.measure(context, label, width)
         if caption then
             InfoCard.placeText(

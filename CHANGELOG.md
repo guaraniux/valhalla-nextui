@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.30
+
+- Añade AddChoiceCards y AddPriorityList con tarjetas compartidas, selección por ID, prioridades, exclusiones, perfil y textos reactivos.
+- Los callbacks de estas listas no se ejecutan al aplicar perfiles; sus flags sí se actualizan. SetItems conserva las preferencias y los IDs guardados.
+- Centraliza ScrollGeometry: contenido a 20 px a izquierda/derecha y barra a 3 px del borde derecho, igual a las páginas principales. La galería desplaza una superficie de ancho completo y conserva columnas enteras.
+- Conserva selector tradicional, API 4, 45 iconos y tokens de apariencia. Pasan 18 suites de biblioteca.
+
 ## 1.3.5-valhalla.29
 
 - Ajusta la distancia entre tarjetas de galería y scroll al ancho/desplazamiento real del thumb nativo.

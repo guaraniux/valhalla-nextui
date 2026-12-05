@@ -102,14 +102,15 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         end
     end
     assert(scrollbar)
-    local right = math.max(
-        first.AbsolutePosition.X + first.AbsoluteSize.X,
-        secondCard.AbsolutePosition.X + secondCard.AbsoluteSize.X
-    )
     local scale = first.AbsoluteSize.X / first.Size.X.Offset
     assert(
-        math.abs(scrollbar.thumb.AbsolutePosition.X - right - scale) < 0.01,
-        "Cards must leave one logical pixel before the native scroll thumb"
+        math.abs(first.AbsolutePosition.X - p.AbsolutePosition.X - 20 * scale) < 0.01,
+        "Gallery content must use the same 20px inset as main pages"
+    )
+    local thumbRight = scrollbar.thumb.AbsolutePosition.X + scrollbar.thumb.AbsoluteSize.X
+    assert(
+        math.abs(p.AbsolutePosition.X + p.AbsoluteSize.X - thumbRight - 3 * scale) < 0.01,
+        "Gallery thumb must use the same 3px edge inset as main pages"
     )
     assert(first.Position.X.Offset >= 1 and first.Position.Y.Offset >= 1, "Gallery strokes need space inside the clip")
     assert(
@@ -128,7 +129,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     search.Text = "three"
     search:GetPropertyChangedSignal("Text"):Fire()
     assert(not item(p, "First box").Visible and item(p, "Third box").Visible)
-    assert(item(p, "Third box").Position.X.Offset == 1 and item(p, "Third box").Position.Y.Offset == 1)
+    assert(item(p, "Third box").Position.X.Offset == 20 and item(p, "Third box").Position.Y.Offset == 1)
     choices:SetLocked(true)
     flush()
     control.MouseButton1Click:Fire()
@@ -157,7 +158,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     window._main.Size = environment.UDim2.fromOffset(320, 360)
     p = popup()
     assert(
-        item(p, "First box").Position.X.Offset == 1 and item(p, "Caja dos").Position.X.Offset == 1,
+        item(p, "First box").Position.X.Offset == 20 and item(p, "Caja dos").Position.X.Offset == 20,
         "A narrow popup must use a single column"
     )
     assert(p.AbsolutePosition.Y + p.AbsoluteSize.Y <= window._main.AbsolutePosition.Y + window._main.AbsoluteSize.Y + 1)

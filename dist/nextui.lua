@@ -2681,6 +2681,7 @@ end
 
 __modules["controls.Dropdown"] = function(require)
 -- Propósito: Construye el control Dropdown.
+local Geometry = require("rendering.ScrollGeometry")
 local SelectionCard = require("rendering.SelectionCard")
 return function(context)
     local NextUI = context.NextUI
@@ -2749,7 +2750,7 @@ return function(context)
         end
         local popup, open = nil, false
         local ROW, MAXV = 28, 6
-        local padding, searchSpace = cards and 8 or 6, cards and 36 or 32
+        local padding, searchSpace = cards and Geometry.left or 6, cards and 36 or 32
 
         local function useSearch()
             if o.Search ~= nil then
@@ -2762,7 +2763,8 @@ return function(context)
         end
         local function popHeight(n, withSearch, width)
             if cards then
-                return padding * 2
+                return Geometry.top
+                    + Geometry.bottom
                     + (withSearch and searchSpace or 0)
                     + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80
                     - 8
@@ -2936,8 +2938,8 @@ return function(context)
             local searchBox
             if withSearch then
                 local sbox = New("Frame", {
-                    Position = UDim2.fromOffset(padding, padding),
-                    Size = UDim2.new(1, -padding * 2, 0, 28),
+                    Position = UDim2.fromOffset(padding, cards and Geometry.top or padding),
+                    Size = UDim2.new(1, cards and 0 or -padding * 2, 0, 28),
                     BackgroundColor3 = "$Element",
                     Parent = group,
                 }, { Corner(4), Stroke("Border", 0.3) })
@@ -2967,17 +2969,17 @@ return function(context)
                     Parent = sbox,
                 })
             end
-            local listY = padding + (withSearch and searchSpace or 0)
+            local listY = (cards and Geometry.top or padding) + (withSearch and searchSpace or 0)
             local list = New("ScrollingFrame", {
-                Position = UDim2.fromOffset(padding, listY),
-                Size = UDim2.new(1, -padding * 2, 0, popH - listY - padding),
+                Position = UDim2.fromOffset(cards and 0 or padding, listY),
+                Size = UDim2.new(1, cards and 0 or -padding * 2, 0, popH - listY - padding),
                 BackgroundTransparency = 1,
                 BorderSizePixel = 0,
                 AutomaticCanvasSize = cards and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
                 CanvasSize = UDim2.new(),
                 Parent = group,
             }, cards and {} or { List(2), Pad(0, 0, 8, 0) })
-            local scrollbar = Scroller(list)
+            Scroller(list)
 
             local newItems, order = {}, {}
             for idx, v in ipairs(values) do
@@ -3052,9 +3054,6 @@ return function(context)
                 q = q:lower():match("^%s*(.-)%s*$")
                 local n = 0
                 local cols = columns(popW)
-                local gutter = scrollbar.thumb.Size.X.Offset - scrollbar.thumb.Position.X.Offset + 2
-                local contentWidth = math.floor(popW - padding * 2 - gutter)
-                local columnWidth = math.floor((contentWidth - (cols - 1) * 8) / cols)
                 for _, it in ipairs(order) do
                     local show = q == ""
                         or display(it.value):lower():find(q, 1, true) ~= nil
@@ -3062,12 +3061,9 @@ return function(context)
                     it.btn.Visible = show
                     if show then
                         if cards then
-                            local column = n % cols
-                            local w = column == cols - 1 and contentWidth - (cols - 1) * (columnWidth + 8)
-                                or columnWidth
-                            it.btn.Size = UDim2.fromOffset(w, 72)
-                            it.btn.Position =
-                                UDim2.fromOffset(1 + column * (columnWidth + 8), 1 + math.floor(n / cols) * 80)
+                            local x, width = Geometry.cell(popW, n + 1, cols, Geometry.left, Geometry.right)
+                            it.btn.Size = UDim2.fromOffset(width, 72)
+                            it.btn.Position = UDim2.fromOffset(x, 1 + math.floor(n / cols) * 80)
                             it.card:Layout()
                         end
                         n = n + 1
@@ -3085,7 +3081,7 @@ return function(context)
                     )
                 end
                 Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
-                Tween(list, { Size = UDim2.new(1, -padding * 2, 0, newH - listY - padding) }, 0.12)
+                Tween(list, { Size = UDim2.new(1, cards and 0 or -padding * 2, 0, newH - listY - padding) }, 0.12)
             end
             if cards then
                 applyFilter("")
@@ -3629,6 +3625,7 @@ return function(context)
         require("controls.Progress")(container)
         require("controls.Image")(container)
         require("controls.InfoGrid")(container)
+        require("controls.SelectionList")(container)
         require("controls.Tabs")(container)
         require("controls.ConfigManager")(container)
         for name, constructor in pairs(self) do
@@ -4610,6 +4607,7 @@ end
 
 __modules["controls.Primitives"] = function(require)
 -- Propósito: Provee controles básicos, bloqueo y desplazamiento.
+local Geometry = require("rendering.ScrollGeometry")
 return function(context)
     local UIS = context.UIS
     local RunService = context.RunService
@@ -4697,8 +4695,8 @@ return function(context)
         })
         local thumb = New("TextButton", {
             AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -3, 0, 0),
-            Size = UDim2.new(0, 4, 0.2, 0),
+            Position = UDim2.new(1, -Geometry.thumbInset, 0, 0),
+            Size = UDim2.new(0, Geometry.thumbWidth, 0.2, 0),
             BackgroundColor3 = "$Accent",
             BackgroundTransparency = 1,
             Text = "",
@@ -4735,8 +4733,8 @@ return function(context)
             end
             local ratio = math.clamp(win / canvas, 0.08, 1)
             local frac = math.clamp(sf.CanvasPosition.Y / (canvas - win), 0, 1)
-            thumb.Size = UDim2.new(0, 4, ratio, 0)
-            thumb.Position = UDim2.new(1, -3, frac * (1 - ratio), 0)
+            thumb.Size = UDim2.new(0, Geometry.thumbWidth, ratio, 0)
+            thumb.Position = UDim2.new(1, -Geometry.thumbInset, frac * (1 - ratio), 0)
             local shown = s.hover or s.drag or s.thumbHover or (os.clock() - s.last) < 0.9
             local target = 1
             if shown then
@@ -5242,6 +5240,251 @@ return function(context)
         apply(defLo, defHi, true)
         lockable(f, o, obj)
         return obj
+    end
+end
+end
+
+__modules["controls.SelectionList"] = function(require)
+-- Propósito: Ofrece selección visual y prioridades editables sin conocer políticas de la aplicación.
+local SelectionCard = require("rendering.SelectionCard")
+local InfoCard = require("rendering.InfoCard")
+local Geometry = require("rendering.ScrollGeometry")
+return function(context)
+    local ui, New = context.NextUI, context.New
+    local function create(options, priority)
+        local root = New("Frame", {
+            Name = priority and "PriorityList" or "ChoiceCards",
+            Size = UDim2.new(1, 0, 0, 0),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            Parent = context.getParent(),
+        })
+        local items, byId, rows = {}, {}, {}
+        local selected, preferences = "", { order = {}, excluded = {} }
+        local object, alive, busy = { Gui = root }, true, false
+        local function normalize(value)
+            value = type(value) == "table" and value or {}
+            local result, known = { order = {}, excluded = {} }, {}
+            for _, id in ipairs(type(value.order) == "table" and value.order or {}) do
+                if type(id) == "string" and not known[id] then
+                    table.insert(result.order, id)
+                    known[id] = true
+                end
+            end
+            for _, item in ipairs(items) do
+                if not known[item.Id] then
+                    table.insert(result.order, item.Id)
+                    known[item.Id] = true
+                end
+            end
+            for id, excluded in pairs(type(value.excluded) == "table" and value.excluded or {}) do
+                if type(id) == "string" and excluded == true then
+                    result.excluded[id] = true
+                end
+            end
+            return result
+        end
+        function object:Get()
+            return priority and { order = table.clone(preferences.order), excluded = table.clone(preferences.excluded) }
+                or selected
+        end
+        local function fire(silent)
+            if options.Flag then
+                ui:SetFlag(options.Flag, object:Get())
+            end
+            if not silent and not ui._applyingConfig then
+                context.safe(options.Callback, object:Get())
+            end
+        end
+        local function layout()
+            if not alive or busy then
+                return
+            end
+            busy = true
+            local order = priority and preferences.order or {}
+            if not priority then
+                for _, item in ipairs(items) do
+                    table.insert(order, item.Id)
+                end
+            end
+            local count = 0
+            for _, id in ipairs(order) do
+                if byId[id] then
+                    count += 1
+                end
+            end
+            local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
+            local columns = priority and 1 or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
+            local index = 0
+            for _, id in ipairs(order) do
+                local item, record = byId[id], rows[id]
+                if item and record then
+                    index += 1
+                    local excluded = preferences.excluded[id] == true
+                    record.card.Label.Text = ui:ResolveText(context.optionText(item, "Title", id))
+                    record.caption.Text = priority
+                            and (excluded and ui:Localize("excluded", "Excluded") or tostring(index))
+                        or ui:ResolveText(context.optionText(item, "Details", ""))
+                    record.card.Label.TextColor3 = excluded and priority and context.T.Sub or context.T.Text
+                    record.card:SetImage(item.Image)
+                    record.card:SetSelected(not priority and selected == id)
+                    if record.mark then
+                        record.mark.ImageTransparency = excluded and 1 or 0
+                    end
+                    local x, cellWidth = Geometry.cell(width, index, columns)
+                    if not priority and index == count and (count - 1) % columns == 0 then
+                        cellWidth = width
+                    end
+                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * 88)
+                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, 80)
+                    record.card:Layout()
+                end
+            end
+            root.Size = UDim2.new(1, 0, 0, math.max(0, math.ceil(count / columns) * 88 - 8))
+            root.Visible = count > 0
+            busy = false
+        end
+        function object:Set(value, silent)
+            if not alive then
+                return false
+            end
+            if priority then
+                preferences = normalize(value)
+            else
+                selected = type(value) == "string" and value or ""
+            end
+            layout()
+            fire(silent)
+        end
+        local function button(record, id, name, offset, icon, callback)
+            local control = New("TextButton", {
+                Name = name,
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -offset, 0.5, 0),
+                Size = UDim2.fromOffset(26, 26),
+                BackgroundColor3 = "$Hover",
+                Text = "",
+                AutoButtonColor = false,
+                Parent = record.card.Gui,
+            }, { context.Corner(4) })
+            local mark = context.Icon(
+                control,
+                icon,
+                14,
+                "Sub",
+                { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
+            )
+            if name == "MoveUp" then
+                mark.Rotation = 180
+            end
+            control.MouseButton1Click:Connect(function()
+                if not object:IsLocked() and byId[id] then
+                    callback()
+                end
+            end)
+            return mark
+        end
+        function object:SetItems(value)
+            if not alive then
+                return false
+            end
+            local nextItems, nextById = {}, {}
+            for _, item in ipairs(value or {}) do
+                assert(
+                    type(item.Id) == "string" and item.Id ~= "" and not nextById[item.Id],
+                    "Selection lists require unique IDs"
+                )
+                table.insert(nextItems, item)
+                nextById[item.Id] = item
+                local id = item.Id
+                if not rows[id] then
+                    local caption = InfoCard.caption(context, root, "", "SelectionDetails")
+                    local record = {
+                        caption = caption,
+                        card = SelectionCard.create(
+                            context,
+                            root,
+                            options.PlaceholderIcon,
+                            caption,
+                            priority and 112 or 10
+                        ),
+                    }
+                    rows[id] = record
+                    if priority then
+                        local function move(delta)
+                            local nextValue = object:Get()
+                            local index = table.find(nextValue.order, id)
+                            if index and index + delta >= 1 and index + delta <= #nextValue.order then
+                                table.remove(nextValue.order, index)
+                                table.insert(nextValue.order, index + delta, id)
+                                object:Set(nextValue)
+                            end
+                        end
+                        button(record, id, "MoveUp", 74, "chevron-down", function()
+                            move(-1)
+                        end)
+                        button(record, id, "MoveDown", 42, "chevron-down", function()
+                            move(1)
+                        end)
+                        record.mark = button(record, id, "Include", 10, "check", function()
+                            local nextValue = object:Get()
+                            nextValue.excluded[id] = not nextValue.excluded[id] or nil
+                            object:Set(nextValue)
+                        end)
+                    else
+                        local select = New("TextButton", {
+                            Name = "Select",
+                            Size = UDim2.fromScale(1, 1),
+                            BackgroundTransparency = 1,
+                            Text = "",
+                            AutoButtonColor = false,
+                            Parent = record.card.Gui,
+                        })
+                        select.MouseButton1Click:Connect(function()
+                            if not object:IsLocked() and byId[id] and not byId[id].Locked then
+                                object:Set(id)
+                            end
+                        end)
+                    end
+                end
+            end
+            for id, record in pairs(rows) do
+                if not nextById[id] then
+                    record.card.Gui:Destroy()
+                    rows[id] = nil
+                end
+            end
+            items, byId = nextItems, nextById
+            if priority then
+                local previous = table.concat(preferences.order, "\0")
+                preferences = normalize(preferences)
+                if previous ~= table.concat(preferences.order, "\0") then
+                    fire(true)
+                end
+            end
+            layout()
+        end
+        context.lockable(root, options, object)
+        object:SetItems(options.Items)
+        context.register(options.Flag, object, options.Default)
+        object:Set(options.Default, true)
+        local resize = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+        root.Destroying:Connect(function()
+            alive = false
+            resize:Disconnect()
+        end)
+        ui:BindLocalization(root, layout)
+        ui:_AddPaint(layout, root)
+        function object:Destroy()
+            root:Destroy()
+        end
+        return object
+    end
+    function context.self:AddChoiceCards(options)
+        return create(options, false)
+    end
+    function context.self:AddPriorityList(options)
+        return create(options, true)
     end
 end
 end
@@ -6401,7 +6644,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.29", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.30", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -6603,6 +6846,7 @@ end
 __modules["locales.en"] = function(require)
 -- Propósito: Contiene los textos nativos de la biblioteca.
 return {
+    excluded = "Excluded",
     mainTab = "Main",
     iconUnavailable = "Could not load icon {name}: {details}",
     keybindListTitle = "Keybinds",
@@ -6695,6 +6939,7 @@ end
 __modules["locales.es"] = function(require)
 -- Propósito: Contiene los textos nativos de la biblioteca.
 return {
+    excluded = "Excluido",
     mainTab = "Principal",
     iconUnavailable = "No se pudo cargar el icono {name}: {details}",
     keybindListTitle = "Atajos de teclado",
@@ -9780,12 +10025,27 @@ return function(context)
 end
 end
 
+__modules["rendering.ScrollGeometry"] = function(require)
+-- Propósito: Comparte las medidas de contenido y desplazamiento de páginas y galerías.
+local Geometry = { left = 20, right = 20, top = 18, bottom = 20, pageGap = 14, gap = 8, thumbWidth = 4, thumbInset = 3 }
+function Geometry.cell(width, index, columns, left, right)
+    left, right = left or 0, right or 0
+    local available = math.floor(width - left - right)
+    local base = math.floor((available - (columns - 1) * Geometry.gap) / columns)
+    local column = (index - 1) % columns
+    local size = column == columns - 1 and available - (columns - 1) * (base + Geometry.gap) or base
+    return left + column * (base + Geometry.gap), math.max(1, size)
+end
+return Geometry
+end
+
 __modules["rendering.SelectionCard"] = function(require)
 -- Propósito: Presenta una miniatura, etiqueta y borde de selección reutilizando superficies y carga nativas.
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset)
+    trailingInset = trailingInset or (caption and 32 or 10)
     local root = InfoCard.create(context, parent, "SelectionCard")
     root.Size = UDim2.fromScale(1, 1)
     local border = root:FindFirstChildOfClass("UIStroke")
@@ -9814,7 +10074,7 @@ function Card.create(context, parent, placeholderIcon, caption)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
         Position = UDim2.fromOffset(68, 0),
-        Size = UDim2.new(1, caption and -100 or -78, 1, 0),
+        Size = UDim2.new(1, -68 - trailingInset, 1, 0),
         TextSize = 13,
         TextWrapped = true,
         RichText = false,
@@ -9827,8 +10087,8 @@ function Card.create(context, parent, placeholderIcon, caption)
     end
     local self = { Gui = root, Label = label, Border = border }
     function self:Layout()
-        local width = math.max(1, root.AbsoluteSize.X - (caption and 100 or 78))
-        local height = root.AbsoluteSize.Y
+        local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 68 - trailingInset)
+        local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
         local valueHeight = InfoCard.measure(context, label, width)
         if caption then
             InfoCard.placeText(
@@ -12598,6 +12858,7 @@ end
 
 __modules["windows.navigation.Tabs"] = function(require)
 -- Propósito: Construye pestañas y subpestañas y delega las secciones.
+local Geometry = require("rendering.ScrollGeometry")
 return function(context)
     local NextUI = context.NextUI
     local TC = context.TC
@@ -12723,7 +12984,7 @@ return function(context)
                 AutomaticCanvasSize = Enum.AutomaticSize.Y,
                 CanvasSize = UDim2.new(),
                 Parent = content,
-            }, { List(14), Pad(20, 18, 20, 20) })
+            }, { List(Geometry.pageGap), Pad(Geometry.left, Geometry.top, Geometry.right, Geometry.bottom) })
             tab._page = page
             tab._setPage = function(v)
                 page.Visible = v

@@ -126,3 +126,8 @@ InfoCard posee caption, measure y placeText, reutilizados por InfoGrid y ToggleC
 controls/Dropdown mantiene la selección por ID, flags, etiquetas localizadas, búsqueda, apertura, bloqueo y ciclo de vida del selector tradicional y Style="Cards". rendering/SelectionCard se limita a miniatura, etiqueta y borde, reutilizando rendering/InfoCard y assets/ImageFallback. Las imágenes llegan por ValueImages/SetValueImages; datos y decisiones de dominio pertenecen al consumidor. Los popups se destruyen con su propietario y los clics de popups cerrados se ignoran. No se añade lógica específica de inventarios o juegos a la biblioteca.
 
 En `.28`, Dropdown reserva margen para el trazo de la galería y permite el trazo exterior de la fila visual. SelectionCard mide y centra sus textos mediante InfoCard.placeText, cuyo desplazamiento opcional mantiene intacto el valor 52 de los demás consumidores. El renderer conserva diez de margen y separación interna; los observadores de tamaño se liberan con la tarjeta. No se modifica la paleta global.
+
+
+## Listas y geometría en .30
+
+controls/SelectionList compone AddChoiceCards y AddPriorityList sobre rendering/SelectionCard e InfoCard. Los datos, imágenes e IDs son explícitos; el consumidor decide políticas y efectos. La carga de imágenes continúa en ImageFallback. Las listas administran elección, orden, exclusión y flags, localización y limpieza. rendering/ScrollGeometry comparte las medidas de página y galería con Dropdown, Primitives y navegación/Tabs: contenido horizontal 20 px y scroll a 3 px del borde. No hay lectores de MM2 ni control de personajes en la biblioteca.

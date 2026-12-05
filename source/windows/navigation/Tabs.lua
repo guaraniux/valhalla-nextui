@@ -1,4 +1,5 @@
 -- Propósito: Construye pestañas y subpestañas y delega las secciones.
+local Geometry = require("rendering.ScrollGeometry")
 return function(context)
     local NextUI = context.NextUI
     local TC = context.TC
@@ -124,7 +125,7 @@ return function(context)
                 AutomaticCanvasSize = Enum.AutomaticSize.Y,
                 CanvasSize = UDim2.new(),
                 Parent = content,
-            }, { List(14), Pad(20, 18, 20, 20) })
+            }, { List(Geometry.pageGap), Pad(Geometry.left, Geometry.top, Geometry.right, Geometry.bottom) })
             tab._page = page
             tab._setPage = function(v)
                 page.Visible = v

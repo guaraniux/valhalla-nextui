@@ -1,4 +1,5 @@
 -- Propósito: Construye el control Dropdown.
+local Geometry = require("rendering.ScrollGeometry")
 local SelectionCard = require("rendering.SelectionCard")
 return function(context)
     local NextUI = context.NextUI
@@ -67,7 +68,7 @@ return function(context)
         end
         local popup, open = nil, false
         local ROW, MAXV = 28, 6
-        local padding, searchSpace = cards and 8 or 6, cards and 36 or 32
+        local padding, searchSpace = cards and Geometry.left or 6, cards and 36 or 32
 
         local function useSearch()
             if o.Search ~= nil then
@@ -80,7 +81,8 @@ return function(context)
         end
         local function popHeight(n, withSearch, width)
             if cards then
-                return padding * 2
+                return Geometry.top
+                    + Geometry.bottom
                     + (withSearch and searchSpace or 0)
                     + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80
                     - 8
@@ -254,8 +256,8 @@ return function(context)
             local searchBox
             if withSearch then
                 local sbox = New("Frame", {
-                    Position = UDim2.fromOffset(padding, padding),
-                    Size = UDim2.new(1, -padding * 2, 0, 28),
+                    Position = UDim2.fromOffset(padding, cards and Geometry.top or padding),
+                    Size = UDim2.new(1, cards and 0 or -padding * 2, 0, 28),
                     BackgroundColor3 = "$Element",
                     Parent = group,
                 }, { Corner(4), Stroke("Border", 0.3) })
@@ -285,17 +287,17 @@ return function(context)
                     Parent = sbox,
                 })
             end
-            local listY = padding + (withSearch and searchSpace or 0)
+            local listY = (cards and Geometry.top or padding) + (withSearch and searchSpace or 0)
             local list = New("ScrollingFrame", {
-                Position = UDim2.fromOffset(padding, listY),
-                Size = UDim2.new(1, -padding * 2, 0, popH - listY - padding),
+                Position = UDim2.fromOffset(cards and 0 or padding, listY),
+                Size = UDim2.new(1, cards and 0 or -padding * 2, 0, popH - listY - padding),
                 BackgroundTransparency = 1,
                 BorderSizePixel = 0,
                 AutomaticCanvasSize = cards and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
                 CanvasSize = UDim2.new(),
                 Parent = group,
             }, cards and {} or { List(2), Pad(0, 0, 8, 0) })
-            local scrollbar = Scroller(list)
+            Scroller(list)
 
             local newItems, order = {}, {}
             for idx, v in ipairs(values) do
@@ -370,9 +372,6 @@ return function(context)
                 q = q:lower():match("^%s*(.-)%s*$")
                 local n = 0
                 local cols = columns(popW)
-                local gutter = scrollbar.thumb.Size.X.Offset - scrollbar.thumb.Position.X.Offset + 2
-                local contentWidth = math.floor(popW - padding * 2 - gutter)
-                local columnWidth = math.floor((contentWidth - (cols - 1) * 8) / cols)
                 for _, it in ipairs(order) do
                     local show = q == ""
                         or display(it.value):lower():find(q, 1, true) ~= nil
@@ -380,12 +379,9 @@ return function(context)
                     it.btn.Visible = show
                     if show then
                         if cards then
-                            local column = n % cols
-                            local w = column == cols - 1 and contentWidth - (cols - 1) * (columnWidth + 8)
-                                or columnWidth
-                            it.btn.Size = UDim2.fromOffset(w, 72)
-                            it.btn.Position =
-                                UDim2.fromOffset(1 + column * (columnWidth + 8), 1 + math.floor(n / cols) * 80)
+                            local x, width = Geometry.cell(popW, n + 1, cols, Geometry.left, Geometry.right)
+                            it.btn.Size = UDim2.fromOffset(width, 72)
+                            it.btn.Position = UDim2.fromOffset(x, 1 + math.floor(n / cols) * 80)
                             it.card:Layout()
                         end
                         n = n + 1
@@ -403,7 +399,7 @@ return function(context)
                     )
                 end
                 Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
-                Tween(list, { Size = UDim2.new(1, -padding * 2, 0, newH - listY - padding) }, 0.12)
+                Tween(list, { Size = UDim2.new(1, cards and 0 or -padding * 2, 0, newH - listY - padding) }, 0.12)
             end
             if cards then
                 applyFilter("")

@@ -173,3 +173,8 @@ AddToggleRow({ Cards = true, Items = { { CaptionKey = "app.role", TitleKey = "ap
 AddDropdown admite Style="Cards" para selección única, ValueImages={[id]=fuente} y PlaceholderIcon. Conserva Values, ValueLabels, Flag, Default, Search, Set/Get/Refresh/SetValueLabels, SetLocked e IsLocked. SetValueImages actualiza fuentes y cierra una galería abierta. Gui identifica el control propietario en ambas variantes. El estilo de tarjetas no admite Multi=true. El contrato completo está en [dropdown-cards.md](dropdown-cards.md). La biblioteca no obtiene imágenes, precios ni reglas del juego por su cuenta. API 4 se mantiene.
 
 En `.28`, Style="Cards" conserva el trazo completo y los márgenes compartidos de tarjetas. No cambia la API pública ni el estilo tradicional; los detalles de geometría están en dropdown-cards.md.
+
+
+## Listas de selección en .30
+
+AddChoiceCards({Items, Flag, Default, Callback, PlaceholderIcon}) selecciona un ID. AddPriorityList admite las mismas opciones y conserva {order={id,...}, excluded={[id]=true}}. Items usa Id único, Title/TitleKey/TitleValues, Image y Details/DetailsKey/DetailsValues; ChoiceCards también respeta Locked por elemento. SetItems actualiza metadatos sin borrar preferencias. Set/Get, SetLocked/IsLocked, Gui y Destroy siguen el contrato nativo. Aplicar perfiles actualiza flags sin ejecutar estos callbacks; Set(value,true) también es silencioso. Los controles desconocen juegos, votación o compras. Consulta [selection-lists.md](selection-lists.md). API 4 se mantiene.

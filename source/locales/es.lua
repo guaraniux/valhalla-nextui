@@ -1,5 +1,6 @@
 -- Propósito: Contiene los textos nativos de la biblioteca.
 return {
+    excluded = "Excluido",
     mainTab = "Principal",
     iconUnavailable = "No se pudo cargar el icono {name}: {details}",
     keybindListTitle = "Atajos de teclado",

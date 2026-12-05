@@ -1,4 +1,5 @@
 -- Propósito: Provee controles básicos, bloqueo y desplazamiento.
+local Geometry = require("rendering.ScrollGeometry")
 return function(context)
     local UIS = context.UIS
     local RunService = context.RunService
@@ -86,8 +87,8 @@ return function(context)
         })
         local thumb = New("TextButton", {
             AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -3, 0, 0),
-            Size = UDim2.new(0, 4, 0.2, 0),
+            Position = UDim2.new(1, -Geometry.thumbInset, 0, 0),
+            Size = UDim2.new(0, Geometry.thumbWidth, 0.2, 0),
             BackgroundColor3 = "$Accent",
             BackgroundTransparency = 1,
             Text = "",
@@ -124,8 +125,8 @@ return function(context)
             end
             local ratio = math.clamp(win / canvas, 0.08, 1)
             local frac = math.clamp(sf.CanvasPosition.Y / (canvas - win), 0, 1)
-            thumb.Size = UDim2.new(0, 4, ratio, 0)
-            thumb.Position = UDim2.new(1, -3, frac * (1 - ratio), 0)
+            thumb.Size = UDim2.new(0, Geometry.thumbWidth, ratio, 0)
+            thumb.Position = UDim2.new(1, -Geometry.thumbInset, frac * (1 - ratio), 0)
             local shown = s.hover or s.drag or s.thumbHover or (os.clock() - s.last) < 0.9
             local target = 1
             if shown then

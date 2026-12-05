@@ -43,3 +43,8 @@ SelectionCard mide el texto y reutiliza InfoCard.placeText con desplazamiento op
 La galería usa ancho y desplazamiento del thumb de Scroller para reservar su espacio, con un píxel lógico entre borde de tarjeta y barra. Los anchos de columnas son enteros y la última recibe el resto, conservando la separación también en anchos impares. Se mantiene el píxel para el trazo en el origen y la separación de ocho entre columnas. Se sustituye la reserva fija, que dejaba margen adicional tras el redondeo de Roblox.
 
 DropdownCards compara la separación de las instancias con su escala en PC/móvil; falla en .28 y pasa con la corrección. La medición nativa de la galería anterior dio tres píxeles; el cálculo nuevo aplicado temporalmente dio uno y el popup se cerró restaurando su bloqueo. Esta medición valida la geometría, sin afirmar que se ejecutó una nueva instancia completa de la biblioteca.
+
+
+## Márgenes compartidos desde .30
+
+Esta referencia sustituye los márgenes externos de .28 y el criterio de un píxel entre tarjetas y barra de .29. ScrollGeometry centraliza left/right=20, top=18, bottom=20, gap=8, thumbWidth=4 y thumbInset=3. Las páginas principales conservan sus medidas; la galería mueve el ScrollingFrame al ancho completo del popup, coloca su contenido y búsqueda a 20 px del borde y permite que la barra llegue a 3 px del extremo derecho. La altura mantiene el píxel vertical del trazo y las columnas distribuyen el resto entero. El selector tradicional conserva sus márgenes de 6 px. DropdownCards verifica el margen físico con escala en PC/móvil, filtro y una columna. La biblioteca no añade reglas de cajas o juegos.
