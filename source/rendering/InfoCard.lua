@@ -45,10 +45,11 @@ function InfoCard.measure(context, label, width)
     return math.max(1, math.ceil(context.textWidth(label.Text, label.TextSize, label.Font) / width)) * label.TextSize
 end
 
-function InfoCard.placeText(caption, value, width, height, captionHeight, valueHeight)
+function InfoCard.placeText(caption, value, width, height, captionHeight, valueHeight, textX)
+    textX = textX or 52
     local y = (height - captionHeight - 4 - valueHeight) / 2
-    caption.Position, caption.Size = UDim2.fromOffset(52, y), UDim2.fromOffset(width, captionHeight)
-    value.Position = UDim2.fromOffset(52, y + captionHeight + 4)
+    caption.Position, caption.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, captionHeight)
+    value.Position = UDim2.fromOffset(textX, y + captionHeight + 4)
     value.Size = UDim2.fromOffset(width, valueHeight)
 end
 

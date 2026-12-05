@@ -49,12 +49,14 @@ return function(context)
         )
         local preview
         if cards then
+            f.ClipsDescendants = false
+            f.BorderSizePixel = 0
             preview = SelectionCard.create(context, f, o.PlaceholderIcon, caption)
             box:Destroy()
             box, boxStroke, shown = preview.Gui, preview.Border, preview.Label
             arrow = Icon(box, "chevron-down", 16, "Sub", {
                 AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, -12, 0.5, 0),
+                Position = UDim2.new(1, -10, 0.5, 0),
             })
         end
 
@@ -65,6 +67,7 @@ return function(context)
         end
         local popup, open = nil, false
         local ROW, MAXV = 28, 6
+        local padding, searchSpace = cards and 8 or 6, cards and 36 or 32
 
         local function useSearch()
             if o.Search ~= nil then
@@ -77,7 +80,11 @@ return function(context)
         end
         local function popHeight(n, withSearch, width)
             if cards then
-                return 12 + (withSearch and 32 or 0) + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80 - 8
+                return padding * 2
+                    + (withSearch and searchSpace or 0)
+                    + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80
+                    - 8
+                    + 2
             end
             return 12 + (withSearch and 32 or 0) + math.max(1, math.min(n, MAXV)) * ROW
         end
@@ -101,6 +108,7 @@ return function(context)
                 Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
                 if it.card then
                     it.card:SetSelected(on)
+                    it.card:Layout()
                 else
                     Tween(it.mark, { ImageTransparency = on and 0 or 1 })
                 end
@@ -117,6 +125,7 @@ return function(context)
             end
             if preview then
                 preview:SetImage(cur and valueImages[cur])
+                preview:Layout()
             end
         end
         local function fire(silent)
@@ -235,6 +244,7 @@ return function(context)
             local group = New("CanvasGroup", {
                 Size = UDim2.fromScale(1, 1),
                 BackgroundColor3 = "$Card",
+                BorderSizePixel = 0,
                 GlassKey = "Popup",
                 GroupTransparency = 1,
                 ZIndex = 41,
@@ -244,8 +254,8 @@ return function(context)
             local searchBox
             if withSearch then
                 local sbox = New("Frame", {
-                    Position = UDim2.fromOffset(6, 6),
-                    Size = UDim2.new(1, -12, 0, 28),
+                    Position = UDim2.fromOffset(padding, padding),
+                    Size = UDim2.new(1, -padding * 2, 0, 28),
                     BackgroundColor3 = "$Element",
                     Parent = group,
                 }, { Corner(4), Stroke("Border", 0.3) })
@@ -275,10 +285,10 @@ return function(context)
                     Parent = sbox,
                 })
             end
-            local listY = 6 + (withSearch and 32 or 0)
+            local listY = padding + (withSearch and searchSpace or 0)
             local list = New("ScrollingFrame", {
-                Position = UDim2.fromOffset(6, listY),
-                Size = UDim2.new(1, -12, 0, popH - listY - 6),
+                Position = UDim2.fromOffset(padding, listY),
+                Size = UDim2.new(1, -padding * 2, 0, popH - listY - padding),
                 BackgroundTransparency = 1,
                 BorderSizePixel = 0,
                 AutomaticCanvasSize = cards and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
@@ -367,9 +377,10 @@ return function(context)
                     if show then
                         if cards then
                             local cols = columns(popW)
-                            local w = (popW - 20 - (cols - 1) * 8) / cols
+                            local w = (popW - padding * 2 - 10 - (cols - 1) * 8) / cols
                             it.btn.Size = UDim2.fromOffset(w, 72)
-                            it.btn.Position = UDim2.fromOffset((n % cols) * (w + 8), math.floor(n / cols) * 80)
+                            it.btn.Position = UDim2.fromOffset(1 + (n % cols) * (w + 8), 1 + math.floor(n / cols) * 80)
+                            it.card:Layout()
                         end
                         n = n + 1
                     end
@@ -379,14 +390,14 @@ return function(context)
                 local newH = popHeight(n, withSearch, popW)
                 if cards then
                     newH = math.min(newH, math.max(1, mainH - 16))
-                    list.CanvasSize = UDim2.fromOffset(0, math.max(26, math.ceil(n / columns(popW)) * 80 - 8))
+                    list.CanvasSize = UDim2.fromOffset(0, math.max(26, math.ceil(n / columns(popW)) * 80 - 8 + 2))
                     holder.Position = UDim2.fromOffset(
                         px,
                         math.clamp(flip and rel.Y - 4 - newH or below, 8, math.max(8, mainH - 8 - newH))
                     )
                 end
                 Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
-                Tween(list, { Size = UDim2.new(1, -12, 0, newH - listY - 6) }, 0.12)
+                Tween(list, { Size = UDim2.new(1, -padding * 2, 0, newH - listY - padding) }, 0.12)
             end
             if cards then
                 applyFilter("")

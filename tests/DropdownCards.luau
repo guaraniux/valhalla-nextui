@@ -50,6 +50,20 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         return n.Name == "SelectionImage"
     end)
     assert(image.Image == "rbxassetid://42" and choices:Get() == "one")
+    assert(not choices.Gui.ClipsDescendants, "The preview owner must not clip the shared card stroke")
+    assert(image.Parent.Position.X.Offset == 10, "Thumbnails use the same left inset as information cards")
+    local previewLabel = find(choices.Gui, function(n)
+        return n.Name == "SelectionLabel"
+    end)
+    assert(previewLabel.Position.X.Offset == 68, "Text follows thumbnail and the shared 10px gap")
+    local caption = find(choices.Gui, function(n)
+        return n.Text == "Opciones"
+    end)
+    assert(
+        previewLabel.Position.Y.Offset == caption.Position.Y.Offset + caption.Size.Y.Offset + 4,
+        "Caption/value spacing must use the same layout as statistics cards"
+    )
+    assert(image.BorderSizePixel == 0 and image.Parent.BorderSizePixel == 0)
     provider:change("en")
     assert(
         find(choices.Gui, function(n)
@@ -80,6 +94,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     assert(p.AbsolutePosition.X + p.AbsoluteSize.X <= window._main.AbsolutePosition.X + window._main.AbsoluteSize.X + 1)
     assert(p.AbsolutePosition.Y + p.AbsoluteSize.Y <= window._main.AbsolutePosition.Y + window._main.AbsoluteSize.Y + 1)
     local first, secondCard = item(p, "First box"), item(p, "Second box")
+    assert(first.Position.X.Offset >= 1 and first.Position.Y.Offset >= 1, "Gallery strokes need space inside the clip")
     assert(
         first.Position.X.Offset ~= secondCard.Position.X.Offset
             or first.Position.Y.Offset ~= secondCard.Position.Y.Offset
@@ -96,7 +111,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     search.Text = "three"
     search:GetPropertyChangedSignal("Text"):Fire()
     assert(not item(p, "First box").Visible and item(p, "Third box").Visible)
-    assert(item(p, "Third box").Position.X.Offset == 0 and item(p, "Third box").Position.Y.Offset == 0)
+    assert(item(p, "Third box").Position.X.Offset == 1 and item(p, "Third box").Position.Y.Offset == 1)
     choices:SetLocked(true)
     flush()
     control.MouseButton1Click:Fire()
@@ -125,7 +140,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     window._main.Size = environment.UDim2.fromOffset(320, 360)
     p = popup()
     assert(
-        item(p, "First box").Position.X.Offset == 0 and item(p, "Caja dos").Position.X.Offset == 0,
+        item(p, "First box").Position.X.Offset == 1 and item(p, "Caja dos").Position.X.Offset == 1,
         "A narrow popup must use a single column"
     )
     assert(p.AbsolutePosition.Y + p.AbsoluteSize.Y <= window._main.AbsolutePosition.Y + window._main.AbsoluteSize.Y + 1)

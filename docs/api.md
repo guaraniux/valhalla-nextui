@@ -171,3 +171,5 @@ AddToggleRow({ Cards = true, Items = { { CaptionKey = "app.role", TitleKey = "ap
 ## Selección visual desde 1.3.5-valhalla.27
 
 AddDropdown admite Style="Cards" para selección única, ValueImages={[id]=fuente} y PlaceholderIcon. Conserva Values, ValueLabels, Flag, Default, Search, Set/Get/Refresh/SetValueLabels, SetLocked e IsLocked. SetValueImages actualiza fuentes y cierra una galería abierta. Gui identifica el control propietario en ambas variantes. El estilo de tarjetas no admite Multi=true. El contrato completo está en [dropdown-cards.md](dropdown-cards.md). La biblioteca no obtiene imágenes, precios ni reglas del juego por su cuenta. API 4 se mantiene.
+
+En `.28`, Style="Cards" conserva el trazo completo y los márgenes compartidos de tarjetas. No cambia la API pública ni el estilo tradicional; los detalles de geometría están en dropdown-cards.md.

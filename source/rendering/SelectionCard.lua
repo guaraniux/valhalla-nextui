@@ -7,9 +7,10 @@ function Card.create(context, parent, placeholderIcon, caption)
     root.Size = UDim2.fromScale(1, 1)
     local border = root:FindFirstChildOfClass("UIStroke")
     local photo = context.New("Frame", {
-        Position = UDim2.new(0, 12, 0.5, -24),
+        Position = UDim2.new(0, 10, 0.5, -24),
         Size = UDim2.fromOffset(48, 48),
         BackgroundTransparency = 1,
+        BorderSizePixel = 0,
         Parent = root,
     })
     local image = context.New("ImageLabel", {
@@ -17,6 +18,7 @@ function Card.create(context, parent, placeholderIcon, caption)
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         Image = "",
+        BorderSizePixel = 0,
         ScaleType = Enum.ScaleType.Fit,
         Parent = photo,
     })
@@ -28,20 +30,42 @@ function Card.create(context, parent, placeholderIcon, caption)
     local loader = createImageFallback(context)(image, fallback)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
-        Position = UDim2.new(0, 72, 0, caption and 34 or 0),
-        Size = caption and UDim2.new(1, -104, 0, 32) or UDim2.new(1, -84, 1, 0),
+        Position = UDim2.fromOffset(68, 0),
+        Size = UDim2.new(1, caption and -100 or -78, 1, 0),
         TextSize = 13,
         TextWrapped = true,
         RichText = false,
-        TextYAlignment = Enum.TextYAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Top,
     })
     if caption then
         caption.Parent = root
-        caption.Position, caption.Size = UDim2.fromOffset(72, 14), UDim2.new(1, -104, 0, 16)
         caption.TextSize = math.floor(11 * (context.NextUI.TextScale or 1) + 0.5)
         caption.TextColor3 = context.T.Sub
     end
     local self = { Gui = root, Label = label, Border = border }
+    function self:Layout()
+        local width = math.max(1, root.AbsoluteSize.X - (caption and 100 or 78))
+        local height = root.AbsoluteSize.Y
+        local valueHeight = InfoCard.measure(context, label, width)
+        if caption then
+            InfoCard.placeText(
+                caption,
+                label,
+                width,
+                height,
+                InfoCard.measure(context, caption, width),
+                valueHeight,
+                68
+            )
+        else
+            label.Position = UDim2.fromOffset(68, (height - valueHeight) / 2)
+            label.Size = UDim2.fromOffset(width, valueHeight)
+        end
+    end
+    local resize = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+        self:Layout()
+    end)
+    self:Layout()
     function self:SetImage(source)
         return loader:Set(source)
     end
@@ -52,6 +76,7 @@ function Card.create(context, parent, placeholderIcon, caption)
         )
     end
     root.Destroying:Connect(function()
+        resize:Disconnect()
         loader:Destroy()
     end)
     return self

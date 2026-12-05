@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.28
+
+- Corrige el recorte del trazo de SelectionCard por la fila del dropdown y reserva un píxel dentro del scroll de la galería.
+- Unifica margen/separación de la galería en ocho y margen/separación de miniatura/texto en diez. Retira bordes rectangulares de imagen no usados por el diseño.
+- Reutiliza InfoCard.placeText para el centrado vertical de etiqueta y valor; conserva tipografías, radios, colores, contraste y comportamiento tradicional.
+- 17 suites, con regresión que falla en .27 y pasa en .28, PC/móvil, doce temas, límites, perfiles, imágenes y cierre. API 4 e iconos 45 sin cambios. Revisión visual real pendiente del consumidor.
+
+
 ## 1.3.5-valhalla.27
 
 - Añade Style="Cards", ValueImages, PlaceholderIcon y SetValueImages al dropdown de selección única. Expone Gui también para la variante tradicional.

@@ -31,3 +31,9 @@ SelectionCard reutiliza InfoCard e ImageFallback. Las imágenes ausentes o falli
 ## Verificación
 
 DropdownCards.luau comprueba miniaturas, selección por botón, IDs del perfil, filtros por ID, actualización de imágenes y etiquetas, caption localizado, doce temas, cierre, bloqueo, botones obsoletos y límites de popup en PC/móvil y ancho de una columna. ImageFallback.luau cubre éxito, fallo y respuestas antiguas. Las pruebas utilizan servicios simulados; la revisión visual y de gestos en el cliente Roblox real permanece a cargo del consumidor.
+
+## Coherencia de bordes desde .28
+
+La fila propietaria de Style="Cards" no recorta descendientes, para que el UIStroke de la superficie compartida sea visible entero. La galería reserva un píxel alrededor de las tarjetas dentro del scroll y usa ocho píxeles de margen externo y separación entre filas/columnas. La miniatura de 48 tiene margen izquierdo de diez y el texto comienza en 68, manteniendo diez de separación; el borde derecho de la flecha usa diez. Las imágenes y su contenedor no añaden un borde rectangular propio.
+
+SelectionCard mide el texto y reutiliza InfoCard.placeText con desplazamiento opcional. Los consumidores existentes de InfoCard mantienen 52 por defecto. Etiqueta y valor conservan la separación de cuatro y el mismo centrado vertical que las estadísticas. El cambio no altera paleta, contraste, radios ni selección. DropdownCards verifica estas condiciones, límites y limpieza en PC/móvil y doce temas.

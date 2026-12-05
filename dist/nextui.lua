@@ -2731,12 +2731,14 @@ return function(context)
         )
         local preview
         if cards then
+            f.ClipsDescendants = false
+            f.BorderSizePixel = 0
             preview = SelectionCard.create(context, f, o.PlaceholderIcon, caption)
             box:Destroy()
             box, boxStroke, shown = preview.Gui, preview.Border, preview.Label
             arrow = Icon(box, "chevron-down", 16, "Sub", {
                 AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, -12, 0.5, 0),
+                Position = UDim2.new(1, -10, 0.5, 0),
             })
         end
 
@@ -2747,6 +2749,7 @@ return function(context)
         end
         local popup, open = nil, false
         local ROW, MAXV = 28, 6
+        local padding, searchSpace = cards and 8 or 6, cards and 36 or 32
 
         local function useSearch()
             if o.Search ~= nil then
@@ -2759,7 +2762,11 @@ return function(context)
         end
         local function popHeight(n, withSearch, width)
             if cards then
-                return 12 + (withSearch and 32 or 0) + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80 - 8
+                return padding * 2
+                    + (withSearch and searchSpace or 0)
+                    + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80
+                    - 8
+                    + 2
             end
             return 12 + (withSearch and 32 or 0) + math.max(1, math.min(n, MAXV)) * ROW
         end
@@ -2783,6 +2790,7 @@ return function(context)
                 Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
                 if it.card then
                     it.card:SetSelected(on)
+                    it.card:Layout()
                 else
                     Tween(it.mark, { ImageTransparency = on and 0 or 1 })
                 end
@@ -2799,6 +2807,7 @@ return function(context)
             end
             if preview then
                 preview:SetImage(cur and valueImages[cur])
+                preview:Layout()
             end
         end
         local function fire(silent)
@@ -2917,6 +2926,7 @@ return function(context)
             local group = New("CanvasGroup", {
                 Size = UDim2.fromScale(1, 1),
                 BackgroundColor3 = "$Card",
+                BorderSizePixel = 0,
                 GlassKey = "Popup",
                 GroupTransparency = 1,
                 ZIndex = 41,
@@ -2926,8 +2936,8 @@ return function(context)
             local searchBox
             if withSearch then
                 local sbox = New("Frame", {
-                    Position = UDim2.fromOffset(6, 6),
-                    Size = UDim2.new(1, -12, 0, 28),
+                    Position = UDim2.fromOffset(padding, padding),
+                    Size = UDim2.new(1, -padding * 2, 0, 28),
                     BackgroundColor3 = "$Element",
                     Parent = group,
                 }, { Corner(4), Stroke("Border", 0.3) })
@@ -2957,10 +2967,10 @@ return function(context)
                     Parent = sbox,
                 })
             end
-            local listY = 6 + (withSearch and 32 or 0)
+            local listY = padding + (withSearch and searchSpace or 0)
             local list = New("ScrollingFrame", {
-                Position = UDim2.fromOffset(6, listY),
-                Size = UDim2.new(1, -12, 0, popH - listY - 6),
+                Position = UDim2.fromOffset(padding, listY),
+                Size = UDim2.new(1, -padding * 2, 0, popH - listY - padding),
                 BackgroundTransparency = 1,
                 BorderSizePixel = 0,
                 AutomaticCanvasSize = cards and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
@@ -3049,9 +3059,10 @@ return function(context)
                     if show then
                         if cards then
                             local cols = columns(popW)
-                            local w = (popW - 20 - (cols - 1) * 8) / cols
+                            local w = (popW - padding * 2 - 10 - (cols - 1) * 8) / cols
                             it.btn.Size = UDim2.fromOffset(w, 72)
-                            it.btn.Position = UDim2.fromOffset((n % cols) * (w + 8), math.floor(n / cols) * 80)
+                            it.btn.Position = UDim2.fromOffset(1 + (n % cols) * (w + 8), 1 + math.floor(n / cols) * 80)
+                            it.card:Layout()
                         end
                         n = n + 1
                     end
@@ -3061,14 +3072,14 @@ return function(context)
                 local newH = popHeight(n, withSearch, popW)
                 if cards then
                     newH = math.min(newH, math.max(1, mainH - 16))
-                    list.CanvasSize = UDim2.fromOffset(0, math.max(26, math.ceil(n / columns(popW)) * 80 - 8))
+                    list.CanvasSize = UDim2.fromOffset(0, math.max(26, math.ceil(n / columns(popW)) * 80 - 8 + 2))
                     holder.Position = UDim2.fromOffset(
                         px,
                         math.clamp(flip and rel.Y - 4 - newH or below, 8, math.max(8, mainH - 8 - newH))
                     )
                 end
                 Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
-                Tween(list, { Size = UDim2.new(1, -12, 0, newH - listY - 6) }, 0.12)
+                Tween(list, { Size = UDim2.new(1, -padding * 2, 0, newH - listY - padding) }, 0.12)
             end
             if cards then
                 applyFilter("")
@@ -6384,7 +6395,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.27", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.28", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -9571,10 +9582,11 @@ function InfoCard.measure(context, label, width)
     return math.max(1, math.ceil(context.textWidth(label.Text, label.TextSize, label.Font) / width)) * label.TextSize
 end
 
-function InfoCard.placeText(caption, value, width, height, captionHeight, valueHeight)
+function InfoCard.placeText(caption, value, width, height, captionHeight, valueHeight, textX)
+    textX = textX or 52
     local y = (height - captionHeight - 4 - valueHeight) / 2
-    caption.Position, caption.Size = UDim2.fromOffset(52, y), UDim2.fromOffset(width, captionHeight)
-    value.Position = UDim2.fromOffset(52, y + captionHeight + 4)
+    caption.Position, caption.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, captionHeight)
+    value.Position = UDim2.fromOffset(textX, y + captionHeight + 4)
     value.Size = UDim2.fromOffset(width, valueHeight)
 end
 
@@ -9772,9 +9784,10 @@ function Card.create(context, parent, placeholderIcon, caption)
     root.Size = UDim2.fromScale(1, 1)
     local border = root:FindFirstChildOfClass("UIStroke")
     local photo = context.New("Frame", {
-        Position = UDim2.new(0, 12, 0.5, -24),
+        Position = UDim2.new(0, 10, 0.5, -24),
         Size = UDim2.fromOffset(48, 48),
         BackgroundTransparency = 1,
+        BorderSizePixel = 0,
         Parent = root,
     })
     local image = context.New("ImageLabel", {
@@ -9782,6 +9795,7 @@ function Card.create(context, parent, placeholderIcon, caption)
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         Image = "",
+        BorderSizePixel = 0,
         ScaleType = Enum.ScaleType.Fit,
         Parent = photo,
     })
@@ -9793,20 +9807,42 @@ function Card.create(context, parent, placeholderIcon, caption)
     local loader = createImageFallback(context)(image, fallback)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
-        Position = UDim2.new(0, 72, 0, caption and 34 or 0),
-        Size = caption and UDim2.new(1, -104, 0, 32) or UDim2.new(1, -84, 1, 0),
+        Position = UDim2.fromOffset(68, 0),
+        Size = UDim2.new(1, caption and -100 or -78, 1, 0),
         TextSize = 13,
         TextWrapped = true,
         RichText = false,
-        TextYAlignment = Enum.TextYAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Top,
     })
     if caption then
         caption.Parent = root
-        caption.Position, caption.Size = UDim2.fromOffset(72, 14), UDim2.new(1, -104, 0, 16)
         caption.TextSize = math.floor(11 * (context.NextUI.TextScale or 1) + 0.5)
         caption.TextColor3 = context.T.Sub
     end
     local self = { Gui = root, Label = label, Border = border }
+    function self:Layout()
+        local width = math.max(1, root.AbsoluteSize.X - (caption and 100 or 78))
+        local height = root.AbsoluteSize.Y
+        local valueHeight = InfoCard.measure(context, label, width)
+        if caption then
+            InfoCard.placeText(
+                caption,
+                label,
+                width,
+                height,
+                InfoCard.measure(context, caption, width),
+                valueHeight,
+                68
+            )
+        else
+            label.Position = UDim2.fromOffset(68, (height - valueHeight) / 2)
+            label.Size = UDim2.fromOffset(width, valueHeight)
+        end
+    end
+    local resize = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+        self:Layout()
+    end)
+    self:Layout()
     function self:SetImage(source)
         return loader:Set(source)
     end
@@ -9817,6 +9853,7 @@ function Card.create(context, parent, placeholderIcon, caption)
         )
     end
     root.Destroying:Connect(function()
+        resize:Disconnect()
         loader:Destroy()
     end)
     return self
