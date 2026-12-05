@@ -27,3 +27,8 @@ SelectionCard comparte superficies, trazo, miniatura de 48 px, texto de 13 y eti
 ## Verificación
 
 SelectionList.luau ejercita selección manual, bloqueo, orden/exclusión, exportación/restauración de perfiles, actualizaciones de metadatos, doce temas y PC/móvil. DropdownCards verifica por separado los márgenes compartidos de la galería y la barra nativa. Las pruebas utilizan servicios simulados. La aceptación visual y los gestos en Roblox real corresponden al consumidor.
+
+
+## Densidad compacta desde .31
+
+Compact=true está disponible en AddChoiceCards y AddPriorityList. Usa una columna, filas de 48 px, miniatura de 32, icono de reserva de 16 y separación de 8. Title/Details conservan tamaños de 13/11 y una línea con truncado; los textos se centran como bloque y reservan el espacio de controles. Omitir Compact conserva las tarjetas de 80 px y miniaturas de 48. Las flags, imágenes, selección, orden, bloqueos y limpieza mantienen el contrato de .30. AuxiliaryWindows.luau verifica la composición compacta dentro de AddWindow.

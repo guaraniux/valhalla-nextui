@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.30`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.31`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -124,3 +124,6 @@ Desde `.29`, la galería calcula su ancho según el thumb nativo y distribuye p�
 
 
 Desde `.30`, AddChoiceCards y AddPriorityList ofrecen tarjetas inline para seleccionar un ID o editar prioridades y exclusiones. La biblioteca conserva únicamente presentación, imágenes, flags y localización. ScrollGeometry unifica páginas y galerías con contenido a 20 px y barra a 3 px del borde derecho. API 4, 45 iconos y 18 suites; contrato en [selection-lists.md](docs/selection-lists.md).
+
+
+Desde `.31`, las listas admiten Compact=true: una columna, tarjeta de 48 px y miniatura de 32, con tipografía nativa. AddWindow acepta Overlay=true para una superficie sobre la ventana principal y FitViewport=true para ajustar ventanas fijas al viewport y recuperar su tamaño. Se conservan API 4, 45 iconos y los estilos anteriores; pasan 19 suites.

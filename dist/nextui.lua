@@ -5259,6 +5259,9 @@ return function(context)
             BorderSizePixel = 0,
             Parent = context.getParent(),
         })
+        local compact = options.Compact == true
+        local height = compact and 48 or 80
+        local stride = height + Geometry.gap
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
         local object, alive, busy = { Gui = root }, true, false
@@ -5314,7 +5317,8 @@ return function(context)
                 end
             end
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local columns = priority and 1 or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
+            local columns = (priority or compact) and 1
+                or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
             local index = 0
             for _, id in ipairs(order) do
                 local item, record = byId[id], rows[id]
@@ -5335,12 +5339,12 @@ return function(context)
                     if not priority and index == count and (count - 1) % columns == 0 then
                         cellWidth = width
                     end
-                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * 88)
-                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, 80)
+                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * stride)
+                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, height)
                     record.card:Layout()
                 end
             end
-            root.Size = UDim2.new(1, 0, 0, math.max(0, math.ceil(count / columns) * 88 - 8))
+            root.Size = UDim2.new(1, 0, 0, math.max(0, math.ceil(count / columns) * stride - 8))
             root.Visible = count > 0
             busy = false
         end
@@ -5406,7 +5410,8 @@ return function(context)
                             root,
                             options.PlaceholderIcon,
                             caption,
-                            priority and 112 or 10
+                            priority and 112 or 10,
+                            compact
                         ),
                     }
                     rows[id] = record
@@ -6644,7 +6649,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.30", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.31", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -10044,14 +10049,16 @@ __modules["rendering.SelectionCard"] = function(require)
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact)
     trailingInset = trailingInset or (caption and 32 or 10)
+    local imageSize = compact and 32 or 48
+    local textX = imageSize + 20
     local root = InfoCard.create(context, parent, "SelectionCard")
     root.Size = UDim2.fromScale(1, 1)
     local border = root:FindFirstChildOfClass("UIStroke")
     local photo = context.New("Frame", {
-        Position = UDim2.new(0, 10, 0.5, -24),
-        Size = UDim2.fromOffset(48, 48),
+        Position = UDim2.new(0, 10, 0.5, -imageSize / 2),
+        Size = UDim2.fromOffset(imageSize, imageSize),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Parent = root,
@@ -10065,7 +10072,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset)
         ScaleType = Enum.ScaleType.Fit,
         Parent = photo,
     })
-    local fallback = context.Icon(photo, placeholderIcon or "photo", 24, "Sub", {
+    local fallback = context.Icon(photo, placeholderIcon or "photo", compact and 16 or 24, "Sub", {
         Name = "SelectionPlaceholder",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
@@ -10073,35 +10080,40 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset)
     local loader = createImageFallback(context)(image, fallback)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
-        Position = UDim2.fromOffset(68, 0),
-        Size = UDim2.new(1, -68 - trailingInset, 1, 0),
+        Position = UDim2.fromOffset(textX, 0),
+        Size = UDim2.new(1, -textX - trailingInset, 1, 0),
         TextSize = 13,
-        TextWrapped = true,
+        TextWrapped = not compact,
+        TextTruncate = compact and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None,
         RichText = false,
         TextYAlignment = Enum.TextYAlignment.Top,
     })
     if caption then
         caption.Parent = root
+        if compact then
+            caption.TextWrapped = false
+            caption.TextTruncate = Enum.TextTruncate.AtEnd
+        end
         caption.TextSize = math.floor(11 * (context.NextUI.TextScale or 1) + 0.5)
         caption.TextColor3 = context.T.Sub
     end
     local self = { Gui = root, Label = label, Border = border }
     function self:Layout()
-        local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 68 - trailingInset)
+        local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
-        local valueHeight = InfoCard.measure(context, label, width)
+        local valueHeight = compact and label.TextSize or InfoCard.measure(context, label, width)
         if caption then
             InfoCard.placeText(
                 caption,
                 label,
                 width,
                 height,
-                InfoCard.measure(context, caption, width),
+                compact and caption.TextSize or InfoCard.measure(context, caption, width),
                 valueHeight,
-                68
+                textX
             )
         else
-            label.Position = UDim2.fromOffset(68, (height - valueHeight) / 2)
+            label.Position = UDim2.fromOffset(textX, (height - valueHeight) / 2)
             label.Size = UDim2.fromOffset(width, valueHeight)
         end
     end
@@ -10926,9 +10938,10 @@ return function(context)
         if type(o) ~= "table" then
             o = { Title = o }
         end
-        local gui = panelGui()
+        local gui = o.Overlay == true and self.Gui or panelGui()
+        assert(gui and gui.Parent, "Overlay windows require a main window")
         self._panels = self._panels or {}
-        self._panelZ = (self._panelZ or 0) + 1
+        self._panelZ = math.max(self._panelZ or 0, o.Overlay == true and 20 or 0) + 1
         startLive()
 
         local sz = typeof(o.Size) == "Vector2" and o.Size or nil
@@ -11418,15 +11431,31 @@ return function(context)
         end
 
         local function clamp()
-            local a, s2, vp = main.AbsolutePosition, main.AbsoluteSize, gui.AbsoluteSize
-            local dx = math.clamp(a.X, 80 - s2.X, math.max(vp.X - 80, 80 - s2.X)) - a.X
-            local dy = math.clamp(a.Y, 0, math.max(vp.Y - headerH, 0)) - a.Y
+            local vp = gui.AbsoluteSize
+            local fit = o.FitViewport == true and not resizable
+            if fit then
+                local size = UDim2.fromOffset(math.min(w, math.max(1, vp.X - 24)), math.min(h, math.max(1, vp.Y - 24)))
+                if main.Size ~= size then
+                    main.Size = size
+                end
+            end
+            local a, s2 = main.AbsolutePosition, main.AbsoluteSize
+            local minX, minY = fit and 12 or 80 - s2.X, fit and 12 or 0
+            local maxX = fit and math.max(minX, vp.X - s2.X - 12) or math.max(vp.X - 80, minX)
+            local maxY = fit and math.max(minY, vp.Y - s2.Y - 12) or math.max(vp.Y - headerH, 0)
+            local dx = math.clamp(a.X, minX, maxX) - a.X
+            local dy = math.clamp(a.Y, minY, maxY) - a.Y
             if dx ~= 0 or dy ~= 0 then
                 local p0 = main.Position
                 main.Position = UDim2.new(p0.X.Scale, p0.X.Offset + dx, p0.Y.Scale, p0.Y.Offset + dy)
             end
         end
 
+        if o.FitViewport == true and not resizable then
+            on(gui:GetPropertyChangedSignal("AbsoluteSize"), clamp)
+            on(scale:GetPropertyChangedSignal("Scale"), clamp)
+            clamp()
+        end
         local dragging, dragStart, startPos = false, nil, nil
         header.InputBegan:Connect(function(i)
             if isPress(i) then
@@ -11539,6 +11568,7 @@ return function(context)
             end
             nw = math.clamp(tonumber(nw) or main.Size.X.Offset, minW, maxW)
             nh = math.clamp(tonumber(nh) or main.Size.Y.Offset, minH, maxH)
+            w, h = nw, nh
             main.Size = UDim2.fromOffset(nw, nh)
             clamp()
         end

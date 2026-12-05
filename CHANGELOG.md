@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.31
+
+- Añade Compact=true a ChoiceCards/PriorityList: una columna, tarjetas de 48 px, imágenes de 32 y texto nativo sin desbordar.
+- AddWindow admite Overlay=true sobre la superficie principal y FitViewport=true para ajustar tamaño/posición de ventanas fijas con margen de 12 px y recuperar el máximo configurado.
+- Las ventanas auxiliares conservan controles, temas, imágenes, localización, arrastre y cierre nativos. La ventana principal puede ocultarse sin ocultar el panel.
+- Conserva API 4, 45 iconos, paleta y comportamiento anterior cuando se omiten las opciones. Pasan 19 suites.
+
 ## 1.3.5-valhalla.30
 
 - Añade AddChoiceCards y AddPriorityList con tarjetas compartidas, selección por ID, prioridades, exclusiones, perfil y textos reactivos.

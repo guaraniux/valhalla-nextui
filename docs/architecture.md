@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.17`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.31`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -131,3 +131,8 @@ En `.28`, Dropdown reserva margen para el trazo de la galería y permite el traz
 ## Listas y geometría en .30
 
 controls/SelectionList compone AddChoiceCards y AddPriorityList sobre rendering/SelectionCard e InfoCard. Los datos, imágenes e IDs son explícitos; el consumidor decide políticas y efectos. La carga de imágenes continúa en ImageFallback. Las listas administran elección, orden, exclusión y flags, localización y limpieza. rendering/ScrollGeometry comparte las medidas de página y galería con Dropdown, Primitives y navegación/Tabs: contenido horizontal 20 px y scroll a 3 px del borde. No hay lectores de MM2 ni control de personajes en la biblioteca.
+
+
+## Paneles auxiliares y densidad en .31
+
+windows/ExtraWindow sigue siendo propietario de las ventanas auxiliares: Overlay selecciona la superficie principal y su jerarquía; FitViewport adapta y limita ventanas fijas, arrastre y recuperación del tamaño. Elements construye los controles y el cuerpo conserva su scroll nativo. SelectionList elige densidad y SelectionCard dispone miniatura y textos compactos sin cambiar los tokens de apariencia. El consumidor decide visibilidad, datos, preferencias y efectos; los módulos de juego permanecen fuera de la biblioteca.

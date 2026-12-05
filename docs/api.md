@@ -178,3 +178,10 @@ En `.28`, Style="Cards" conserva el trazo completo y los márgenes compartidos d
 ## Listas de selección en .30
 
 AddChoiceCards({Items, Flag, Default, Callback, PlaceholderIcon}) selecciona un ID. AddPriorityList admite las mismas opciones y conserva {order={id,...}, excluded={[id]=true}}. Items usa Id único, Title/TitleKey/TitleValues, Image y Details/DetailsKey/DetailsValues; ChoiceCards también respeta Locked por elemento. SetItems actualiza metadatos sin borrar preferencias. Set/Get, SetLocked/IsLocked, Gui y Destroy siguen el contrato nativo. Aplicar perfiles actualiza flags sin ejecutar estos callbacks; Set(value,true) también es silencioso. Los controles desconocen juegos, votación o compras. Consulta [selection-lists.md](selection-lists.md). API 4 se mantiene.
+
+
+## Ventanas auxiliares y listas compactas en .31
+
+AddWindow({Overlay=true}) requiere una ventana principal creada y adjunta su panel a la superficie de esa ventana con un orden superior. Ocultar el marco principal no oculta el panel. Sin Overlay se conserva la superficie auxiliar anterior. AddWindow({Resizable=false,FitViewport=true,Width=336,Height=352}) ajusta tamaño y posición al viewport con margen de 12 px, desplaza el cuerpo si hace falta y recupera el tamaño configurado al crecer la pantalla. SetSize cambia ese máximo; SetPosition y arrastre respetan los límites. Omitir FitViewport conserva el comportamiento anterior.
+
+AddChoiceCards y AddPriorityList admiten Compact=true para filas de 48 px y miniaturas de 32, en una columna. Las APIs de valor y ciclo de vida se conservan. La biblioteca no decide cuándo mostrar un panel ni qué acciones producen sus controles; el consumidor mantiene esa política. API 4 permanece vigente.

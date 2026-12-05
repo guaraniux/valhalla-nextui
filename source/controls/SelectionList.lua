@@ -12,6 +12,9 @@ return function(context)
             BorderSizePixel = 0,
             Parent = context.getParent(),
         })
+        local compact = options.Compact == true
+        local height = compact and 48 or 80
+        local stride = height + Geometry.gap
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
         local object, alive, busy = { Gui = root }, true, false
@@ -67,7 +70,8 @@ return function(context)
                 end
             end
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local columns = priority and 1 or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
+            local columns = (priority or compact) and 1
+                or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
             local index = 0
             for _, id in ipairs(order) do
                 local item, record = byId[id], rows[id]
@@ -88,12 +92,12 @@ return function(context)
                     if not priority and index == count and (count - 1) % columns == 0 then
                         cellWidth = width
                     end
-                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * 88)
-                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, 80)
+                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * stride)
+                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, height)
                     record.card:Layout()
                 end
             end
-            root.Size = UDim2.new(1, 0, 0, math.max(0, math.ceil(count / columns) * 88 - 8))
+            root.Size = UDim2.new(1, 0, 0, math.max(0, math.ceil(count / columns) * stride - 8))
             root.Visible = count > 0
             busy = false
         end
@@ -159,7 +163,8 @@ return function(context)
                             root,
                             options.PlaceholderIcon,
                             caption,
-                            priority and 112 or 10
+                            priority and 112 or 10,
+                            compact
                         ),
                     }
                     rows[id] = record

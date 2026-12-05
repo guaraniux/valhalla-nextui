@@ -223,9 +223,10 @@ return function(context)
         if type(o) ~= "table" then
             o = { Title = o }
         end
-        local gui = panelGui()
+        local gui = o.Overlay == true and self.Gui or panelGui()
+        assert(gui and gui.Parent, "Overlay windows require a main window")
         self._panels = self._panels or {}
-        self._panelZ = (self._panelZ or 0) + 1
+        self._panelZ = math.max(self._panelZ or 0, o.Overlay == true and 20 or 0) + 1
         startLive()
 
         local sz = typeof(o.Size) == "Vector2" and o.Size or nil
@@ -715,15 +716,31 @@ return function(context)
         end
 
         local function clamp()
-            local a, s2, vp = main.AbsolutePosition, main.AbsoluteSize, gui.AbsoluteSize
-            local dx = math.clamp(a.X, 80 - s2.X, math.max(vp.X - 80, 80 - s2.X)) - a.X
-            local dy = math.clamp(a.Y, 0, math.max(vp.Y - headerH, 0)) - a.Y
+            local vp = gui.AbsoluteSize
+            local fit = o.FitViewport == true and not resizable
+            if fit then
+                local size = UDim2.fromOffset(math.min(w, math.max(1, vp.X - 24)), math.min(h, math.max(1, vp.Y - 24)))
+                if main.Size ~= size then
+                    main.Size = size
+                end
+            end
+            local a, s2 = main.AbsolutePosition, main.AbsoluteSize
+            local minX, minY = fit and 12 or 80 - s2.X, fit and 12 or 0
+            local maxX = fit and math.max(minX, vp.X - s2.X - 12) or math.max(vp.X - 80, minX)
+            local maxY = fit and math.max(minY, vp.Y - s2.Y - 12) or math.max(vp.Y - headerH, 0)
+            local dx = math.clamp(a.X, minX, maxX) - a.X
+            local dy = math.clamp(a.Y, minY, maxY) - a.Y
             if dx ~= 0 or dy ~= 0 then
                 local p0 = main.Position
                 main.Position = UDim2.new(p0.X.Scale, p0.X.Offset + dx, p0.Y.Scale, p0.Y.Offset + dy)
             end
         end
 
+        if o.FitViewport == true and not resizable then
+            on(gui:GetPropertyChangedSignal("AbsoluteSize"), clamp)
+            on(scale:GetPropertyChangedSignal("Scale"), clamp)
+            clamp()
+        end
         local dragging, dragStart, startPos = false, nil, nil
         header.InputBegan:Connect(function(i)
             if isPress(i) then
@@ -836,6 +853,7 @@ return function(context)
             end
             nw = math.clamp(tonumber(nw) or main.Size.X.Offset, minW, maxW)
             nh = math.clamp(tonumber(nh) or main.Size.Y.Offset, minH, maxH)
+            w, h = nw, nh
             main.Size = UDim2.fromOffset(nw, nh)
             clamp()
         end
