@@ -185,3 +185,8 @@ AddChoiceCards({Items, Flag, Default, Callback, PlaceholderIcon}) selecciona un 
 AddWindow({Overlay=true}) requiere una ventana principal creada y adjunta su panel a la superficie de esa ventana con un orden superior. Ocultar el marco principal no oculta el panel. Sin Overlay se conserva la superficie auxiliar anterior. AddWindow({Resizable=false,FitViewport=true,Width=336,Height=352}) ajusta tamaño y posición al viewport con margen de 12 px, desplaza el cuerpo si hace falta y recupera el tamaño configurado al crecer la pantalla. SetSize cambia ese máximo; SetPosition y arrastre respetan los límites. Omitir FitViewport conserva el comportamiento anterior.
 
 AddChoiceCards y AddPriorityList admiten Compact=true para filas de 48 px y miniaturas de 32, en una columna. Las APIs de valor y ciclo de vida se conservan. La biblioteca no decide cuándo mostrar un panel ni qué acciones producen sus controles; el consumidor mantiene esa política. API 4 permanece vigente.
+
+
+## Tarjetas Tiles y columnas en .32
+
+AddChoiceCards admite Layout="Tiles" para miniatura superior y textos debajo, con alto adaptativo mínimo de 136 px. Columns fija entre 1 y 6 columnas, limitado a la cantidad de opciones visibles; sin esta opción se conserva el cálculo responsive. Las filas normales y Compact mantienen sus valores anteriores por defecto. PriorityList continúa vertical. La biblioteca decide geometría y truncado; el consumidor decide datos, selección y política. API 4 permanece vigente.

@@ -12,9 +12,16 @@ return function(context)
             BorderSizePixel = 0,
             Parent = context.getParent(),
         })
-        local compact = options.Compact == true
-        local height = compact and 48 or 80
-        local stride = height + Geometry.gap
+        local tiles = not priority and options.Layout == "Tiles"
+        local compact = options.Compact == true and not tiles
+        local fixedColumns = not priority and options.Columns
+        if fixedColumns then
+            assert(
+                type(fixedColumns) == "number" and fixedColumns >= 1 and fixedColumns <= 6 and fixedColumns % 1 == 0,
+                "Columns must be an integer between one and six"
+            )
+        end
+        local height = tiles and 136 or compact and 48 or 80
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
         local object, alive, busy = { Gui = root }, true, false
@@ -70,8 +77,11 @@ return function(context)
                 end
             end
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local columns = (priority or compact) and 1
+            local columns = priority and 1
+                or fixedColumns and math.max(1, math.min(count, fixedColumns))
+                or compact and 1
                 or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
+            local rowHeight = height
             local index = 0
             for _, id in ipairs(order) do
                 local item, record = byId[id], rows[id]
@@ -92,8 +102,19 @@ return function(context)
                     if not priority and index == count and (count - 1) % columns == 0 then
                         cellWidth = width
                     end
-                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * stride)
-                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, height)
+                    record.layout = { index = index, x = x, width = cellWidth }
+                    if tiles then
+                        rowHeight = math.max(rowHeight, record.card:MinimumHeight(cellWidth))
+                    end
+                end
+            end
+            local stride = rowHeight + Geometry.gap
+            for _, record in pairs(rows) do
+                local geometry = record.layout
+                if geometry then
+                    record.card.Gui.Position =
+                        UDim2.fromOffset(geometry.x, math.floor((geometry.index - 1) / columns) * stride)
+                    record.card.Gui.Size = UDim2.fromOffset(geometry.width, rowHeight)
                     record.card:Layout()
                 end
             end
@@ -164,7 +185,8 @@ return function(context)
                             options.PlaceholderIcon,
                             caption,
                             priority and 112 or 10,
-                            compact
+                            compact,
+                            tiles
                         ),
                     }
                     rows[id] = record

@@ -5259,9 +5259,16 @@ return function(context)
             BorderSizePixel = 0,
             Parent = context.getParent(),
         })
-        local compact = options.Compact == true
-        local height = compact and 48 or 80
-        local stride = height + Geometry.gap
+        local tiles = not priority and options.Layout == "Tiles"
+        local compact = options.Compact == true and not tiles
+        local fixedColumns = not priority and options.Columns
+        if fixedColumns then
+            assert(
+                type(fixedColumns) == "number" and fixedColumns >= 1 and fixedColumns <= 6 and fixedColumns % 1 == 0,
+                "Columns must be an integer between one and six"
+            )
+        end
+        local height = tiles and 136 or compact and 48 or 80
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
         local object, alive, busy = { Gui = root }, true, false
@@ -5317,8 +5324,11 @@ return function(context)
                 end
             end
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local columns = (priority or compact) and 1
+            local columns = priority and 1
+                or fixedColumns and math.max(1, math.min(count, fixedColumns))
+                or compact and 1
                 or math.max(1, math.min(count, 3, math.floor((width + 8) / 172)))
+            local rowHeight = height
             local index = 0
             for _, id in ipairs(order) do
                 local item, record = byId[id], rows[id]
@@ -5339,8 +5349,19 @@ return function(context)
                     if not priority and index == count and (count - 1) % columns == 0 then
                         cellWidth = width
                     end
-                    record.card.Gui.Position = UDim2.fromOffset(x, math.floor((index - 1) / columns) * stride)
-                    record.card.Gui.Size = UDim2.fromOffset(cellWidth, height)
+                    record.layout = { index = index, x = x, width = cellWidth }
+                    if tiles then
+                        rowHeight = math.max(rowHeight, record.card:MinimumHeight(cellWidth))
+                    end
+                end
+            end
+            local stride = rowHeight + Geometry.gap
+            for _, record in pairs(rows) do
+                local geometry = record.layout
+                if geometry then
+                    record.card.Gui.Position =
+                        UDim2.fromOffset(geometry.x, math.floor((geometry.index - 1) / columns) * stride)
+                    record.card.Gui.Size = UDim2.fromOffset(geometry.width, rowHeight)
                     record.card:Layout()
                 end
             end
@@ -5411,7 +5432,8 @@ return function(context)
                             options.PlaceholderIcon,
                             caption,
                             priority and 112 or 10,
-                            compact
+                            compact,
+                            tiles
                         ),
                     }
                     rows[id] = record
@@ -6649,7 +6671,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.31", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.32", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -10049,7 +10071,8 @@ __modules["rendering.SelectionCard"] = function(require)
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles)
+    compact = compact and not tiles
     trailingInset = trailingInset or (caption and 32 or 10)
     local imageSize = compact and 32 or 48
     local textX = imageSize + 20
@@ -10077,6 +10100,10 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
     })
+    if tiles then
+        photo.AnchorPoint = Vector2.new(0.5, 0)
+        photo.Position = UDim2.new(0.5, 0, 0, 10)
+    end
     local loader = createImageFallback(context)(image, fallback)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
@@ -10084,7 +10111,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         Size = UDim2.new(1, -textX - trailingInset, 1, 0),
         TextSize = 13,
         TextWrapped = not compact,
-        TextTruncate = compact and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None,
+        TextTruncate = (compact or tiles) and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None,
         RichText = false,
         TextYAlignment = Enum.TextYAlignment.Top,
     })
@@ -10096,11 +10123,43 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         end
         caption.TextSize = math.floor(11 * (context.NextUI.TextScale or 1) + 0.5)
         caption.TextColor3 = context.T.Sub
+        if tiles then
+            caption.TextTruncate = Enum.TextTruncate.AtEnd
+        end
     end
     local self = { Gui = root, Label = label, Border = border }
+    local function tileText(width)
+        local valueHeight = math.min(label.TextSize * 2, InfoCard.measure(context, label, width))
+        local captionHeight = caption
+                and caption.Text ~= ""
+                and math.min(caption.TextSize * 2, InfoCard.measure(context, caption, width))
+            or 0
+        return valueHeight, captionHeight
+    end
+    function self:MinimumHeight(width)
+        if not tiles then
+            return 0
+        end
+        local valueHeight, captionHeight = tileText(math.max(1, width - 20))
+        return math.max(136, imageSize + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
+    end
     function self:Layout()
         local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
+        if tiles then
+            width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 20)
+            local valueHeight, captionHeight = tileText(width)
+            local textHeight = valueHeight + (captionHeight > 0 and captionHeight + 4 or 0)
+            local top = imageSize + 20 + math.max(0, (height - imageSize - 30 - textHeight) / 2)
+            label.Position = UDim2.fromOffset(10, top)
+            label.Size = UDim2.fromOffset(width, valueHeight)
+            if caption then
+                caption.Visible = captionHeight > 0
+                caption.Position = UDim2.fromOffset(10, top + valueHeight + 4)
+                caption.Size = UDim2.fromOffset(width, captionHeight)
+            end
+            return
+        end
         local valueHeight = compact and label.TextSize or InfoCard.measure(context, label, width)
         if caption then
             InfoCard.placeText(

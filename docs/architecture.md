@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.31`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.32`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -136,3 +136,8 @@ controls/SelectionList compone AddChoiceCards y AddPriorityList sobre rendering/
 ## Paneles auxiliares y densidad en .31
 
 windows/ExtraWindow sigue siendo propietario de las ventanas auxiliares: Overlay selecciona la superficie principal y su jerarquía; FitViewport adapta y limita ventanas fijas, arrastre y recuperación del tamaño. Elements construye los controles y el cuerpo conserva su scroll nativo. SelectionList elige densidad y SelectionCard dispone miniatura y textos compactos sin cambiar los tokens de apariencia. El consumidor decide visibilidad, datos, preferencias y efectos; los módulos de juego permanecen fuera de la biblioteca.
+
+
+## Geometría de Tiles en .32
+
+SelectionCard dispone y mide imagen superior y textos acotados. SelectionList resuelve columnas y comparte el mayor alto de las tarjetas de una fila. Las medidas se expresan en unidades lógicas y se respetan los tokens existentes. No hay relojes, estados de votación ni lectores de GUI del juego en estos componentes genéricos.

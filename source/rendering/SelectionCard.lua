@@ -2,7 +2,8 @@
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles)
+    compact = compact and not tiles
     trailingInset = trailingInset or (caption and 32 or 10)
     local imageSize = compact and 32 or 48
     local textX = imageSize + 20
@@ -30,6 +31,10 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
     })
+    if tiles then
+        photo.AnchorPoint = Vector2.new(0.5, 0)
+        photo.Position = UDim2.new(0.5, 0, 0, 10)
+    end
     local loader = createImageFallback(context)(image, fallback)
     local label = context.Text(root, "", {
         Name = "SelectionLabel",
@@ -37,7 +42,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         Size = UDim2.new(1, -textX - trailingInset, 1, 0),
         TextSize = 13,
         TextWrapped = not compact,
-        TextTruncate = compact and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None,
+        TextTruncate = (compact or tiles) and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None,
         RichText = false,
         TextYAlignment = Enum.TextYAlignment.Top,
     })
@@ -49,11 +54,43 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         end
         caption.TextSize = math.floor(11 * (context.NextUI.TextScale or 1) + 0.5)
         caption.TextColor3 = context.T.Sub
+        if tiles then
+            caption.TextTruncate = Enum.TextTruncate.AtEnd
+        end
     end
     local self = { Gui = root, Label = label, Border = border }
+    local function tileText(width)
+        local valueHeight = math.min(label.TextSize * 2, InfoCard.measure(context, label, width))
+        local captionHeight = caption
+                and caption.Text ~= ""
+                and math.min(caption.TextSize * 2, InfoCard.measure(context, caption, width))
+            or 0
+        return valueHeight, captionHeight
+    end
+    function self:MinimumHeight(width)
+        if not tiles then
+            return 0
+        end
+        local valueHeight, captionHeight = tileText(math.max(1, width - 20))
+        return math.max(136, imageSize + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
+    end
     function self:Layout()
         local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
+        if tiles then
+            width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 20)
+            local valueHeight, captionHeight = tileText(width)
+            local textHeight = valueHeight + (captionHeight > 0 and captionHeight + 4 or 0)
+            local top = imageSize + 20 + math.max(0, (height - imageSize - 30 - textHeight) / 2)
+            label.Position = UDim2.fromOffset(10, top)
+            label.Size = UDim2.fromOffset(width, valueHeight)
+            if caption then
+                caption.Visible = captionHeight > 0
+                caption.Position = UDim2.fromOffset(10, top + valueHeight + 4)
+                caption.Size = UDim2.fromOffset(width, captionHeight)
+            end
+            return
+        end
         local valueHeight = compact and label.TextSize or InfoCard.measure(context, label, width)
         if caption then
             InfoCard.placeText(

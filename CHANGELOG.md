@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.32
+
+- Añade Layout=Tiles a AddChoiceCards con imagen superior y textos limitados a dos líneas.
+- Columns permite fijar entre una y seis columnas en las tarjetas de selección; se conserva la distribución responsive al omitirlo.
+- Las filas Tiles adaptan su altura al texto desde 136 px; miniaturas de 48, tipografía y superficies nativas sin cambios.
+- Conserva estilos normales/compactos, API 4 y 45 iconos. Pasan 20 suites, incluidas tres tarjetas horizontales en PC/móvil.
+
 ## 1.3.5-valhalla.31
 
 - Añade Compact=true a ChoiceCards/PriorityList: una columna, tarjetas de 48 px, imágenes de 32 y texto nativo sin desbordar.

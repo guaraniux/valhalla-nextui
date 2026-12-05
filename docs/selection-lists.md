@@ -32,3 +32,10 @@ SelectionList.luau ejercita selección manual, bloqueo, orden/exclusión, export
 ## Densidad compacta desde .31
 
 Compact=true está disponible en AddChoiceCards y AddPriorityList. Usa una columna, filas de 48 px, miniatura de 32, icono de reserva de 16 y separación de 8. Title/Details conservan tamaños de 13/11 y una línea con truncado; los textos se centran como bloque y reservan el espacio de controles. Omitir Compact conserva las tarjetas de 80 px y miniaturas de 48. Las flags, imágenes, selección, orden, bloqueos y limpieza mantienen el contrato de .30. AuxiliaryWindows.luau verifica la composición compacta dentro de AddWindow.
+
+
+## Tarjetas con imagen superior desde .32
+
+AddChoiceCards({Layout="Tiles",Columns=3,Items=...}) mantiene tres opciones en una misma fila, incluso con viewport estrecho. Columns es opcional, entero de 1 a 6, y puede fijar también las columnas de las tarjetas normales. PriorityList mantiene una columna. Sin Columns, las selecciones conservan su distribución responsive; Compact continúa en una columna por defecto.
+
+Tiles coloca una imagen de 48 px centrada arriba, título y detalles debajo, con márgenes de 10. Conserva los tamaños de texto de 13/11, admite hasta dos líneas por texto y trunca el exceso. SelectionCard mide un alto mínimo; SelectionList comparte el mayor alto de la fila, desde 136 px. Se mantienen los IDs, selección, flags, imágenes, bloqueos, temas y destrucción de .30. Compact se subordina a Tiles cuando se declaran juntos. SelectionTiles.luau verifica tres opciones horizontales, texto acotado, selección y doce temas en PC/móvil.
