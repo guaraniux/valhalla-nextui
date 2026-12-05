@@ -1,4 +1,5 @@
 -- Propósito: Construye el control Dropdown.
+local SelectionCard = require("rendering.SelectionCard")
 return function(context)
     local NextUI = context.NextUI
     local T = context.T
@@ -22,12 +23,14 @@ return function(context)
     function self:AddDropdown(o)
         local values, multi = o.Values or {}, o.Multi == true
         local valueLabels = o.ValueLabels or {}
+        local cards, valueImages = o.Style == "Cards", o.ValueImages or {}
+        assert(not cards or not multi, "Card dropdowns require a single selection")
         local function display(value)
             return NextUI:ResolveText(valueLabels[value] or value)
         end
-        local h = hgt(o)
+        local h = cards and 80 or hgt(o)
         local f = row(h)
-        local _, setTitle = head(f, o, 126, h)
+        local caption, setTitle = head(f, o, 126, h)
         local boxStroke = Stroke("Border", 0.3)
         local box = New("Frame", right(f, 112, 26, { BackgroundColor3 = "$Element" }), { Corner(4), boxStroke })
         local shown = Text(box, "", {
@@ -44,9 +47,19 @@ return function(context)
             "Sub",
             { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0) }
         )
+        local preview
+        if cards then
+            preview = SelectionCard.create(context, f, o.PlaceholderIcon, caption)
+            box:Destroy()
+            box, boxStroke, shown = preview.Gui, preview.Border, preview.Label
+            arrow = Icon(box, "chevron-down", 16, "Sub", {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -12, 0.5, 0),
+            })
+        end
 
         local win = (self._ctx and self._ctx.win) or NextUI.Windows[#NextUI.Windows]
-        local obj, sel, cur, items = {}, {}, nil, {}
+        local obj, sel, cur, items = { Gui = f }, {}, nil, {}
         function obj:SetTitle(title)
             setTitle(title)
         end
@@ -59,7 +72,13 @@ return function(context)
             end
             return #values >= 8
         end
-        local function popHeight(n, withSearch)
+        local function columns(width)
+            return cards and width >= 360 and 2 or 1
+        end
+        local function popHeight(n, withSearch, width)
+            if cards then
+                return 12 + (withSearch and 32 or 0) + math.max(1, math.min(3, math.ceil(n / columns(width)))) * 80 - 8
+            end
             return 12 + (withSearch and 32 or 0) + math.max(1, math.min(n, MAXV)) * ROW
         end
         local function result()
@@ -80,7 +99,11 @@ return function(context)
                 local on = multi and sel[v] or (cur == v)
                 Tween(it.btn, { BackgroundColor3 = on and T.Hover or T.Element })
                 Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
-                Tween(it.mark, { ImageTransparency = on and 0 or 1 })
+                if it.card then
+                    it.card:SetSelected(on)
+                else
+                    Tween(it.mark, { ImageTransparency = on and 0 or 1 })
+                end
             end
             if multi then
                 local r = result()
@@ -91,6 +114,9 @@ return function(context)
                 shown.Text = #labels > 0 and table.concat(labels, ", ") or NextUI:Localize("none", "None")
             else
                 shown.Text = cur and display(cur) or NextUI:Localize("none", "None")
+            end
+            if preview then
+                preview:SetImage(cur and valueImages[cur])
             end
         end
         local function fire(silent)
@@ -123,6 +149,9 @@ return function(context)
             paint()
         end
         local function choose(v)
+            if obj:IsLocked() or not open then
+                return
+            end
             if multi then
                 sel[v] = not sel[v] or nil
             else
@@ -136,6 +165,9 @@ return function(context)
         end
 
         local function openPop()
+            if obj:IsLocked() then
+                return
+            end
             local main, sc = win and win._main, win and win._scale
             if not main then
                 return
@@ -146,12 +178,18 @@ return function(context)
             local bw, bh = box.AbsoluteSize.X / k, box.AbsoluteSize.Y / k
             local mainW, mainH = main.AbsoluteSize.X / k, main.AbsoluteSize.Y / k
             local withSearch = useSearch()
-            local popW = math.max(bw, 170)
-            local popH = popHeight(#values, withSearch)
+            local popW = cards and math.min(math.max(bw, 360), mainW - 16) or math.max(bw, 170)
+            local popH = popHeight(#values, withSearch, popW)
+            if cards then
+                popH = math.min(popH, math.max(1, mainH - 16))
+            end
             local below = rel.Y + bh + 4
             local flip = below + popH > mainH - 28 and rel.Y - 4 - popH > 8
             local px = math.clamp(rel.X + bw, math.min(popW + 8, mainW - 8), mainW - 8)
             local py = flip and (rel.Y - 4) or below
+            if cards then
+                py = math.clamp(flip and py - popH or py, 8, math.max(8, mainH - 8 - popH))
+            end
 
             local catcher = New("TextButton", {
                 Name = "DropCatcher",
@@ -164,7 +202,7 @@ return function(context)
             })
             local holder = New("Frame", {
                 Name = "DropPopup",
-                AnchorPoint = Vector2.new(1, flip and 1 or 0),
+                AnchorPoint = Vector2.new(1, not cards and flip and 1 or 0),
                 Position = UDim2.fromOffset(px, py),
                 Size = UDim2.fromOffset(popW, popH),
                 BackgroundTransparency = 1,
@@ -243,34 +281,51 @@ return function(context)
                 Size = UDim2.new(1, -12, 0, popH - listY - 6),
                 BackgroundTransparency = 1,
                 BorderSizePixel = 0,
-                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                AutomaticCanvasSize = cards and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
                 CanvasSize = UDim2.new(),
                 Parent = group,
-            }, { List(2), Pad(0, 0, 8, 0) })
+            }, cards and {} or { List(2), Pad(0, 0, 8, 0) })
             Scroller(list)
 
             local newItems, order = {}, {}
             for idx, v in ipairs(values) do
-                local b = New("TextButton", {
-                    Size = UDim2.new(1, 0, 0, 26),
-                    BackgroundColor3 = "$Element",
-                    AutoButtonColor = false,
-                    Text = "",
-                    LayoutOrder = idx,
-                    Parent = list,
-                }, { Corner(4) })
-                local lbl = Text(b, display(v), {
-                    Position = UDim2.fromOffset(10, 0),
-                    Size = UDim2.new(1, -34, 1, 0),
-                    TextSize = 12,
-                    TextTruncate = Enum.TextTruncate.AtEnd,
-                })
-                local mark = Icon(b, "check", 14, "Accent", {
-                    AnchorPoint = Vector2.new(1, 0.5),
-                    Position = UDim2.new(1, -8, 0.5, 0),
-                    ImageTransparency = 1,
-                })
-                local it = { btn = b, label = lbl, mark = mark, value = v }
+                local card = cards and SelectionCard.create(context, list, o.PlaceholderIcon)
+                local b = card and card.Gui
+                    or New("TextButton", {
+                        Size = UDim2.new(1, 0, 0, 26),
+                        BackgroundColor3 = "$Element",
+                        AutoButtonColor = false,
+                        Text = "",
+                        LayoutOrder = idx,
+                        Parent = list,
+                    }, { Corner(4) })
+                local lbl = card and card.Label
+                    or Text(b, display(v), {
+                        Position = UDim2.fromOffset(10, 0),
+                        Size = UDim2.new(1, -34, 1, 0),
+                        TextSize = 12,
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                    })
+                local mark = not cards
+                    and Icon(b, "check", 14, "Accent", {
+                        AnchorPoint = Vector2.new(1, 0.5),
+                        Position = UDim2.new(1, -8, 0.5, 0),
+                        ImageTransparency = 1,
+                    })
+                local button = b
+                if card then
+                    card:SetImage(valueImages[v])
+                    button = New("TextButton", {
+                        Name = "Select",
+                        Size = UDim2.fromScale(1, 1),
+                        BackgroundTransparency = 1,
+                        Text = "",
+                        AutoButtonColor = false,
+                        ZIndex = 5,
+                        Parent = b,
+                    })
+                end
+                local it = { btn = b, label = lbl, mark = mark, value = v, card = card }
                 newItems[v] = it
                 table.insert(order, it)
                 b.MouseEnter:Connect(function()
@@ -283,7 +338,7 @@ return function(context)
                     local on = multi and sel[v] or (cur == v)
                     Tween(b, { BackgroundColor3 = on and T.Hover or T.Element }, 0.08)
                 end)
-                b.MouseButton1Click:Connect(function()
+                button.MouseButton1Click:Connect(function()
                     choose(v)
                 end)
             end
@@ -310,14 +365,31 @@ return function(context)
                         or tostring(it.value):lower():find(q, 1, true) ~= nil
                     it.btn.Visible = show
                     if show then
+                        if cards then
+                            local cols = columns(popW)
+                            local w = (popW - 20 - (cols - 1) * 8) / cols
+                            it.btn.Size = UDim2.fromOffset(w, 72)
+                            it.btn.Position = UDim2.fromOffset((n % cols) * (w + 8), math.floor(n / cols) * 80)
+                        end
                         n = n + 1
                     end
                 end
                 empty.Visible = n == 0
                 list.CanvasPosition = Vector2.zero
-                local newH = popHeight(n, withSearch)
+                local newH = popHeight(n, withSearch, popW)
+                if cards then
+                    newH = math.min(newH, math.max(1, mainH - 16))
+                    list.CanvasSize = UDim2.fromOffset(0, math.max(26, math.ceil(n / columns(popW)) * 80 - 8))
+                    holder.Position = UDim2.fromOffset(
+                        px,
+                        math.clamp(flip and rel.Y - 4 - newH or below, 8, math.max(8, mainH - 8 - newH))
+                    )
+                end
                 Tween(holder, { Size = UDim2.fromOffset(popW, newH) }, 0.12)
                 Tween(list, { Size = UDim2.new(1, -12, 0, newH - listY - 6) }, 0.12)
+            end
+            if cards then
+                applyFilter("")
             end
             if searchBox then
                 searchBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -393,6 +465,11 @@ return function(context)
             close()
             paint()
         end
+        function obj:SetValueImages(images)
+            valueImages = images or {}
+            close()
+            paint()
+        end
         function obj:Refresh(newValues)
             values, sel, cur = newValues or {}, {}, nil
             close()
@@ -413,6 +490,14 @@ return function(context)
             obj:Set(o.Default, true)
         end
         lockable(f, o, obj)
+        f.Destroying:Connect(function()
+            NextUI._drops[f] = nil
+            if popup then
+                popup.catcher:Destroy()
+                popup.holder:Destroy()
+                popup = nil
+            end
+        end)
         return obj
     end
 end

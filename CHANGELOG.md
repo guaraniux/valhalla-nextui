@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.3.5-valhalla.27
+
+- Añade Style="Cards", ValueImages, PlaceholderIcon y SetValueImages al dropdown de selección única. Expone Gui también para la variante tradicional.
+- Tarjeta compacta con miniatura de 48 píxeles y galería de una/dos columnas, búsqueda, borde de selección y límites de ventana.
+- SelectionCard comparte InfoCard e ImageFallback: reserva exclusiva, cargas anteriores descartadas y observadores liberados al cerrar.
+- Conserva flags por ID, localización, temas y bloqueo; un botón de un popup cerrado no cambia la selección. El cierre del propietario elimina popups y registros de apertura.
+- 17 suites, incluyendo PC/móvil, doce temas, filtros, imagen, perfiles, límites y cierre. API 4 y 45 iconos sin cambios. La revisión visual en Roblox real queda pendiente del consumidor.
+
+
 ## 1.3.5-valhalla.26
 
 - Añade Caption/CaptionKey/CaptionValues a tarjetas: etiqueta simple encima de la acción, con el formato de InfoGrid.

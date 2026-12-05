@@ -120,3 +120,7 @@ Primitives conserva el callback de pintura como primer resultado de Switch/Check
 ## Formato compartido de tarjetas en .26
 
 InfoCard posee caption, measure y placeText, reutilizados por InfoGrid y ToggleCard. Caption es una etiqueta simple encima del valor o acción: 11 píxeles Sub, 4 de separación y valor nativo de 13 píxeles Text, respetando TextScale. Toggle conserva el desplazamiento X de Factory.right y ToggleCard solo centra Y; se elimina el margen particular de 10 píxeles. La aplicación declara claves de rol y acción; NextUI no conoce roles ni armas. Se conservan paletas, superficies, iconos y callbacks.
+
+## Selección visual en .27
+
+controls/Dropdown mantiene la selección por ID, flags, etiquetas localizadas, búsqueda, apertura, bloqueo y ciclo de vida del selector tradicional y Style="Cards". rendering/SelectionCard se limita a miniatura, etiqueta y borde, reutilizando rendering/InfoCard y assets/ImageFallback. Las imágenes llegan por ValueImages/SetValueImages; datos y decisiones de dominio pertenecen al consumidor. Los popups se destruyen con su propietario y los clics de popups cerrados se ignoran. No se añade lógica específica de inventarios o juegos a la biblioteca.

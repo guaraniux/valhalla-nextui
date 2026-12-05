@@ -167,3 +167,7 @@ AddToggle y AddToggleRow aceptan BadgeKey/BadgeValues. Cards=true centra título
 ## Etiquetas simples y margen nativo en .26
 
 AddToggleRow({ Cards = true, Items = { { CaptionKey = "app.role", TitleKey = "app.action", Style = "Switch", Flag = "example.action" } } }) muestra Caption como etiqueta simple arriba de Title, sin insignia. Se admiten Caption, CaptionKey y CaptionValues. Se comparten los 11/13 píxeles base y la colocación de InfoGrid; TextScale se respeta. El switch conserva la separación horizontal de Factory.right, actualmente 4 píxeles, igual a los interruptores normales. La superficie, icono y visibilidad condicional conservan sus contratos. Badge/BadgeKey siguen disponibles para insignias explícitas; son una alternativa visual a Caption. API 4 se mantiene.
+
+## Selección visual desde 1.3.5-valhalla.27
+
+AddDropdown admite Style="Cards" para selección única, ValueImages={[id]=fuente} y PlaceholderIcon. Conserva Values, ValueLabels, Flag, Default, Search, Set/Get/Refresh/SetValueLabels, SetLocked e IsLocked. SetValueImages actualiza fuentes y cierra una galería abierta. Gui identifica el control propietario en ambas variantes. El estilo de tarjetas no admite Multi=true. El contrato completo está en [dropdown-cards.md](dropdown-cards.md). La biblioteca no obtiene imágenes, precios ni reglas del juego por su cuenta. API 4 se mantiene.

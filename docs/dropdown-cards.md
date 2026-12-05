@@ -1,0 +1,33 @@
+# Selector visual de tarjetas
+
+## Contrato
+
+Desde 1.3.5-valhalla.27, AddDropdown permite Style="Cards" en selección única. Values contiene los IDs; ValueLabels ofrece nombres o Message; ValueImages relaciona esos mismos IDs con fuentes de imagen. Flag persiste solo el ID, nunca la imagen. Default, Search y PlaceholderIcon siguen los contratos nativos. Multi=true se rechaza en esta variante; el dropdown tradicional no cambia su presentación.
+
+```lua
+local choice = section:AddDropdown({
+    Title = "Item",
+    Style = "Cards",
+    Flag = "example.item",
+    Values = { "one", "two" },
+    ValueLabels = { one = "First", two = "Second" },
+    ValueImages = { one = "rbxassetid://42", two = "rbxassetid://43" },
+    Default = "one",
+    Search = true,
+    PlaceholderIcon = "photo",
+})
+choice:SetValueImages({ one = "rbxassetid://44" })
+choice:SetLocked(true)
+```
+
+## Presentación y ciclo de vida
+
+La tarjeta cerrada mide 80 píxeles lógicos y su miniatura, 48. La galería usa dos columnas desde 360 píxeles lógicos y una en anchos menores. Presenta hasta tres filas y limita la altura a la ventana; el resto se desplaza. La búsqueda acepta el nombre visible o el ID, compacta las posiciones de los resultados y conserva la selección. Un borde con Accent indica el elemento elegido. Se mantienen los tokens existentes y la tipografía nativa; el estilo no añade colores propios ni iconos al catálogo.
+
+Set/Get/Refresh/SetValueLabels y SetValueImages mantienen los IDs y actualizan la presentación. Actualizar etiquetas, imágenes o valores cierra la galería abierta. SetLocked cierra e impide abrirla. Un botón de una galería cerrada no puede cambiar la selección. Gui expone el propietario, tanto en Style="Cards" como en la variante tradicional.
+
+SelectionCard reutiliza InfoCard e ImageFallback. Las imágenes ausentes o fallidas muestran únicamente el icono de reserva. Durante la carga no se superpone ese icono; generaciones anteriores y trabajos posteriores al cierre no sobrescriben la fuente actual. El cierre del propietario elimina sus popups y registro de apertura y destruye las suscripciones de sus tarjetas.
+
+## Verificación
+
+DropdownCards.luau comprueba miniaturas, selección por botón, IDs del perfil, filtros por ID, actualización de imágenes y etiquetas, caption localizado, doce temas, cierre, bloqueo, botones obsoletos y límites de popup en PC/móvil y ancho de una columna. ImageFallback.luau cubre éxito, fallo y respuestas antiguas. Las pruebas utilizan servicios simulados; la revisión visual y de gestos en el cliente Roblox real permanece a cargo del consumidor.
