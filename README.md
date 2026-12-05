@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.28`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.29`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -119,3 +119,5 @@ Desde .26, las tarjetas de interruptores admiten CaptionKey para una etiqueta si
 Desde `.27`, `AddDropdown({ Style = "Cards", ValueImages = ... })` muestra una selección compacta con miniatura y galería responsive. Conserva IDs, flags, filtros, traducciones y bloqueos nativos; `SetValueImages` actualiza las fuentes. Las imágenes y reglas de selección del consumidor son explícitas. Consulta [el contrato de tarjetas](docs/dropdown-cards.md). API 4 y 45 iconos sin cambios.
 
 Desde `.28`, el selector visual conserva el trazo completo y usa los márgenes y centrado de las tarjetas existentes. La galería reserva un píxel para el borde, con margen y separación de ocho; miniatura y texto usan diez. InfoCard.placeText comparte el centrado de etiqueta/valor, con un desplazamiento interno opcional. La paleta y API 4 permanecen.
+
+Desde `.29`, la galería calcula su ancho según el thumb nativo y distribuye píxeles enteros entre columnas, conservando un píxel lógico de separación sin perder el resto por redondeo. API 4 y comportamiento de selección permanecen.

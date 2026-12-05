@@ -37,3 +37,9 @@ DropdownCards.luau comprueba miniaturas, selección por botón, IDs del perfil, 
 La fila propietaria de Style="Cards" no recorta descendientes, para que el UIStroke de la superficie compartida sea visible entero. La galería reserva un píxel alrededor de las tarjetas dentro del scroll y usa ocho píxeles de margen externo y separación entre filas/columnas. La miniatura de 48 tiene margen izquierdo de diez y el texto comienza en 68, manteniendo diez de separación; el borde derecho de la flecha usa diez. Las imágenes y su contenedor no añaden un borde rectangular propio.
 
 SelectionCard mide el texto y reutiliza InfoCard.placeText con desplazamiento opcional. Los consumidores existentes de InfoCard mantienen 52 por defecto. Etiqueta y valor conservan la separación de cuatro y el mismo centrado vertical que las estadísticas. El cambio no altera paleta, contraste, radios ni selección. DropdownCards verifica estas condiciones, límites y limpieza en PC/móvil y doce temas.
+
+## Separación de la barra desde .29
+
+La galería usa ancho y desplazamiento del thumb de Scroller para reservar su espacio, con un píxel lógico entre borde de tarjeta y barra. Los anchos de columnas son enteros y la última recibe el resto, conservando la separación también en anchos impares. Se mantiene el píxel para el trazo en el origen y la separación de ocho entre columnas. Se sustituye la reserva fija, que dejaba margen adicional tras el redondeo de Roblox.
+
+DropdownCards compara la separación de las instancias con su escala en PC/móvil; falla en .28 y pasa con la corrección. La medición nativa de la galería anterior dio tres píxeles; el cálculo nuevo aplicado temporalmente dio uno y el popup se cerró restaurando su bloqueo. Esta medición valida la geometría, sin afirmar que se ejecutó una nueva instancia completa de la biblioteca.

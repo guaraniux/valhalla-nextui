@@ -295,7 +295,7 @@ return function(context)
                 CanvasSize = UDim2.new(),
                 Parent = group,
             }, cards and {} or { List(2), Pad(0, 0, 8, 0) })
-            Scroller(list)
+            local scrollbar = Scroller(list)
 
             local newItems, order = {}, {}
             for idx, v in ipairs(values) do
@@ -369,6 +369,10 @@ return function(context)
             local function applyFilter(q)
                 q = q:lower():match("^%s*(.-)%s*$")
                 local n = 0
+                local cols = columns(popW)
+                local gutter = scrollbar.thumb.Size.X.Offset - scrollbar.thumb.Position.X.Offset + 2
+                local contentWidth = math.floor(popW - padding * 2 - gutter)
+                local columnWidth = math.floor((contentWidth - (cols - 1) * 8) / cols)
                 for _, it in ipairs(order) do
                     local show = q == ""
                         or display(it.value):lower():find(q, 1, true) ~= nil
@@ -376,10 +380,12 @@ return function(context)
                     it.btn.Visible = show
                     if show then
                         if cards then
-                            local cols = columns(popW)
-                            local w = (popW - padding * 2 - 10 - (cols - 1) * 8) / cols
+                            local column = n % cols
+                            local w = column == cols - 1 and contentWidth - (cols - 1) * (columnWidth + 8)
+                                or columnWidth
                             it.btn.Size = UDim2.fromOffset(w, 72)
-                            it.btn.Position = UDim2.fromOffset(1 + (n % cols) * (w + 8), 1 + math.floor(n / cols) * 80)
+                            it.btn.Position =
+                                UDim2.fromOffset(1 + column * (columnWidth + 8), 1 + math.floor(n / cols) * 80)
                             it.card:Layout()
                         end
                         n = n + 1

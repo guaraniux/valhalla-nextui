@@ -94,6 +94,23 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     assert(p.AbsolutePosition.X + p.AbsoluteSize.X <= window._main.AbsolutePosition.X + window._main.AbsoluteSize.X + 1)
     assert(p.AbsolutePosition.Y + p.AbsoluteSize.Y <= window._main.AbsolutePosition.Y + window._main.AbsoluteSize.Y + 1)
     local first, secondCard = item(p, "First box"), item(p, "Second box")
+    local scrollbar
+    for _, current in ipairs(ui._scrollers) do
+        if current.sf == first.Parent then
+            scrollbar = current
+            break
+        end
+    end
+    assert(scrollbar)
+    local right = math.max(
+        first.AbsolutePosition.X + first.AbsoluteSize.X,
+        secondCard.AbsolutePosition.X + secondCard.AbsoluteSize.X
+    )
+    local scale = first.AbsoluteSize.X / first.Size.X.Offset
+    assert(
+        math.abs(scrollbar.thumb.AbsolutePosition.X - right - scale) < 0.01,
+        "Cards must leave one logical pixel before the native scroll thumb"
+    )
     assert(first.Position.X.Offset >= 1 and first.Position.Y.Offset >= 1, "Gallery strokes need space inside the clip")
     assert(
         first.Position.X.Offset ~= secondCard.Position.X.Offset

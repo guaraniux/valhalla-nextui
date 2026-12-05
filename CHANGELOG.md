@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.29
+
+- Ajusta la distancia entre tarjetas de galería y scroll al ancho/desplazamiento real del thumb nativo.
+- Distribuye anchos enteros y asigna el resto a la última columna; evita perder píxeles y dejar margen sobrante.
+- Regresión de instancias y escala: un píxel lógico entre tarjeta y thumb, PC/móvil. Medición nativa con el cálculo aplicado temporalmente: de tres a uno, sin cambiar flags.
+- 17 suites de biblioteca; conserva API 4, tipografía, bordes, temas, selección e iconos 45.
+
+
 ## 1.3.5-valhalla.28
 
 - Corrige el recorte del trazo de SelectionCard por la fila del dropdown y reserva un píxel dentro del scroll de la galería.
