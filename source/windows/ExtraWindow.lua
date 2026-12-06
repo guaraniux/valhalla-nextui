@@ -234,6 +234,7 @@ return function(context)
         local w = math.max(tonumber(o.Width) or (sz and sz.X) or 300, 140)
         local h = math.max(tonumber(o.Height) or (sz and sz.Y) or 180, 90)
         local resizable = o.Resizable ~= false
+        local autoHeight = o.AutoHeight == true and not resizable
 
         local minV = typeof(o.MinSize) == "Vector2" and o.MinSize or nil
         local maxV = typeof(o.MaxSize) == "Vector2" and o.MaxSize or nil
@@ -718,8 +719,17 @@ return function(context)
         local function clamp()
             local vp = gui.AbsoluteSize
             local fit = o.FitViewport == true and not resizable
-            if fit then
-                local size = UDim2.fromOffset(math.min(w, math.max(1, vp.X - 24)), math.min(h, math.max(1, vp.Y - 24)))
+            local height = autoHeight
+                    and math.max(
+                        90,
+                        headerH + 12 + math.floor(stack.AbsoluteSize.Y / math.max(uiScaleOf(stack), 0.01) + 0.5)
+                    )
+                or h
+            if fit or autoHeight then
+                local size = UDim2.fromOffset(
+                    fit and math.min(w, math.max(1, vp.X - 24)) or w,
+                    fit and math.min(height, math.max(1, vp.Y - 24)) or height
+                )
                 if main.Size ~= size then
                     main.Size = size
                 end
@@ -736,9 +746,12 @@ return function(context)
             end
         end
 
-        if o.FitViewport == true and not resizable then
+        if (o.FitViewport == true or autoHeight) and not resizable then
             on(gui:GetPropertyChangedSignal("AbsoluteSize"), clamp)
             on(scale:GetPropertyChangedSignal("Scale"), clamp)
+            if autoHeight then
+                on(stack:GetPropertyChangedSignal("AbsoluteSize"), clamp)
+            end
             clamp()
         end
         local dragging, dragStart, startPos = false, nil, nil

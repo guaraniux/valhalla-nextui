@@ -39,3 +39,10 @@ Compact=true está disponible en AddChoiceCards y AddPriorityList. Usa una colum
 AddChoiceCards({Layout="Tiles",Columns=3,Items=...}) mantiene tres opciones en una misma fila, incluso con viewport estrecho. Columns es opcional, entero de 1 a 6, y puede fijar también las columnas de las tarjetas normales. PriorityList mantiene una columna. Sin Columns, las selecciones conservan su distribución responsive; Compact continúa en una columna por defecto.
 
 Tiles coloca una imagen de 48 px centrada arriba, título y detalles debajo, con márgenes de 10. Conserva los tamaños de texto de 13/11, admite hasta dos líneas por texto y trunca el exceso. SelectionCard mide un alto mínimo; SelectionList comparte el mayor alto de la fila, desde 136 px. Se mantienen los IDs, selección, flags, imágenes, bloqueos, temas y destrucción de .30. Compact se subordina a Tiles cuando se declaran juntos. SelectionTiles.luau verifica tres opciones horizontales, texto acotado, selección y doce temas en PC/móvil.
+
+
+## Miniaturas fluidas desde .33
+
+En Layout=Tiles, ImageAspectRatio es un número finito mayor que cero. Por ejemplo, ImageAspectRatio=16/9 usa todo el ancho de tarjeta salvo los márgenes nativos de 10 px; calcula la altura proporcional y aplica ScaleType.Crop. SelectionCard incorpora esa medida al alto mínimo y SelectionList conserva un alto común por fila. Sin el parámetro, la imagen mantiene sus 48 px y ScaleType.Fit. Las filas normales, compactas y PriorityList no cambian.
+
+Si los elementos omiten Details, la etiqueta secundaria permanece oculta. El consumidor puede mostrar únicamente imagen y nombre. SelectionTiles verifica ambas variantes, márgenes, proporción, textos, selección y doce temas en PC/móvil.

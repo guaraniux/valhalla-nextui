@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.32`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.33`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -130,3 +130,6 @@ Desde `.31`, las listas admiten Compact=true: una columna, tarjeta de 48 px y mi
 
 
 Desde `.32`, AddChoiceCards admite Layout=Tiles y Columns para miniaturas superiores y tarjetas en una fila explícita. Conserva los estilos anteriores, tokens, imágenes, flags y bloqueos. El alto de las tarjetas se adapta al texto, desde 136 px. API 4, 45 iconos y 20 suites.
+
+
+Desde `.33`, Tiles admite ImageAspectRatio para ampliar la miniatura al ancho útil con recorte proporcional. AddWindow({Resizable=false,AutoHeight=true}) ajusta su altura al contenido y conserva el límite de FitViewport. Ambas opciones son genéricas y optativas; API 4, 45 iconos y 20 suites se conservan.

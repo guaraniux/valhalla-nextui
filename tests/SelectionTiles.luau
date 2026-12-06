@@ -49,6 +49,34 @@ for _, size in ipairs({ { 1280, 720, false }, { 390, 844, true }, { 600, 280, tr
     assert(label.TextWrapped and label.Size.Y.Offset <= label.TextSize * 2)
     cards[3]:FindFirstChild("Select").MouseButton1Click:Fire()
     assert(choice:Get() == "c")
+    local fluid = panel:AddChoiceCards({
+        Layout = "Tiles",
+        Columns = 3,
+        ImageAspectRatio = 16 / 9,
+        Items = {
+            { Id = "a", Title = "Research Facility", Image = "rbxassetid://1" },
+            { Id = "b", Title = "Bank 2", Image = "rbxassetid://2" },
+            { Id = "c", Title = "House 2", Image = "rbxassetid://3" },
+        },
+    })
+    for _, card in ipairs(fluid.Gui:GetChildren()) do
+        if card.Name == "SelectionCard" then
+            local picture
+            for _, child in ipairs(card:GetChildren()) do
+                if child:FindFirstChild("SelectionImage") then
+                    picture = child
+                end
+            end
+            local imageWidth = card.Size.X.Offset - 20
+            assert(picture and picture.Size.X.Offset == imageWidth, "Fluid images fill their card with native margins")
+            assert(math.abs(picture.Size.Y.Offset - imageWidth * 9 / 16) <= 0.5)
+            assert(picture:FindFirstChild("SelectionImage").ScaleType == env.Enum.ScaleType.Crop)
+            local name = card:FindFirstChild("SelectionLabel")
+            assert(name.Position.Y.Offset >= picture.Size.Y.Offset + 20)
+            assert(not card:FindFirstChild("SelectionDetails").Visible)
+            assert(card.Size.Y.Offset >= name.Position.Y.Offset + name.Size.Y.Offset + 9.99)
+        end
+    end
     for _, theme in ipairs(ui.ThemeOrder) do
         ui:SetTheme(theme, true)
     end

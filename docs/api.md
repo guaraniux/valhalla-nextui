@@ -190,3 +190,10 @@ AddChoiceCards y AddPriorityList admiten Compact=true para filas de 48 px y mini
 ## Tarjetas Tiles y columnas en .32
 
 AddChoiceCards admite Layout="Tiles" para miniatura superior y textos debajo, con alto adaptativo mínimo de 136 px. Columns fija entre 1 y 6 columnas, limitado a la cantidad de opciones visibles; sin esta opción se conserva el cálculo responsive. Las filas normales y Compact mantienen sus valores anteriores por defecto. PriorityList continúa vertical. La biblioteca decide geometría y truncado; el consumidor decide datos, selección y política. API 4 permanece vigente.
+
+
+## Miniaturas fluidas y altura automática en .33
+
+AddChoiceCards({Layout="Tiles",ImageAspectRatio=16/9,...}) ajusta la imagen al ancho interior y calcula su alto con esa relación. El valor debe ser positivo y finito. Se aplica recorte proporcional; al omitirlo se conservan imagen de 48 px y ajuste completo. Columns, valores, flags y bloqueos no cambian.
+
+AddWindow({Resizable=false,AutoHeight=true,FitViewport=true,...}) observa el alto nativo de Stack y ajusta la ventana al contenido: cabecera de 40 px, margen superior de 12 y Stack con su espaciado y relleno inferior de 16. El mínimo es 90 px. Crece y se reduce con el contenido; FitViewport impone el límite de pantalla con margen de 12 y permite scroll si hace falta. AutoHeight se aplica solo a ventanas no redimensionables; sin esa opción se conserva el alto configurado. SetSize conserva el ancho solicitado, pero la altura automática vuelve a seguir el contenido. API 4 se mantiene.

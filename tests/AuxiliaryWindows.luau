@@ -73,6 +73,31 @@ for _, size in ipairs({ { 1280, 720, false }, { 390, 844, true }, { 600, 280, tr
     bounds()
     services.UserInputService.InputEnded:Fire({ UserInputType = env.Enum.UserInputType.Touch })
     panel:Destroy()
+    local fitted = ui:AddWindow({
+        Title = "Content",
+        Overlay = true,
+        Width = 560,
+        Height = 400,
+        AutoHeight = true,
+        Resizable = false,
+        FitViewport = true,
+        Visible = false,
+    })
+    local stack = fitted.Gui:FindFirstChild("Body"):FindFirstChild("Stack")
+    -- Nota: El entorno simulado no calcula AutomaticSize; se inyecta únicamente su medida nativa de salida.
+    stack.Size = env.UDim2.new(1, -28, 0, 180)
+    stack:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+    assert(fitted:GetSize().Y == 232, "Content fit includes header, top inset and the stack including bottom padding")
+    stack.Size = env.UDim2.new(1, -28, 0, 100)
+    stack:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+    assert(fitted:GetSize().Y == 152, "Removing content must shrink the window")
+    services.resizeViewport(300, 130)
+    fitted.Gui.Parent:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+    assert(fitted:GetSize().Y <= 106, "Content fit still respects a short viewport")
+    services.resizeViewport(1280, 720)
+    fitted.Gui.Parent:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+    assert(fitted:GetSize().Y == 152)
+    fitted:Destroy()
     ui:Destroy()
 end
 print("Auxiliary windows passed: compact native cards, fixed viewport fit/recovery, drag bounds and PC/mobile.")

@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.33
+
+- Añade ImageAspectRatio a Tiles: miniatura al ancho interior, recorte proporcional y alto de fila adaptado.
+- Añade AutoHeight a ventanas fijas: altura del contenido con márgenes nativos, crecimiento y reducción; FitViewport limita el tamaño y conserva el scroll.
+- Mantiene los estilos anteriores al omitir las opciones, API 4 y 45 iconos. Pasan 20 suites; el ajuste de altura también se verificó con el módulo real y GUI nativa aislada.
+
 ## 1.3.5-valhalla.32
 
 - Añade Layout=Tiles a AddChoiceCards con imagen superior y textos limitados a dos líneas.

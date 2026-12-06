@@ -5260,6 +5260,13 @@ return function(context)
             Parent = context.getParent(),
         })
         local tiles = not priority and options.Layout == "Tiles"
+        local imageAspectRatio = tiles and options.ImageAspectRatio
+        if imageAspectRatio then
+            assert(
+                type(imageAspectRatio) == "number" and imageAspectRatio > 0 and imageAspectRatio < math.huge,
+                "ImageAspectRatio must be a positive finite number"
+            )
+        end
         local compact = options.Compact == true and not tiles
         local fixedColumns = not priority and options.Columns
         if fixedColumns then
@@ -5433,7 +5440,8 @@ return function(context)
                             caption,
                             priority and 112 or 10,
                             compact,
-                            tiles
+                            tiles,
+                            imageAspectRatio
                         ),
                     }
                     rows[id] = record
@@ -6671,7 +6679,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.32", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.33", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -10071,7 +10079,7 @@ __modules["rendering.SelectionCard"] = function(require)
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles, imageAspectRatio)
     compact = compact and not tiles
     trailingInset = trailingInset or (caption and 32 or 10)
     local imageSize = compact and 32 or 48
@@ -10092,7 +10100,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         BackgroundTransparency = 1,
         Image = "",
         BorderSizePixel = 0,
-        ScaleType = Enum.ScaleType.Fit,
+        ScaleType = imageAspectRatio and Enum.ScaleType.Crop or Enum.ScaleType.Fit,
         Parent = photo,
     })
     local fallback = context.Icon(photo, placeholderIcon or "photo", compact and 16 or 24, "Sub", {
@@ -10128,6 +10136,11 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         end
     end
     local self = { Gui = root, Label = label, Border = border }
+    local function tileImage(width)
+        local pictureWidth = imageAspectRatio and math.max(1, width - 20) or imageSize
+        return pictureWidth,
+            imageAspectRatio and math.max(1, math.floor(pictureWidth / imageAspectRatio + 0.5)) or imageSize
+    end
     local function tileText(width)
         local valueHeight = math.min(label.TextSize * 2, InfoCard.measure(context, label, width))
         local captionHeight = caption
@@ -10141,16 +10154,19 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             return 0
         end
         local valueHeight, captionHeight = tileText(math.max(1, width - 20))
-        return math.max(136, imageSize + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
+        local _, pictureHeight = tileImage(width)
+        return math.max(136, pictureHeight + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
     end
     function self:Layout()
         local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
         if tiles then
             width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 20)
+            local pictureWidth, pictureHeight = tileImage(width + 20)
+            photo.Size = UDim2.fromOffset(pictureWidth, pictureHeight)
             local valueHeight, captionHeight = tileText(width)
             local textHeight = valueHeight + (captionHeight > 0 and captionHeight + 4 or 0)
-            local top = imageSize + 20 + math.max(0, (height - imageSize - 30 - textHeight) / 2)
+            local top = pictureHeight + 20 + math.max(0, (height - pictureHeight - 30 - textHeight) / 2)
             label.Position = UDim2.fromOffset(10, top)
             label.Size = UDim2.fromOffset(width, valueHeight)
             if caption then
@@ -11008,6 +11024,7 @@ return function(context)
         local w = math.max(tonumber(o.Width) or (sz and sz.X) or 300, 140)
         local h = math.max(tonumber(o.Height) or (sz and sz.Y) or 180, 90)
         local resizable = o.Resizable ~= false
+        local autoHeight = o.AutoHeight == true and not resizable
 
         local minV = typeof(o.MinSize) == "Vector2" and o.MinSize or nil
         local maxV = typeof(o.MaxSize) == "Vector2" and o.MaxSize or nil
@@ -11492,8 +11509,17 @@ return function(context)
         local function clamp()
             local vp = gui.AbsoluteSize
             local fit = o.FitViewport == true and not resizable
-            if fit then
-                local size = UDim2.fromOffset(math.min(w, math.max(1, vp.X - 24)), math.min(h, math.max(1, vp.Y - 24)))
+            local height = autoHeight
+                    and math.max(
+                        90,
+                        headerH + 12 + math.floor(stack.AbsoluteSize.Y / math.max(uiScaleOf(stack), 0.01) + 0.5)
+                    )
+                or h
+            if fit or autoHeight then
+                local size = UDim2.fromOffset(
+                    fit and math.min(w, math.max(1, vp.X - 24)) or w,
+                    fit and math.min(height, math.max(1, vp.Y - 24)) or height
+                )
                 if main.Size ~= size then
                     main.Size = size
                 end
@@ -11510,9 +11536,12 @@ return function(context)
             end
         end
 
-        if o.FitViewport == true and not resizable then
+        if (o.FitViewport == true or autoHeight) and not resizable then
             on(gui:GetPropertyChangedSignal("AbsoluteSize"), clamp)
             on(scale:GetPropertyChangedSignal("Scale"), clamp)
+            if autoHeight then
+                on(stack:GetPropertyChangedSignal("AbsoluteSize"), clamp)
+            end
             clamp()
         end
         local dragging, dragStart, startPos = false, nil, nil

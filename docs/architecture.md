@@ -1,6 +1,6 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.32`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.33`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -141,3 +141,10 @@ windows/ExtraWindow sigue siendo propietario de las ventanas auxiliares: Overlay
 ## Geometría de Tiles en .32
 
 SelectionCard dispone y mide imagen superior y textos acotados. SelectionList resuelve columnas y comparte el mayor alto de las tarjetas de una fila. Las medidas se expresan en unidades lógicas y se respetan los tokens existentes. No hay relojes, estados de votación ni lectores de GUI del juego en estos componentes genéricos.
+
+
+## Imágenes fluidas y ajuste al contenido en .33
+
+SelectionCard calcula imagen proporcional y alto mínimo desde ImageAspectRatio; SelectionList valida la opción y comparte el alto por fila. ExtraWindow posee AutoHeight, la observación de la medida automática nativa de Stack, conversión de escala, redondeo a píxeles y límites de viewport. El consumidor decide contenido y traducciones; no calcula manualmente el espacio del panel ni introduce geometría privada de ventanas. No hay lógica de juegos en la biblioteca.
+
+AuxiliaryWindows simula únicamente la medida de salida de AutomaticSize, ya que el entorno de regresión no implementa ese motor. Una prueba adicional del módulo de producción con GUI nativa invisible confirmó crecimiento a 244 px y reducción a 100 px al retirar contenido. La superficie y conexiones de prueba se destruyeron; no se modificó el personaje ni una interfaz del juego.

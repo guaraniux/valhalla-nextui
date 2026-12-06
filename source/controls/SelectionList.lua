@@ -13,6 +13,13 @@ return function(context)
             Parent = context.getParent(),
         })
         local tiles = not priority and options.Layout == "Tiles"
+        local imageAspectRatio = tiles and options.ImageAspectRatio
+        if imageAspectRatio then
+            assert(
+                type(imageAspectRatio) == "number" and imageAspectRatio > 0 and imageAspectRatio < math.huge,
+                "ImageAspectRatio must be a positive finite number"
+            )
+        end
         local compact = options.Compact == true and not tiles
         local fixedColumns = not priority and options.Columns
         if fixedColumns then
@@ -186,7 +193,8 @@ return function(context)
                             caption,
                             priority and 112 or 10,
                             compact,
-                            tiles
+                            tiles,
+                            imageAspectRatio
                         ),
                     }
                     rows[id] = record

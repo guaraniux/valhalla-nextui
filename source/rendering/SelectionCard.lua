@@ -2,7 +2,7 @@
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles)
+function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles, imageAspectRatio)
     compact = compact and not tiles
     trailingInset = trailingInset or (caption and 32 or 10)
     local imageSize = compact and 32 or 48
@@ -23,7 +23,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         BackgroundTransparency = 1,
         Image = "",
         BorderSizePixel = 0,
-        ScaleType = Enum.ScaleType.Fit,
+        ScaleType = imageAspectRatio and Enum.ScaleType.Crop or Enum.ScaleType.Fit,
         Parent = photo,
     })
     local fallback = context.Icon(photo, placeholderIcon or "photo", compact and 16 or 24, "Sub", {
@@ -59,6 +59,11 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
         end
     end
     local self = { Gui = root, Label = label, Border = border }
+    local function tileImage(width)
+        local pictureWidth = imageAspectRatio and math.max(1, width - 20) or imageSize
+        return pictureWidth,
+            imageAspectRatio and math.max(1, math.floor(pictureWidth / imageAspectRatio + 0.5)) or imageSize
+    end
     local function tileText(width)
         local valueHeight = math.min(label.TextSize * 2, InfoCard.measure(context, label, width))
         local captionHeight = caption
@@ -72,16 +77,19 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             return 0
         end
         local valueHeight, captionHeight = tileText(math.max(1, width - 20))
-        return math.max(136, imageSize + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
+        local _, pictureHeight = tileImage(width)
+        return math.max(136, pictureHeight + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
     end
     function self:Layout()
         local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
         if tiles then
             width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 20)
+            local pictureWidth, pictureHeight = tileImage(width + 20)
+            photo.Size = UDim2.fromOffset(pictureWidth, pictureHeight)
             local valueHeight, captionHeight = tileText(width)
             local textHeight = valueHeight + (captionHeight > 0 and captionHeight + 4 or 0)
-            local top = imageSize + 20 + math.max(0, (height - imageSize - 30 - textHeight) / 2)
+            local top = pictureHeight + 20 + math.max(0, (height - pictureHeight - 30 - textHeight) / 2)
             label.Position = UDim2.fromOffset(10, top)
             label.Size = UDim2.fromOffset(width, valueHeight)
             if caption then
