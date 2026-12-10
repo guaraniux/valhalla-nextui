@@ -25,6 +25,7 @@ return function(context)
         local values, multi = o.Values or {}, o.Multi == true
         local valueLabels = o.ValueLabels or {}
         local cards, valueImages = o.Style == "Cards", o.ValueImages or {}
+        local valueDetails = o.ValueDetails or {}
         assert(not cards or not multi, "Card dropdowns require a single selection")
         local function display(value)
             return NextUI:ResolveText(valueLabels[value] or value)
@@ -109,6 +110,7 @@ return function(context)
                 Tween(it.btn, { BackgroundColor3 = on and T.Hover or T.Element })
                 Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
                 if it.card then
+                    it.card:SetDetails(valueDetails[v])
                     it.card:SetSelected(on)
                     it.card:Layout()
                 else
@@ -127,6 +129,7 @@ return function(context)
             end
             if preview then
                 preview:SetImage(cur and valueImages[cur])
+                preview:SetDetails(cur and valueDetails[cur])
                 preview:Layout()
             end
         end
@@ -480,6 +483,11 @@ return function(context)
         end
         function obj:SetValueImages(images)
             valueImages = images or {}
+            close()
+            paint()
+        end
+        function obj:SetValueDetails(details)
+            valueDetails = details or {}
             close()
             paint()
         end

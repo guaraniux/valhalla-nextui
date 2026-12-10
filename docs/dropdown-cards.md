@@ -1,5 +1,9 @@
 # Selector visual de tarjetas
 
+## Detalles por opción desde .35
+
+ValueDetails relaciona cada ID con un texto o Message. SetValueDetails reemplaza el mapa y actualiza la selección; cierra una galería abierta como los setters de imágenes y etiquetas. La galería muestra el detalle bajo el nombre con la tipografía y medición compartidas de SelectionCard. Los detalles no modifican IDs, búsquedas, flags ni valores persistidos. Omitirlos conserva la presentación anterior. La biblioteca no interpreta precios o monedas; el consumidor proporciona el texto.
+
 ## Contrato
 
 Desde 1.3.5-valhalla.27, AddDropdown permite Style="Cards" en selección única. Values contiene los IDs; ValueLabels ofrece nombres o Message; ValueImages relaciona esos mismos IDs con fuentes de imagen. Flag persiste solo el ID, nunca la imagen. Default, Search y PlaceholderIcon siguen los contratos nativos. Multi=true se rechaza en esta variante; el dropdown tradicional no cambia su presentación.

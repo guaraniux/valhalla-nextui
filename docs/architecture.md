@@ -1,6 +1,10 @@
 # Responsabilidades y composición
 
-Versión `1.3.5-valhalla.33`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+## Espaciado y detalles genéricos en .35
+
+Sections valida ContentSpacing y configura la separación del contenedor; mantiene sus márgenes. Dropdown conserva ValueDetails por ID, resuelve su localización y actualiza ambas presentaciones. SelectionCard posee la etiqueta de detalle opcional y distribuye sus textos con InfoCard. La biblioteca no consulta proveedores de valores, elige monedas ni completa colecciones. Las opciones son aditivas; se conserva el diseño previo al omitirlas.
+
+Versión `1.3.5-valhalla.35`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 

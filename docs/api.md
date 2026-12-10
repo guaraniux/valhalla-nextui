@@ -1,5 +1,11 @@
 # API propia de NextUI
 
+## Espaciado y detalles de tarjetas desde .35
+
+AddSection acepta ContentSpacing, un número finito no negativo para la separación vertical entre controles. El valor predeterminado sigue siendo 6; no cambia el padding. Un valor inválido se rechaza antes de crear la tarjeta.
+
+AddDropdown con Style="Cards" acepta ValueDetails y expone SetValueDetails. Cada ID se relaciona con un texto o Message mostrado bajo el nombre en la selección y la galería. La localización se vuelve a resolver al cambiar de idioma. Actualizar detalles cierra la galería; IDs, búsquedas y flags se conservan. El metadato visual no se guarda en el perfil ni interpreta precios o monedas. API 4 se mantiene.
+
 Contrato público `ApiVersion = 4`. La API original se conserva salvo los cambios de flags, identidad automática e iconos descritos aquí. Estas extensiones pertenecen al fork.
 
 Desde `.12`, los iconos usan nombres Tabler explícitos y un registro mínimo. `IconNames` y `Icons` son de solo lectura; `GetIcon` devuelve la URI resuelta. `ConfigureStorage` acepta `IconsFolder`. Los nombres y alias antiguos se retiraron. Consulta [migración y carga de iconos](icons.md). El formato de perfiles no cambia.

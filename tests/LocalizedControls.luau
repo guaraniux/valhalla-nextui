@@ -59,8 +59,15 @@ end
 local caption = assert(row.Controls[1].Gui:FindFirstChild("CardCaption"))
 local content = assert(find(row.Controls[1].Gui, "Short"))
 local scale = ui.TextScale or 1
-assert(caption:IsA("TextLabel") and caption.BackgroundTransparency == 1 and caption.TextSize == math.floor(11 * scale + 0.5))
-assert(content.TextSize == math.floor(13 * scale + 0.5) and caption.AbsolutePosition.Y + caption.AbsoluteSize.Y < content.AbsolutePosition.Y)
+assert(
+    caption:IsA("TextLabel")
+        and caption.BackgroundTransparency == 1
+        and caption.TextSize == math.floor(11 * scale + 0.5)
+)
+assert(
+    content.TextSize == math.floor(13 * scale + 0.5)
+        and caption.AbsolutePosition.Y + caption.AbsoluteSize.Y < content.AbsolutePosition.Y
+)
 ui:Destroy()
 print(
     "Localized controls passed: display labels, stable IDs, multi-select, dynamic messages and actual switch/checkbox geometry."

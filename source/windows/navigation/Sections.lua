@@ -28,6 +28,11 @@ return function(context)
         local counter = 0
         local function createCard(co)
             co = context.localizeOptions(co)
+            local contentSpacing = co.ContentSpacing == nil and 6 or co.ContentSpacing
+            assert(
+                type(contentSpacing) == "number" and contentSpacing >= 0 and contentSpacing < math.huge,
+                "ContentSpacing must be a nonnegative finite number"
+            )
             local target
             if co.Side == "Full" then
                 target = full
@@ -143,7 +148,7 @@ return function(context)
                 AutomaticSize = Enum.AutomaticSize.Y,
                 BackgroundTransparency = 1,
                 Parent = wrap,
-            }, { List(6), Pad(16, 12, 16, 14) })
+            }, { List(contentSpacing), Pad(16, 12, 16, 14) })
             local function sync()
                 wrap.Size = UDim2.new(1, 0, 0, collapsed and 0 or body.AbsoluteSize.Y)
             end

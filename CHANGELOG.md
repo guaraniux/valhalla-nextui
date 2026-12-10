@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.35
+
+- Añade ContentSpacing a secciones; el valor predeterminado sigue siendo 6 y conserva los márgenes nativos.
+- Añade ValueDetails y SetValueDetails a Dropdown Cards para detalles por ID en la selección y la galería.
+- SelectionCard centra título, nombre y detalle mediante la tipografía y medición compartidas.
+- Mantiene API 4, los 45 iconos y la paleta. Las 20 suites cubren PC/móvil, idiomas, perfiles, geometría y cierre.
+
 ## 1.3.5-valhalla.34
 
 - Añade Columns=1/2 a InfoGrid como límite de columnas; conserva distribución responsive e imagen por defecto.

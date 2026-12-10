@@ -2707,6 +2707,7 @@ return function(context)
         local values, multi = o.Values or {}, o.Multi == true
         local valueLabels = o.ValueLabels or {}
         local cards, valueImages = o.Style == "Cards", o.ValueImages or {}
+        local valueDetails = o.ValueDetails or {}
         assert(not cards or not multi, "Card dropdowns require a single selection")
         local function display(value)
             return NextUI:ResolveText(valueLabels[value] or value)
@@ -2791,6 +2792,7 @@ return function(context)
                 Tween(it.btn, { BackgroundColor3 = on and T.Hover or T.Element })
                 Tween(it.label, { TextColor3 = on and T.Accent or T.Text })
                 if it.card then
+                    it.card:SetDetails(valueDetails[v])
                     it.card:SetSelected(on)
                     it.card:Layout()
                 else
@@ -2809,6 +2811,7 @@ return function(context)
             end
             if preview then
                 preview:SetImage(cur and valueImages[cur])
+                preview:SetDetails(cur and valueDetails[cur])
                 preview:Layout()
             end
         end
@@ -3162,6 +3165,11 @@ return function(context)
         end
         function obj:SetValueImages(images)
             valueImages = images or {}
+            close()
+            paint()
+        end
+        function obj:SetValueDetails(details)
+            valueDetails = details or {}
             close()
             paint()
         end
@@ -6684,7 +6692,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.34", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.35", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -10140,7 +10148,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             caption.TextTruncate = Enum.TextTruncate.AtEnd
         end
     end
-    local self = { Gui = root, Label = label, Border = border }
+    local self, details = { Gui = root, Label = label, Border = border }, nil
     local function tileImage(width)
         local pictureWidth = imageAspectRatio and math.max(1, width - 20) or imageSize
         return pictureWidth,
@@ -10182,7 +10190,18 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             return
         end
         local valueHeight = compact and label.TextSize or InfoCard.measure(context, label, width)
-        if caption then
+        if details and details.Text ~= "" then
+            local captionHeight = caption and InfoCard.measure(context, caption, width) or 0
+            local detailsHeight = InfoCard.measure(context, details, width)
+            local y = (height - valueHeight - detailsHeight - 4 - (caption and captionHeight + 4 or 0)) / 2
+            if caption then
+                caption.Position, caption.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, captionHeight)
+                y += captionHeight + 4
+            end
+            label.Position, label.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, valueHeight)
+            details.Position, details.Size =
+                UDim2.fromOffset(textX, y + valueHeight + 4), UDim2.fromOffset(width, detailsHeight)
+        elseif caption then
             InfoCard.placeText(
                 caption,
                 label,
@@ -10203,6 +10222,16 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
     self:Layout()
     function self:SetImage(source)
         return loader:Set(source)
+    end
+    function self:SetDetails(text)
+        text = context.NextUI:ResolveText(text or "")
+        if not details and text ~= "" then
+            details = InfoCard.caption(context, root, "", "SelectionDetails")
+        end
+        if details then
+            details.Text, details.Visible = text, text ~= ""
+        end
+        self:Layout()
     end
     function self:SetSelected(selected)
         context.Tween(
@@ -12737,6 +12766,11 @@ return function(context)
         local counter = 0
         local function createCard(co)
             co = context.localizeOptions(co)
+            local contentSpacing = co.ContentSpacing == nil and 6 or co.ContentSpacing
+            assert(
+                type(contentSpacing) == "number" and contentSpacing >= 0 and contentSpacing < math.huge,
+                "ContentSpacing must be a nonnegative finite number"
+            )
             local target
             if co.Side == "Full" then
                 target = full
@@ -12852,7 +12886,7 @@ return function(context)
                 AutomaticSize = Enum.AutomaticSize.Y,
                 BackgroundTransparency = 1,
                 Parent = wrap,
-            }, { List(6), Pad(16, 12, 16, 14) })
+            }, { List(contentSpacing), Pad(16, 12, 16, 14) })
             local function sync()
                 wrap.Size = UDim2.new(1, 0, 0, collapsed and 0 or body.AbsoluteSize.Y)
             end

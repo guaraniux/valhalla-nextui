@@ -31,7 +31,8 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     local provider = createProvider()
     ui:SetLocalization(provider)
     local window = ui:CreateWindow({ Title = "Test", Glass = false, Logo = false })
-    local section = window:AddTab("Test"):AddSection({ Title = "Test", Side = "Full" })
+    local section = window:AddTab("Test"):AddSection({ Title = "Test", Side = "Full", ContentSpacing = 16 })
+    assert(section.Body:FindFirstChildOfClass("UIListLayout").Padding.Offset == 16)
     local choices = section:AddDropdown({
         TitleKey = "example.section",
         Style = "Cards",
@@ -40,6 +41,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         Values = { "one", "two", "three" },
         ValueLabels = { one = "First box", two = "Second box", three = "Third box" },
         ValueImages = { one = "rbxassetid://42", two = "rbxassetid://43" },
+        ValueDetails = { one = "1000 coins", two = "2000 coins" },
         Default = "one",
         PlaceholderIcon = "package",
     })
@@ -50,6 +52,9 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         return n.Name == "SelectionImage"
     end)
     assert(image.Image == "rbxassetid://42" and choices:Get() == "one")
+    assert(find(choices.Gui, function(n)
+        return n.Name == "SelectionDetails" and n.Text == "1000 coins"
+    end))
     assert(not choices.Gui.ClipsDescendants, "The preview owner must not clip the shared card stroke")
     assert(image.Parent.Position.X.Offset == 10, "Thumbnails use the same left inset as information cards")
     local previewLabel = find(choices.Gui, function(n)
@@ -94,6 +99,9 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     assert(p.AbsolutePosition.X + p.AbsoluteSize.X <= window._main.AbsolutePosition.X + window._main.AbsoluteSize.X + 1)
     assert(p.AbsolutePosition.Y + p.AbsoluteSize.Y <= window._main.AbsolutePosition.Y + window._main.AbsoluteSize.Y + 1)
     local first, secondCard = item(p, "First box"), item(p, "Second box")
+    assert(find(secondCard, function(n)
+        return n.Text == "2000 coins"
+    end))
     local scrollbar
     for _, current in ipairs(ui._scrollers) do
         if current.sf == first.Parent then
@@ -143,6 +151,10 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     end), "Locked selections cannot reopen")
     choices:SetLocked(false)
     choices:SetValueImages({ two = "rbxassetid://44" })
+    choices:SetValueDetails({ two = "2500 coins" })
+    assert(find(choices.Gui, function(n)
+        return n.Text == "2500 coins"
+    end))
     assert(image.Image == "rbxassetid://44")
     local saved = ui:ExportConfig()
     choices:Set("one")

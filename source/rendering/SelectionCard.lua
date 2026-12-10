@@ -58,7 +58,7 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             caption.TextTruncate = Enum.TextTruncate.AtEnd
         end
     end
-    local self = { Gui = root, Label = label, Border = border }
+    local self, details = { Gui = root, Label = label, Border = border }, nil
     local function tileImage(width)
         local pictureWidth = imageAspectRatio and math.max(1, width - 20) or imageSize
         return pictureWidth,
@@ -100,7 +100,18 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             return
         end
         local valueHeight = compact and label.TextSize or InfoCard.measure(context, label, width)
-        if caption then
+        if details and details.Text ~= "" then
+            local captionHeight = caption and InfoCard.measure(context, caption, width) or 0
+            local detailsHeight = InfoCard.measure(context, details, width)
+            local y = (height - valueHeight - detailsHeight - 4 - (caption and captionHeight + 4 or 0)) / 2
+            if caption then
+                caption.Position, caption.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, captionHeight)
+                y += captionHeight + 4
+            end
+            label.Position, label.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, valueHeight)
+            details.Position, details.Size =
+                UDim2.fromOffset(textX, y + valueHeight + 4), UDim2.fromOffset(width, detailsHeight)
+        elseif caption then
             InfoCard.placeText(
                 caption,
                 label,
@@ -121,6 +132,16 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
     self:Layout()
     function self:SetImage(source)
         return loader:Set(source)
+    end
+    function self:SetDetails(text)
+        text = context.NextUI:ResolveText(text or "")
+        if not details and text ~= "" then
+            details = InfoCard.caption(context, root, "", "SelectionDetails")
+        end
+        if details then
+            details.Text, details.Visible = text, text ~= ""
+        end
+        self:Layout()
     end
     function self:SetSelected(selected)
         context.Tween(
