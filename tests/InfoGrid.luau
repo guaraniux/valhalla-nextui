@@ -8,6 +8,8 @@ local compact = compute(600, 6, nil, false)
 assert(compact.gridX == 0 and compact.gridY == 0 and compact.columns == 2)
 assert(compact.photoWidth == 0 and compact.photoHeight == 0 and compact.imageSize == 0)
 assert(compute(600, 1, nil, false).fieldWidth == 600, "An image-free single field must span the row")
+local stacked = compute(600, 2, nil, true, 1)
+assert(stacked.columns == 1 and stacked.fieldWidth == 468 and stacked.height == 124)
 for _, width in ipairs({ 240, 320, 440, 600 }) do
     local layout = compute(width, 4)
     assert(layout.fieldWidth > 0 and layout.height > 0)
@@ -71,6 +73,26 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         },
     })
     local imageJobs = #jobs
+    local stacked = tab:AddInfoGrid({
+        Columns = 1,
+        Fields = {
+            { Id = "name", Title = "Item", Value = "Example" },
+            { Id = "rarity", Title = "Rarity", Value = "Rare" },
+        },
+    })
+    for _, width in ipairs({ 240, 440, 600 }) do
+        stacked.Gui.Parent.Size = environment.UDim2.fromOffset(width, 1000)
+        stacked.Gui:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+        local name, rarity = find(stacked.Gui, "nameCard"), find(stacked.Gui, "rarityCard")
+        assert(name.Position.X.Offset == rarity.Position.X.Offset)
+        assert(rarity.Position.Y.Offset == name.Position.Y.Offset + name.Size.Y.Offset + 8)
+        assert(rarity.Position.Y.Offset + rarity.Size.Y.Offset == stacked.Gui.Size.Y.Offset)
+    end
+    stacked:Destroy()
+    imageJobs = #jobs
+    assert(not pcall(function()
+        tab:AddInfoGrid({ Columns = 3, Fields = { { Id = "invalid" } } })
+    end))
     local plain = tab:AddInfoGrid({
         ShowImage = false,
         Image = "https://example.test/unused.png",

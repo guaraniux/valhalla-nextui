@@ -1,6 +1,6 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.33`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.34`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 
@@ -133,3 +133,6 @@ Desde `.32`, AddChoiceCards admite Layout=Tiles y Columns para miniaturas superi
 
 
 Desde `.33`, Tiles admite ImageAspectRatio para ampliar la miniatura al ancho útil con recorte proporcional. AddWindow({Resizable=false,AutoHeight=true}) ajusta su altura al contenido y conserva el límite de FitViewport. Ambas opciones son genéricas y optativas; API 4, 45 iconos y 20 suites se conservan.
+
+
+Desde `.34`, InfoGrid admite Columns=1 para apilar tarjetas de datos sin cambiar la disposición de la imagen. Las listas admiten ReadOnly para bloquear interacción sin atenuar el contenedor; cada elemento puede usar Highlighted y Dimmed de forma independiente. Son estados visuales genéricos: la biblioteca no conoce inventarios ni decide qué objetos están adquiridos. Se mantienen espacios, tamaños, tipografía, paleta, API 4 y 45 iconos. Pasan 20 suites.

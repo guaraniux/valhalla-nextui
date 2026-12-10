@@ -55,6 +55,47 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     row:FindFirstChild("Include").MouseButton1Click:Fire()
     assert(priorities:Get().excluded.a == true)
     local saved = ui:ExportConfig()
+    local display = section:AddChoiceCards({
+        ReadOnly = true,
+        Items = {
+            { Id = "owned", Title = "Owned", Highlighted = true },
+            { Id = "missing", Title = "Missing", Dimmed = true },
+        },
+        Callback = function()
+            clicks += 100
+        end,
+    })
+    local owned = find(display.Gui, function(n)
+        return n.Name == "SelectionLabel" and n.Text == "Owned"
+    end).Parent
+    local missing = find(display.Gui, function(n)
+        return n.Name == "SelectionLabel" and n.Text == "Missing"
+    end).Parent
+    assert(not display.Gui:FindFirstChild("Locked").Visible, "Read-only cards do not dim the whole gallery")
+    assert(owned:FindFirstChild("Dimmed") == nil and missing:FindFirstChild("Dimmed").Visible)
+    assert(owned:FindFirstChildOfClass("UIStroke").Transparency == 0)
+    local oldClicks = clicks
+    owned:FindFirstChild("Select").MouseButton1Click:Fire()
+    assert(display:Get() == "" and clicks == oldClicks)
+    for _, theme in ipairs(ui.ThemeOrder) do
+        ui:SetTheme(theme, true)
+        assert(owned:FindFirstChildOfClass("UIStroke").Color == ui.Theme.Accent)
+        assert(missing:FindFirstChildOfClass("UIStroke").Color == ui.Theme.Border)
+    end
+    display:SetItems({
+        { Id = "owned", Title = "Owned", Dimmed = true },
+        { Id = "missing", Title = "Missing", Highlighted = true },
+    })
+    assert(owned:FindFirstChild("Dimmed").Visible and not missing:FindFirstChild("Dimmed").Visible)
+    assert(display:Get() == "")
+    local readOnlyPriority = section:AddPriorityList({ ReadOnly = true, Items = items })
+    local firstReadOnly = find(readOnlyPriority.Gui, function(n)
+        return n.Name == "SelectionLabel" and n.Text == "First"
+    end).Parent
+    firstReadOnly:FindFirstChild("Include").MouseButton1Click:Fire()
+    assert(not readOnlyPriority:Get().excluded.a)
+    readOnlyPriority:Destroy()
+    display:Destroy()
     choice:Set("a", true)
     priorities:Set({ order = { "a", "b" }, excluded = {} }, true)
     assert(ui:ApplyConfig(saved) and choice:Get() == "b" and priorities:Get().excluded.a)

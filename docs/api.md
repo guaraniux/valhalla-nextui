@@ -197,3 +197,8 @@ AddChoiceCards admite Layout="Tiles" para miniatura superior y textos debajo, co
 AddChoiceCards({Layout="Tiles",ImageAspectRatio=16/9,...}) ajusta la imagen al ancho interior y calcula su alto con esa relación. El valor debe ser positivo y finito. Se aplica recorte proporcional; al omitirlo se conservan imagen de 48 px y ajuste completo. Columns, valores, flags y bloqueos no cambian.
 
 AddWindow({Resizable=false,AutoHeight=true,FitViewport=true,...}) observa el alto nativo de Stack y ajusta la ventana al contenido: cabecera de 40 px, margen superior de 12 y Stack con su espaciado y relleno inferior de 16. El mínimo es 90 px. Crece y se reduce con el contenido; FitViewport impone el límite de pantalla con margen de 12 y permite scroll si hace falta. AutoHeight se aplica solo a ventanas no redimensionables; sin esa opción se conserva el alto configurado. SetSize conserva el ancho solicitado, pero la altura automática vuelve a seguir el contenido. API 4 se mantiene.
+
+
+## Columnas y presentación de tarjetas en .34
+
+AddInfoGrid({Columns=1,Fields=...}) apila únicamente los campos de datos junto a la imagen. Columns acepta 1/2; el valor 2 conserva el ajuste responsive. AddChoiceCards y AddPriorityList admiten ReadOnly=true para impedir interacción sin atenuar todo el control. Los elementos pueden declarar Highlighted=true y Dimmed=true de forma independiente; Highlighted se aplica al borde de ChoiceCards y no cambia su selección. No son flags ni datos de negocio. API 4 permanece.

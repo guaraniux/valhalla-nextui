@@ -46,3 +46,12 @@ Tiles coloca una imagen de 48 px centrada arriba, título y detalles debajo, con
 En Layout=Tiles, ImageAspectRatio es un número finito mayor que cero. Por ejemplo, ImageAspectRatio=16/9 usa todo el ancho de tarjeta salvo los márgenes nativos de 10 px; calcula la altura proporcional y aplica ScaleType.Crop. SelectionCard incorpora esa medida al alto mínimo y SelectionList conserva un alto común por fila. Sin el parámetro, la imagen mantiene sus 48 px y ScaleType.Fit. Las filas normales, compactas y PriorityList no cambian.
 
 Si los elementos omiten Details, la etiqueta secundaria permanece oculta. El consumidor puede mostrar únicamente imagen y nombre. SelectionTiles verifica ambas variantes, márgenes, proporción, textos, selección y doce temas en PC/móvil.
+
+
+## Solo lectura y estados visuales desde .34
+
+ReadOnly=true impide selección manual, ordenación e inclusión/exclusión sin mostrar la capa atenuada de SetLocked. Los setters programáticos siguen disponibles. El bloqueo interactivo y el aspecto visual permanecen separados: ReadOnly no modifica el ID guardado ni dispara callbacks.
+
+Un elemento con Highlighted=true usa el borde Accent, igual al estado visual seleccionado, pero no se convierte en la selección. Se pueden resaltar varios elementos. Dimmed=true muestra una capa Card con transparencia 0,45 dentro de esa tarjeta y esquinas de 6 píxeles. Es la atenuación nativa de bloqueo aplicada por elemento; no cubre los espacios entre tarjetas. La capa se crea cuando se necesita y se destruye con la tarjeta. No se modifica la transparencia de la imagen ni sus señales de carga.
+
+Estos estados no se guardan en el perfil: son metadatos proporcionados por el consumidor mediante SetItems. Actualizar metadatos vuelve a pintar el mismo registro, conservando imágenes, geometría y limpieza. Las opciones omitidas mantienen los controles existentes. Las pruebas verifican varios estados, actualización, ausencia de selección o callbacks, temas, bloqueo global separado y solo lectura en PriorityList y ChoiceCards.

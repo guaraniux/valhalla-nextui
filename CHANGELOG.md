@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.34
+
+- Añade Columns=1/2 a InfoGrid como límite de columnas; conserva distribución responsive e imagen por defecto.
+- Añade ReadOnly a listas para impedir cambios manuales sin la capa de bloqueo del contenedor.
+- Highlighted resalta varios elementos sin seleccionarlos; Dimmed atenúa solo la tarjeta indicada.
+- Mantiene paleta, tipografía, espacios nativos y comportamiento al omitir las opciones. API 4, 45 iconos y 20 suites.
+
 ## 1.3.5-valhalla.33
 
 - Añade ImageAspectRatio a Tiles: miniatura al ancho interior, recorte proporcional y alto de fila adaptado.

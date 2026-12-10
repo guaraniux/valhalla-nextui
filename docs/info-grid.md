@@ -39,3 +39,10 @@ Referencia de carga: [ImageLabel.IsLoaded](https://create.roblox.com/docs/refere
 ShowImage=false omite ImageCard, Image, Placeholder y cualquier carga de imagen, incluso si el consumidor proporciona Image por error. SetImage devuelve false. Los iconos de cada dato continúan visibles y miden 16 píxeles. Un dato ocupa la fila entera; varios usan dos columnas cuando hay al menos 308 píxeles disponibles y una columna en anchos menores. La altura incluye únicamente las filas de datos. SetValues mantiene actualización atómica, localización y ajuste al texto.
 
 ShowImage omitido o true conserva la variante anterior y sus umbrales de imagen, sin cambios en Inicio. InfoGrid.luau verifica ambas variantes en PC/móvil, doce temas e idiomas, sin trabajos de carga en la variante desactivada, filas dentro de límites y limpieza. Las pruebas usan servicios simulados.
+
+
+## Columna de datos única desde .34
+
+Columns admite 1 o 2 y limita las columnas de las tarjetas de datos. Columns=1 coloca cada campo debajo del anterior, con la separación nativa de 8 píxeles. La imagen mantiene su distribución responsive: a la izquierda desde 440 píxeles lógicos y arriba con menos ancho. Con dos campos breves, dos tarjetas de 58 píxeles más su separación suman los 124 píxeles de la imagen. Los textos largos pueden aumentar el alto de las filas sin recortarse.
+
+Omitir Columns mantiene el cálculo anterior; Columns=2 también conserva la reducción a una columna si falta ancho. Otros valores se rechazan antes de crear componentes. InfoGridLayout calcula la geometría y InfoGrid valida y presenta. Las pruebas cubren anchos 240, 440 y 600, límites, alturas, separación, validación y los contratos anteriores. No cambian colores, márgenes ni campos de otros consumidores.

@@ -148,3 +148,8 @@ SelectionCard dispone y mide imagen superior y textos acotados. SelectionList re
 SelectionCard calcula imagen proporcional y alto mínimo desde ImageAspectRatio; SelectionList valida la opción y comparte el alto por fila. ExtraWindow posee AutoHeight, la observación de la medida automática nativa de Stack, conversión de escala, redondeo a píxeles y límites de viewport. El consumidor decide contenido y traducciones; no calcula manualmente el espacio del panel ni introduce geometría privada de ventanas. No hay lógica de juegos en la biblioteca.
 
 AuxiliaryWindows simula únicamente la medida de salida de AutomaticSize, ya que el entorno de regresión no implementa ese motor. Una prueba adicional del módulo de producción con GUI nativa invisible confirmó crecimiento a 244 px y reducción a 100 px al retirar contenido. La superficie y conexiones de prueba se destruyeron; no se modificó el personaje ni una interfaz del juego.
+
+
+## Distribución y estados visuales de tarjetas en .34
+
+InfoGrid valida Columns y delega el límite de columnas a InfoGridLayout; la aplicación elige la disposición. SelectionList controla ReadOnly y aplica los metadatos visuales sin asignar selección ni conocer su significado. SelectionCard conserva el borde nativo y posee la capa Dimmed, creada bajo demanda por tarjeta. Se reutilizan superficies, medidas y limpieza; Primitives.lockable no cambia y sigue reservado al bloqueo global solicitado. No se interpreta inventario ni se modifica la paleta.

@@ -12,6 +12,10 @@ return function(context)
     function context.self:AddInfoGrid(options)
         local fields = options.Fields
         local showImage = options.ShowImage ~= false
+        assert(
+            options.Columns == nil or options.Columns == 1 or options.Columns == 2,
+            "InfoGrid Columns must be one or two"
+        )
         assert(type(fields) == "table" and #fields > 0, "InfoGrid requires fields")
         local ids = {}
         for _, field in ipairs(fields) do
@@ -78,7 +82,7 @@ return function(context)
             end
             busy = true
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local geometry = InfoGridLayout.compute(width, #records, nil, showImage)
+            local geometry = InfoGridLayout.compute(width, #records, nil, showImage, options.Columns)
             local textWidth = math.max(1, geometry.fieldWidth - 62)
             local height = 58
             for _, record in ipairs(records) do
@@ -86,7 +90,7 @@ return function(context)
                 record.valueHeight = InfoCard.measure(context, record.value, textWidth)
                 height = math.max(height, record.labelHeight + 4 + record.valueHeight + 20)
             end
-            geometry = InfoGridLayout.compute(width, #records, height, showImage)
+            geometry = InfoGridLayout.compute(width, #records, height, showImage, options.Columns)
             if photo then
                 photo.Position = UDim2.fromOffset(0, 0)
                 photo.Size = UDim2.fromOffset(geometry.photoWidth, geometry.photoHeight)

@@ -101,7 +101,8 @@ return function(context)
                         or ui:ResolveText(context.optionText(item, "Details", ""))
                     record.card.Label.TextColor3 = excluded and priority and context.T.Sub or context.T.Text
                     record.card:SetImage(item.Image)
-                    record.card:SetSelected(not priority and selected == id)
+                    record.card:SetSelected(not priority and (selected == id or item.Highlighted == true))
+                    record.card:SetDimmed(item.Dimmed == true)
                     if record.mark then
                         record.mark.ImageTransparency = excluded and 1 or 0
                     end
@@ -163,7 +164,7 @@ return function(context)
                 mark.Rotation = 180
             end
             control.MouseButton1Click:Connect(function()
-                if not object:IsLocked() and byId[id] then
+                if not options.ReadOnly and not object:IsLocked() and byId[id] then
                     callback()
                 end
             end)
@@ -229,7 +230,7 @@ return function(context)
                             Parent = record.card.Gui,
                         })
                         select.MouseButton1Click:Connect(function()
-                            if not object:IsLocked() and byId[id] and not byId[id].Locked then
+                            if not options.ReadOnly and not object:IsLocked() and byId[id] and not byId[id].Locked then
                                 object:Set(id)
                             end
                         end)

@@ -128,6 +128,24 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             { Color = selected and context.T.Accent or context.T.Border, Transparency = selected and 0 or 0.3 }
         )
     end
+    local dimming
+    function self:SetDimmed(dimmed)
+        if not dimming and dimmed then
+            dimming = context.New("Frame", {
+                Name = "Dimmed",
+                Size = UDim2.fromScale(1, 1),
+                BackgroundColor3 = "$Card",
+                BackgroundTransparency = 0.45,
+                BorderSizePixel = 0,
+                Active = false,
+                ZIndex = 9,
+                Parent = root,
+            }, { context.Corner(6) })
+        end
+        if dimming then
+            dimming.Visible = dimmed == true
+        end
+    end
     root.Destroying:Connect(function()
         resize:Disconnect()
         loader:Destroy()

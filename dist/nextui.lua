@@ -3790,6 +3790,10 @@ return function(context)
     function context.self:AddInfoGrid(options)
         local fields = options.Fields
         local showImage = options.ShowImage ~= false
+        assert(
+            options.Columns == nil or options.Columns == 1 or options.Columns == 2,
+            "InfoGrid Columns must be one or two"
+        )
         assert(type(fields) == "table" and #fields > 0, "InfoGrid requires fields")
         local ids = {}
         for _, field in ipairs(fields) do
@@ -3856,7 +3860,7 @@ return function(context)
             end
             busy = true
             local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local geometry = InfoGridLayout.compute(width, #records, nil, showImage)
+            local geometry = InfoGridLayout.compute(width, #records, nil, showImage, options.Columns)
             local textWidth = math.max(1, geometry.fieldWidth - 62)
             local height = 58
             for _, record in ipairs(records) do
@@ -3864,7 +3868,7 @@ return function(context)
                 record.valueHeight = InfoCard.measure(context, record.value, textWidth)
                 height = math.max(height, record.labelHeight + 4 + record.valueHeight + 20)
             end
-            geometry = InfoGridLayout.compute(width, #records, height, showImage)
+            geometry = InfoGridLayout.compute(width, #records, height, showImage, options.Columns)
             if photo then
                 photo.Position = UDim2.fromOffset(0, 0)
                 photo.Size = UDim2.fromOffset(geometry.photoWidth, geometry.photoHeight)
@@ -5348,7 +5352,8 @@ return function(context)
                         or ui:ResolveText(context.optionText(item, "Details", ""))
                     record.card.Label.TextColor3 = excluded and priority and context.T.Sub or context.T.Text
                     record.card:SetImage(item.Image)
-                    record.card:SetSelected(not priority and selected == id)
+                    record.card:SetSelected(not priority and (selected == id or item.Highlighted == true))
+                    record.card:SetDimmed(item.Dimmed == true)
                     if record.mark then
                         record.mark.ImageTransparency = excluded and 1 or 0
                     end
@@ -5410,7 +5415,7 @@ return function(context)
                 mark.Rotation = 180
             end
             control.MouseButton1Click:Connect(function()
-                if not object:IsLocked() and byId[id] then
+                if not options.ReadOnly and not object:IsLocked() and byId[id] then
                     callback()
                 end
             end)
@@ -5476,7 +5481,7 @@ return function(context)
                             Parent = record.card.Gui,
                         })
                         select.MouseButton1Click:Connect(function()
-                            if not object:IsLocked() and byId[id] and not byId[id].Locked then
+                            if not options.ReadOnly and not object:IsLocked() and byId[id] and not byId[id].Locked then
                                 object:Set(id)
                             end
                         end)
@@ -6679,7 +6684,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.33", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.34", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -9883,14 +9888,14 @@ __modules["rendering.InfoGridLayout"] = function(require)
 -- Propósito: Calcula la distribución responsive de una imagen y sus tarjetas de datos.
 local InfoGridLayout = {}
 
-function InfoGridLayout.compute(width, count, fieldHeight, showImage)
+function InfoGridLayout.compute(width, count, fieldHeight, showImage, maximumColumns)
     width = math.max(1, width)
     showImage = showImage ~= false
     local gap, imageSize = 8, 124
     local side = showImage and width >= 440
     local gridX = side and imageSize + gap or 0
     local gridWidth = math.max(1, width - gridX)
-    local columns = gridWidth >= 308 and 2 or 1
+    local columns = gridWidth >= 308 and (maximumColumns or 2) or 1
     if not showImage then
         columns = math.min(count, columns)
     end
@@ -10204,6 +10209,24 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             border,
             { Color = selected and context.T.Accent or context.T.Border, Transparency = selected and 0 or 0.3 }
         )
+    end
+    local dimming
+    function self:SetDimmed(dimmed)
+        if not dimming and dimmed then
+            dimming = context.New("Frame", {
+                Name = "Dimmed",
+                Size = UDim2.fromScale(1, 1),
+                BackgroundColor3 = "$Card",
+                BackgroundTransparency = 0.45,
+                BorderSizePixel = 0,
+                Active = false,
+                ZIndex = 9,
+                Parent = root,
+            }, { context.Corner(6) })
+        end
+        if dimming then
+            dimming.Visible = dimmed == true
+        end
     end
     root.Destroying:Connect(function()
         resize:Disconnect()
