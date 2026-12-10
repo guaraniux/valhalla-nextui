@@ -2,7 +2,17 @@
 return function(context)
     local nextUI = context.NextUI
     local connect = context.connect
-    context.bindVisibility = function(frame, rule, searchEntry)
+    local bindings = setmetatable({}, { __mode = "k" })
+    function context.isControlVisible(frame)
+        while frame do
+            if bindings[frame] and not bindings[frame]() then
+                return false
+            end
+            frame = frame.Parent
+        end
+        return true
+    end
+    context.bindVisibility = function(frame, rule, searchEntry, onChange)
         local manualVisible = true
         local flag, expected
         if rule ~= nil then
@@ -19,11 +29,24 @@ return function(context)
         end
         local function update()
             local visible = manualVisible and (flag == nil or nextUI.Flags[flag] == expected)
+            local changed = frame.Visible ~= visible
             frame.Visible = visible
             if searchEntry then
                 searchEntry.visible = visible
             end
+            if changed then
+                if onChange then
+                    onChange()
+                end
+                nextUI:_Emit("VisibilityChanged", frame)
+            end
         end
+        bindings[frame] = function()
+            return manualVisible and (flag == nil or nextUI.Flags[flag] == expected)
+        end
+        connect(frame.Destroying, function()
+            bindings[frame] = nil
+        end)
         if flag then
             local disconnect = nextUI:On("FlagChanged", function(changed)
                 if changed == flag then
@@ -31,8 +54,8 @@ return function(context)
                 end
             end)
             connect(frame.Destroying, disconnect)
-            update()
         end
+        update()
         return function(visible)
             manualVisible = visible and true or false
             update()

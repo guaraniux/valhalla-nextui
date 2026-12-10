@@ -1,5 +1,11 @@
 # Listas de selección
 
+## Insignias y visibilidad desde .37
+
+Cada Item puede proporcionar Badge={Text="2",Tone="Success"}. SelectionCard comparte el constructor de insignias, reserva ancho para evitar solapar el nombre y la coloca a 10 píxeles del borde superior/derecho en ChoiceCards. PriorityList reserva además sus botones. Se conserva la cifra sin abreviarla. Cambiar el metadato actualiza la insignia; retirarlo destruye su frame y observador de tamaño. Los estados Dimmed/Highlighted, imágenes y selección son independientes. La aplicación decide qué cantidad mostrar; la biblioteca no interpreta inventarios.
+
+VisibleWhen y SetVisible ocultan la lista sin cambiar su ID, prioridades ni exclusiones. Los detalles de visibilidad de ancestros, búsqueda y favoritos están en docs/api.md. SelectionList y ContainerVisibility prueban actualizaciones, retirada, geometría, flags, PC y móvil.
+
 ## Orden del texto desde .36
 
 DetailsPosition="Below" muestra el nombre antes de los detalles en tarjetas normales y compactas de ChoiceCards y PriorityList. "Above" y el valor omitido conservan la etiqueta superior. Tiles mantiene su nombre encima de los detalles. Un valor distinto se rechaza antes de crear la lista. La opción solo cambia geometría: conserva fuentes 13/11, separación de 4, centrado, imágenes, flags y estados visuales. SelectionList y la integración del consumidor comprueban el orden vertical en PC y móvil.

@@ -11,6 +11,7 @@ return function(context)
         BETA = Color3.fromRGB(255, 184, 76),
         HOT = Color3.fromRGB(255, 92, 92),
         FIXED = Color3.fromRGB(96, 214, 140),
+        SUCCESS = Color3.fromRGB(96, 214, 140),
     }
 
     local function Badge(parent, spec, solid)
@@ -20,7 +21,7 @@ return function(context)
         local message = type(spec) == "table" and spec.__nextUIText and spec or nil
         local text, col = message and context.NextUI:ResolveText(message) or spec, nil
         if type(spec) == "table" and not message then
-            text, col = spec.Text or spec.Title or "", spec.Color
+            text, col = spec.Text or spec.Title or "", spec.Color or BadgeColors[tostring(spec.Tone):upper()]
         end
         text = message and tostring(text) or TC(string.lower(tostring(text)))
         if text == "" then
@@ -83,5 +84,11 @@ return function(context)
     end
 
     context.Badge = Badge
+    context.badgeSignature = function(spec)
+        if type(spec) == "table" and not spec.__nextUIText then
+            return tostring(spec.Text or spec.Title or "") .. "|" .. tostring(spec.Color) .. "|" .. tostring(spec.Tone)
+        end
+        return spec and context.NextUI:ResolveText(spec) or ""
+    end
     context.attachBadge = attachBadge
 end

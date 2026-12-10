@@ -223,6 +223,9 @@ return function(context)
             end
 
             local function go(e)
+                if not e.frame.Parent or not context.isControlVisible(e.frame) then
+                    return
+                end
                 searchBox:ReleaseFocus()
                 searchBox.Text = ""
                 e.ctx.tab:Select()
@@ -249,7 +252,12 @@ return function(context)
                 NextUI._toggleDrop(nil)
                 local n = 0
                 for _, e in ipairs(NextUI._index) do
-                    if e.ctx.win == win and e.frame.Parent and e.visible ~= false then
+                    if
+                        e.ctx.win == win
+                        and e.frame.Parent
+                        and e.visible ~= false
+                        and context.isControlVisible(e.frame)
+                    then
                         local hay = foldSearchText(e.title .. " " .. tostring(e.desc or ""))
                         if hay:find(q, 1, true) then
                             n = n + 1
@@ -313,6 +321,14 @@ return function(context)
 
             local disconnectResults = NextUI:On("LocalizationChanged", refresh)
             connect(searchBox.Destroying, disconnectResults)
+            connect(
+                searchBox.Destroying,
+                NextUI:On("VisibilityChanged", function()
+                    if results.Visible then
+                        refresh()
+                    end
+                end)
+            )
             local swallowUntil = 0
             searchBox:GetPropertyChangedSignal("Text"):Connect(function()
                 if os.clock() < swallowUntil and searchBox.Text == "/" then

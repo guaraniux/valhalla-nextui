@@ -69,6 +69,7 @@ function Card.create(
         end
     end
     local self, details = { Gui = root, Label = label, Border = border }, nil
+    local badge, badgeSignature, badgeResize
     local function tileImage(width)
         local pictureWidth = imageAspectRatio and math.max(1, width - 20) or imageSize
         return pictureWidth,
@@ -91,7 +92,11 @@ function Card.create(
         return math.max(136, pictureHeight + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
     end
     function self:Layout()
-        local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
+        local badgeInset = badge and badge.Size.X.Offset + 8 or 0
+        local width = math.max(
+            1,
+            root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset - badgeInset
+        )
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
         if tiles then
             width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 20)
@@ -149,6 +154,37 @@ function Card.create(
     function self:SetImage(source)
         return loader:Set(source)
     end
+    function self:SetBadge(spec)
+        local signature = context.badgeSignature(spec)
+        if signature == badgeSignature then
+            return
+        end
+        badgeSignature = signature
+        if badgeResize then
+            badgeResize:Disconnect()
+            badgeResize = nil
+        end
+        if badge then
+            badge:Destroy()
+            badge = nil
+        end
+        if signature ~= "" then
+            badge = context.Badge(root, spec)
+            if badge then
+                badge.Name, badge.AnchorPoint = "SelectionBadge", Vector2.new(1, 0)
+                badge.Position, badge.ZIndex = UDim2.new(1, -trailingInset, 0, 10), 10
+                for _, child in ipairs(badge:GetChildren()) do
+                    if child:IsA("GuiObject") then
+                        child.ZIndex = 11
+                    end
+                end
+                badgeResize = badge:GetPropertyChangedSignal("Size"):Connect(function()
+                    self:Layout()
+                end)
+            end
+        end
+        self:Layout()
+    end
     function self:SetDetails(text)
         text = context.NextUI:ResolveText(text or "")
         if not details and text ~= "" then
@@ -185,6 +221,9 @@ function Card.create(
     end
     root.Destroying:Connect(function()
         resize:Disconnect()
+        if badgeResize then
+            badgeResize:Disconnect()
+        end
         loader:Destroy()
     end)
     return self

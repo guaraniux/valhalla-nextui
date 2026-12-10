@@ -97,6 +97,9 @@ return function(context)
                 Scroller(list)
 
                 local function jumpTo(e)
+                    if not e.frame.Parent or not context.isControlVisible(e.frame) then
+                        return
+                    end
                     closePicker()
                     e.ctx.tab:Select()
                     local changed = e.ctx.reveal and e.ctx.reveal()
@@ -133,7 +136,12 @@ return function(context)
                     local q = input.Text:lower():match("^%s*(.-)%s*$")
                     local n = 0
                     for _, e in ipairs(NextUI._index) do
-                        if e.ctx.win == win and e.frame.Parent and e.visible ~= false then
+                        if
+                            e.ctx.win == win
+                            and e.frame.Parent
+                            and e.visible ~= false
+                            and context.isControlVisible(e.frame)
+                        then
                             local key = favKey(e)
                             local fav = NextUI.Favorites[key] == true
                             local hay = (e.title .. " " .. tostring(e.desc or "")):lower()
@@ -209,6 +217,7 @@ return function(context)
                 end
                 local disconnect = NextUI:On("LocalizationChanged", rebuild)
                 context.connect(pop.Destroying, disconnect)
+                context.connect(pop.Destroying, NextUI:On("VisibilityChanged", rebuild))
                 input:GetPropertyChangedSignal("Text"):Connect(rebuild)
                 rebuild()
             end)

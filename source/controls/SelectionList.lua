@@ -36,6 +36,10 @@ return function(context)
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
         local object, alive, busy = { Gui = root }, true, false
+        local setVisible = context.bindVisibility(root, options.VisibleWhen)
+        function object:SetVisible(visible)
+            setVisible(visible)
+        end
         local function normalize(value)
             value = type(value) == "table" and value or {}
             local result, known = { order = {}, excluded = {} }, {}
@@ -105,6 +109,7 @@ return function(context)
                         or ui:ResolveText(context.optionText(item, "Details", ""))
                     record.card.Label.TextColor3 = excluded and priority and context.T.Sub or context.T.Text
                     record.card:SetImage(item.Image)
+                    record.card:SetBadge(item.Badge)
                     record.card:SetSelected(not priority and (selected == id or item.Highlighted == true))
                     record.card:SetDimmed(item.Dimmed == true)
                     if record.mark then

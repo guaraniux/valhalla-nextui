@@ -56,7 +56,12 @@ return function(context)
                 table.insert(columnCards, { card = card, column = target })
                 layoutColumns()
             end
-            local sec = {}
+            local sec = { Gui = card }
+            local setVisible = context.bindVisibility(card, co.VisibleWhen, nil, layoutColumns)
+            function sec:SetVisible(visible)
+                setVisible(visible)
+            end
+            layoutColumns()
             sec._ctx = {
                 win = win,
                 tab = tab,

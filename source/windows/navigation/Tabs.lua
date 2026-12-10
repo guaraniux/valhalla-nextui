@@ -170,6 +170,14 @@ return function(context)
             end
             local colL, colR = column(1), column(2)
             local columnCards = {}
+            local function hasVisibleCard(container)
+                for _, child in ipairs(container:GetChildren()) do
+                    if child:IsA("GuiObject") and child.Visible then
+                        return true
+                    end
+                end
+                return false
+            end
             local function layoutColumns()
                 local compact = o.Responsive ~= false and page.AbsoluteSize.X / math.max(uiScaleOf(main), 0.01) < 600
                 local layout = cols:FindFirstChildOfClass("UIListLayout")
@@ -177,8 +185,14 @@ return function(context)
                 colL.Size = compact and UDim2.new(1, 0, 0, 0) or UDim2.new(0.5, -7, 0, 0)
                 colR.Size = colL.Size
                 for _, entry in ipairs(columnCards) do
-                    entry.card.Parent = compact and colL or entry.column
+                    local target = compact and colL or entry.column
+                    if entry.card.Parent ~= target then
+                        entry.card.Parent = target
+                    end
                 end
+                full.Visible = hasVisibleCard(full)
+                colL.Visible, colR.Visible = hasVisibleCard(colL), hasVisibleCard(colR)
+                cols.Visible = colL.Visible or colR.Visible
             end
             connect(page:GetPropertyChangedSignal("AbsoluteSize"), layoutColumns)
             layoutColumns()

@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.37
+
+- Añade Badge por elemento de listas con tono Success y espacio reservado para el texto; actualiza y retira la insignia sin afectar selección.
+- Añade VisibleWhen y SetVisible a secciones, InfoGrid y listas; búsqueda y favoritos respetan ancestros ocultos y se actualizan abiertos.
+- Oculta contenedores de columnas vacías para evitar huecos; conserva geometría y colores de los controles.
+- Mantiene API 4, 45 iconos y tipografía. Pasan 21 suites; el fixture de composición cambia solo la visibilidad de contenedores vacíos.
+
 ## 1.3.5-valhalla.36
 
 - Añade DetailsPosition a las listas para situar detalles debajo del nombre cuando el consumidor lo elija.

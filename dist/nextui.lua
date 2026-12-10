@@ -3911,6 +3911,10 @@ return function(context)
             layout()
         end
         local object = { Gui = root }
+        local setVisible = context.bindVisibility(root, options.VisibleWhen)
+        function object:SetVisible(visible)
+            setVisible(visible)
+        end
         function object:Set(id, value)
             local record = byId[id]
             if not alive or not record then
@@ -5295,6 +5299,10 @@ return function(context)
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
         local object, alive, busy = { Gui = root }, true, false
+        local setVisible = context.bindVisibility(root, options.VisibleWhen)
+        function object:SetVisible(visible)
+            setVisible(visible)
+        end
         local function normalize(value)
             value = type(value) == "table" and value or {}
             local result, known = { order = {}, excluded = {} }, {}
@@ -5364,6 +5372,7 @@ return function(context)
                         or ui:ResolveText(context.optionText(item, "Details", ""))
                     record.card.Label.TextColor3 = excluded and priority and context.T.Sub or context.T.Text
                     record.card:SetImage(item.Image)
+                    record.card:SetBadge(item.Badge)
                     record.card:SetSelected(not priority and (selected == id or item.Highlighted == true))
                     record.card:SetDimmed(item.Dimmed == true)
                     if record.mark then
@@ -6697,7 +6706,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.36", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.37", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -9745,6 +9754,7 @@ return function(context)
         BETA = Color3.fromRGB(255, 184, 76),
         HOT = Color3.fromRGB(255, 92, 92),
         FIXED = Color3.fromRGB(96, 214, 140),
+        SUCCESS = Color3.fromRGB(96, 214, 140),
     }
 
     local function Badge(parent, spec, solid)
@@ -9754,7 +9764,7 @@ return function(context)
         local message = type(spec) == "table" and spec.__nextUIText and spec or nil
         local text, col = message and context.NextUI:ResolveText(message) or spec, nil
         if type(spec) == "table" and not message then
-            text, col = spec.Text or spec.Title or "", spec.Color
+            text, col = spec.Text or spec.Title or "", spec.Color or BadgeColors[tostring(spec.Tone):upper()]
         end
         text = message and tostring(text) or TC(string.lower(tostring(text)))
         if text == "" then
@@ -9817,6 +9827,12 @@ return function(context)
     end
 
     context.Badge = Badge
+    context.badgeSignature = function(spec)
+        if type(spec) == "table" and not spec.__nextUIText then
+            return tostring(spec.Text or spec.Title or "") .. "|" .. tostring(spec.Color) .. "|" .. tostring(spec.Tone)
+        end
+        return spec and context.NextUI:ResolveText(spec) or ""
+    end
     context.attachBadge = attachBadge
 end
 end
@@ -10164,6 +10180,7 @@ function Card.create(
         end
     end
     local self, details = { Gui = root, Label = label, Border = border }, nil
+    local badge, badgeSignature, badgeResize
     local function tileImage(width)
         local pictureWidth = imageAspectRatio and math.max(1, width - 20) or imageSize
         return pictureWidth,
@@ -10186,7 +10203,11 @@ function Card.create(
         return math.max(136, pictureHeight + 30 + valueHeight + (captionHeight > 0 and captionHeight + 4 or 0))
     end
     function self:Layout()
-        local width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset)
+        local badgeInset = badge and badge.Size.X.Offset + 8 or 0
+        local width = math.max(
+            1,
+            root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - textX - trailingInset - badgeInset
+        )
         local height = root.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01)
         if tiles then
             width = math.max(1, root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - 20)
@@ -10244,6 +10265,37 @@ function Card.create(
     function self:SetImage(source)
         return loader:Set(source)
     end
+    function self:SetBadge(spec)
+        local signature = context.badgeSignature(spec)
+        if signature == badgeSignature then
+            return
+        end
+        badgeSignature = signature
+        if badgeResize then
+            badgeResize:Disconnect()
+            badgeResize = nil
+        end
+        if badge then
+            badge:Destroy()
+            badge = nil
+        end
+        if signature ~= "" then
+            badge = context.Badge(root, spec)
+            if badge then
+                badge.Name, badge.AnchorPoint = "SelectionBadge", Vector2.new(1, 0)
+                badge.Position, badge.ZIndex = UDim2.new(1, -trailingInset, 0, 10), 10
+                for _, child in ipairs(badge:GetChildren()) do
+                    if child:IsA("GuiObject") then
+                        child.ZIndex = 11
+                    end
+                end
+                badgeResize = badge:GetPropertyChangedSignal("Size"):Connect(function()
+                    self:Layout()
+                end)
+            end
+        end
+        self:Layout()
+    end
     function self:SetDetails(text)
         text = context.NextUI:ResolveText(text or "")
         if not details and text ~= "" then
@@ -10280,6 +10332,9 @@ function Card.create(
     end
     root.Destroying:Connect(function()
         resize:Disconnect()
+        if badgeResize then
+            badgeResize:Disconnect()
+        end
         loader:Destroy()
     end)
     return self
@@ -10578,7 +10633,17 @@ __modules["state.Visibility"] = function(require)
 return function(context)
     local nextUI = context.NextUI
     local connect = context.connect
-    context.bindVisibility = function(frame, rule, searchEntry)
+    local bindings = setmetatable({}, { __mode = "k" })
+    function context.isControlVisible(frame)
+        while frame do
+            if bindings[frame] and not bindings[frame]() then
+                return false
+            end
+            frame = frame.Parent
+        end
+        return true
+    end
+    context.bindVisibility = function(frame, rule, searchEntry, onChange)
         local manualVisible = true
         local flag, expected
         if rule ~= nil then
@@ -10595,11 +10660,24 @@ return function(context)
         end
         local function update()
             local visible = manualVisible and (flag == nil or nextUI.Flags[flag] == expected)
+            local changed = frame.Visible ~= visible
             frame.Visible = visible
             if searchEntry then
                 searchEntry.visible = visible
             end
+            if changed then
+                if onChange then
+                    onChange()
+                end
+                nextUI:_Emit("VisibilityChanged", frame)
+            end
         end
+        bindings[frame] = function()
+            return manualVisible and (flag == nil or nextUI.Flags[flag] == expected)
+        end
+        connect(frame.Destroying, function()
+            bindings[frame] = nil
+        end)
         if flag then
             local disconnect = nextUI:On("FlagChanged", function(changed)
                 if changed == flag then
@@ -10607,8 +10685,8 @@ return function(context)
                 end
             end)
             connect(frame.Destroying, disconnect)
-            update()
         end
+        update()
         return function(visible)
             manualVisible = visible and true or false
             update()
@@ -12815,7 +12893,12 @@ return function(context)
                 table.insert(columnCards, { card = card, column = target })
                 layoutColumns()
             end
-            local sec = {}
+            local sec = { Gui = card }
+            local setVisible = context.bindVisibility(card, co.VisibleWhen, nil, layoutColumns)
+            function sec:SetVisible(visible)
+                setVisible(visible)
+            end
+            layoutColumns()
             sec._ctx = {
                 win = win,
                 tab = tab,
@@ -13225,6 +13308,14 @@ return function(context)
             end
             local colL, colR = column(1), column(2)
             local columnCards = {}
+            local function hasVisibleCard(container)
+                for _, child in ipairs(container:GetChildren()) do
+                    if child:IsA("GuiObject") and child.Visible then
+                        return true
+                    end
+                end
+                return false
+            end
             local function layoutColumns()
                 local compact = o.Responsive ~= false and page.AbsoluteSize.X / math.max(uiScaleOf(main), 0.01) < 600
                 local layout = cols:FindFirstChildOfClass("UIListLayout")
@@ -13232,8 +13323,14 @@ return function(context)
                 colL.Size = compact and UDim2.new(1, 0, 0, 0) or UDim2.new(0.5, -7, 0, 0)
                 colR.Size = colL.Size
                 for _, entry in ipairs(columnCards) do
-                    entry.card.Parent = compact and colL or entry.column
+                    local target = compact and colL or entry.column
+                    if entry.card.Parent ~= target then
+                        entry.card.Parent = target
+                    end
                 end
+                full.Visible = hasVisibleCard(full)
+                colL.Visible, colR.Visible = hasVisibleCard(colL), hasVisibleCard(colR)
+                cols.Visible = colL.Visible or colR.Visible
             end
             connect(page:GetPropertyChangedSignal("AbsoluteSize"), layoutColumns)
             layoutColumns()
@@ -13659,6 +13756,9 @@ return function(context)
                 Scroller(list)
 
                 local function jumpTo(e)
+                    if not e.frame.Parent or not context.isControlVisible(e.frame) then
+                        return
+                    end
                     closePicker()
                     e.ctx.tab:Select()
                     local changed = e.ctx.reveal and e.ctx.reveal()
@@ -13695,7 +13795,12 @@ return function(context)
                     local q = input.Text:lower():match("^%s*(.-)%s*$")
                     local n = 0
                     for _, e in ipairs(NextUI._index) do
-                        if e.ctx.win == win and e.frame.Parent and e.visible ~= false then
+                        if
+                            e.ctx.win == win
+                            and e.frame.Parent
+                            and e.visible ~= false
+                            and context.isControlVisible(e.frame)
+                        then
                             local key = favKey(e)
                             local fav = NextUI.Favorites[key] == true
                             local hay = (e.title .. " " .. tostring(e.desc or "")):lower()
@@ -13771,6 +13876,7 @@ return function(context)
                 end
                 local disconnect = NextUI:On("LocalizationChanged", rebuild)
                 context.connect(pop.Destroying, disconnect)
+                context.connect(pop.Destroying, NextUI:On("VisibilityChanged", rebuild))
                 input:GetPropertyChangedSignal("Text"):Connect(rebuild)
                 rebuild()
             end)
@@ -14531,6 +14637,9 @@ return function(context)
             end
 
             local function go(e)
+                if not e.frame.Parent or not context.isControlVisible(e.frame) then
+                    return
+                end
                 searchBox:ReleaseFocus()
                 searchBox.Text = ""
                 e.ctx.tab:Select()
@@ -14557,7 +14666,12 @@ return function(context)
                 NextUI._toggleDrop(nil)
                 local n = 0
                 for _, e in ipairs(NextUI._index) do
-                    if e.ctx.win == win and e.frame.Parent and e.visible ~= false then
+                    if
+                        e.ctx.win == win
+                        and e.frame.Parent
+                        and e.visible ~= false
+                        and context.isControlVisible(e.frame)
+                    then
                         local hay = foldSearchText(e.title .. " " .. tostring(e.desc or ""))
                         if hay:find(q, 1, true) then
                             n = n + 1
@@ -14621,6 +14735,14 @@ return function(context)
 
             local disconnectResults = NextUI:On("LocalizationChanged", refresh)
             connect(searchBox.Destroying, disconnectResults)
+            connect(
+                searchBox.Destroying,
+                NextUI:On("VisibilityChanged", function()
+                    if results.Visible then
+                        refresh()
+                    end
+                end)
+            )
             local swallowUntil = 0
             searchBox:GetPropertyChangedSignal("Text"):Connect(function()
                 if os.clock() < swallowUntil and searchBox.Text == "/" then

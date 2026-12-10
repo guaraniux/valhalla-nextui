@@ -1,5 +1,9 @@
 # Cuadrícula de información
 
+## Visibilidad desde .37
+
+AddInfoGrid acepta VisibleWhen y expone SetVisible. La visibilidad manual se combina con la condición de flag sin borrar campos o imagen. Ocultar una sección contenedora afecta a su presentación y a sus controles buscables; volver a mostrarla conserva datos y distribución.
+
 Desde `1.3.5-valhalla.11`, `AddInfoGrid(options)` presenta una imagen y tarjetas con icono, etiqueta y valor. Desde `.12` utiliza los nombres Tabler de API 4. Recibe datos explícitos, sin consultar jugadores, juegos o servicios de identidad.
 
 ```lua

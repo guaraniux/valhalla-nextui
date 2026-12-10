@@ -125,6 +125,10 @@ return function(context)
             layout()
         end
         local object = { Gui = root }
+        local setVisible = context.bindVisibility(root, options.VisibleWhen)
+        function object:SetVisible(visible)
+            setVisible(visible)
+        end
         function object:Set(id, value)
             local record = byId[id]
             if not alive or not record then

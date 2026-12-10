@@ -1,5 +1,11 @@
 # API propia de NextUI
 
+## Contenedores condicionales desde .37
+
+AddSection, AddInfoGrid, AddChoiceCards y AddPriorityList aceptan VisibleWhen con el mismo contrato de las filas y exponen SetVisible. La sección también expone Gui. La condición y la visibilidad manual se combinan: ocultar manualmente impide que una flag vuelva a mostrar el contenedor. Ocultar conserva valores, flags, selección y configuración. Los controles bajo un ancestro oculto quedan fuera de búsqueda y favoritos, incluso si esos paneles ya están abiertos; las pestañas inactivas continúan siendo buscables. Los contenedores de columnas sin tarjetas visibles no dejan un hueco en la página. Las suscripciones se liberan al destruir el propietario.
+
+Los elementos de ChoiceCards/PriorityList aceptan Badge con el formato compartido de insignias, por ejemplo { Text = "2", Tone = "Success" }. La biblioteca reserva espacio y sitúa la insignia dentro del borde superior derecho, antes de los botones de prioridad cuando existen. El texto se actualiza con SetItems y desaparece al retirar Badge; no se exporta como preferencia ni modifica el ID seleccionado. Success reutiliza el verde semántico existente.
+
 ## Espaciado y detalles de tarjetas desde .35
 
 AddSection acepta ContentSpacing, un número finito no negativo para la separación vertical entre controles. El valor predeterminado sigue siendo 6; no cambia el padding. Un valor inválido se rechaza antes de crear la tarjeta.
@@ -90,7 +96,7 @@ section:AddToggle({
 })
 ```
 
-Disponible en toggles, sliders, rangos, entradas numéricas, dropdowns, multiselects, textboxes, keybinds, ambos selectores de color, barras de progreso y grupos de botones. No se aplica a pestañas, secciones ni contenido estático. En toggles y grupos de botones, `SetVisible(false)` mantiene la fila oculta aunque se cumpla la condición; `SetVisible(true)` vuelve a respetar la condición.
+Disponible en toggles, sliders, rangos, entradas numéricas, dropdowns, multiselects, textboxes, keybinds, ambos selectores de color, barras de progreso y grupos de botones. Desde .37 también se aplica a secciones, InfoGrid, ChoiceCards y PriorityList; las pestañas conservan su navegación independiente. En toggles y grupos de botones, `SetVisible(false)` mantiene la fila oculta aunque se cumpla la condición; `SetVisible(true)` vuelve a respetar la condición.
 
 Las condiciones se actualizan al construir controles, usar sus setters, aplicar perfiles o llamar `NextUI:SetFlag(flag, value)`, incluso con setters silenciosos. `SetFlag` actualiza el estado y emite `FlagChanged` si cambia el valor; no ejecuta setters ni callbacks del control asociado. Para modificar ese control, usa `NextUI.Options[flag]:Set(value)`. Escribir directamente en `NextUI.Flags` no emite eventos.
 

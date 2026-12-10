@@ -4,7 +4,7 @@
 
 Sections valida ContentSpacing y configura la separación del contenedor; mantiene sus márgenes. Dropdown conserva ValueDetails por ID, resuelve su localización y actualiza ambas presentaciones. SelectionCard posee la etiqueta de detalle opcional y distribuye sus textos con InfoCard. La biblioteca no consulta proveedores de valores, elige monedas ni completa colecciones. Las opciones son aditivas; se conserva el diseño previo al omitirlas.
 
-Versión `1.3.5-valhalla.35`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.37`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
 
 ## Herramientas compartidas
 
@@ -157,3 +157,8 @@ AuxiliaryWindows simula únicamente la medida de salida de AutomaticSize, ya que
 ## Distribución y estados visuales de tarjetas en .34
 
 InfoGrid valida Columns y delega el límite de columnas a InfoGridLayout; la aplicación elige la disposición. SelectionList controla ReadOnly y aplica los metadatos visuales sin asignar selección ni conocer su significado. SelectionCard conserva el borde nativo y posee la capa Dimmed, creada bajo demanda por tarjeta. Se reutilizan superficies, medidas y limpieza; Primitives.lockable no cambia y sigue reservado al bloqueo global solicitado. No se interpreta inventario ni se modifica la paleta.
+
+
+## Cantidades y contenedores en .37
+
+Badges comparte formato, tono y firma de metadatos. SelectionCard posee la insignia opcional, reserva ancho y libera su observador al reemplazarla o destruirse; SelectionList pasa Badge sin interpretar su significado. Visibility combina condición/manual y resuelve ancestros explícitos, compartido por Sections/InfoGrid/SelectionList y filas. Search y Favorites consumen esa consulta y escuchan cambios solo durante su propietario. Tabs mantiene los grupos vacíos fuera del layout. La biblioteca no consulta identidades, cantidades ni flags de negocio por su cuenta.

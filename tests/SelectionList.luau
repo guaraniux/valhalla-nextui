@@ -20,7 +20,13 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     local section = window:AddTab("Test"):AddSection({ Title = "Test", Side = "Full" })
     local clicks = 0
     local items = {
-        { Id = "a", Title = "First", Image = "rbxassetid://42", Details = "1 vote" },
+        {
+            Id = "a",
+            Title = "First",
+            Image = "rbxassetid://42",
+            Details = "1 vote",
+            Badge = { Text = "1234", Tone = "Success" },
+        },
         { Id = "b", Title = "Second", Image = "rbxassetid://43", Details = "2 votes" },
     }
     local choice = section:AddChoiceCards({
@@ -40,6 +46,33 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         } },
     })
     assert(choice:Get() == "a" and priorities:Get().order[1] == "b")
+    local firstTitle = find(choice.Gui, function(n)
+        return n.Name == "SelectionLabel" and n.Text == "First"
+    end)
+    local badge = firstTitle.Parent:FindFirstChild("SelectionBadge")
+    assert(badge and find(badge, function(n)
+        return n.Text == "1234"
+    end))
+    assert(badge.Position.X.Offset == -10 and badge.Position.Y.Offset == 10)
+    assert(
+        firstTitle.Position.X.Offset + firstTitle.Size.X.Offset
+            <= badge.Position.X.Scale * firstTitle.Parent.Size.X.Offset
+                + badge.Position.X.Offset
+                - badge.Size.X.Offset
+    )
+    assert(badge.BackgroundColor3 == environment.Color3.fromRGB(96, 214, 140))
+    items[1].Badge.Text = "10000"
+    choice:SetItems(items)
+    badge = firstTitle.Parent:FindFirstChild("SelectionBadge")
+    assert(
+        find(badge, function(n)
+            return n.Text == "10000"
+        end),
+        "In-place metadata updates must refresh exact quantities"
+    )
+    items[1].Badge = nil
+    choice:SetItems(items)
+    assert(firstTitle.Parent:FindFirstChild("SelectionBadge") == nil)
     local second = assert(find(choice.Gui, function(n)
         return n.Name == "SelectionLabel" and n.Text == "Second"
     end)).Parent
