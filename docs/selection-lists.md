@@ -1,5 +1,9 @@
 # Listas de selección
 
+## Orden del texto desde .36
+
+DetailsPosition="Below" muestra el nombre antes de los detalles en tarjetas normales y compactas de ChoiceCards y PriorityList. "Above" y el valor omitido conservan la etiqueta superior. Tiles mantiene su nombre encima de los detalles. Un valor distinto se rechaza antes de crear la lista. La opción solo cambia geometría: conserva fuentes 13/11, separación de 4, centrado, imágenes, flags y estados visuales. SelectionList y la integración del consumidor comprueban el orden vertical en PC y móvil.
+
 ## Contrato de .30
 
 AddChoiceCards muestra tarjetas inline y conserva un ID de texto. AddPriorityList muestra una lista vertical con botones nativos para subir, bajar e incluir/excluir; Get devuelve una copia de order y excluded. El consumidor proporciona Items con Id único, Title o TitleKey, Image y Details o DetailsKey. Se admiten TitleValues/DetailsValues. PlaceholderIcon se resuelve en el catálogo habitual y las imágenes usan ImageFallback. Las listas no consultan juegos, servicios de negocio ni catálogos remotos.

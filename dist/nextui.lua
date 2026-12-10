@@ -5264,6 +5264,10 @@ local Geometry = require("rendering.ScrollGeometry")
 return function(context)
     local ui, New = context.NextUI, context.New
     local function create(options, priority)
+        assert(
+            options.DetailsPosition == nil or options.DetailsPosition == "Above" or options.DetailsPosition == "Below",
+            "DetailsPosition must be Above or Below"
+        )
         local root = New("Frame", {
             Name = priority and "PriorityList" or "ChoiceCards",
             Size = UDim2.new(1, 0, 0, 0),
@@ -5454,7 +5458,8 @@ return function(context)
                             priority and 112 or 10,
                             compact,
                             tiles,
-                            imageAspectRatio
+                            imageAspectRatio,
+                            options.DetailsPosition
                         ),
                     }
                     rows[id] = record
@@ -6692,7 +6697,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.35", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.36", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -10092,7 +10097,17 @@ __modules["rendering.SelectionCard"] = function(require)
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles, imageAspectRatio)
+function Card.create(
+    context,
+    parent,
+    placeholderIcon,
+    caption,
+    trailingInset,
+    compact,
+    tiles,
+    imageAspectRatio,
+    detailsPosition
+)
     compact = compact and not tiles
     trailingInset = trailingInset or (caption and 32 or 10)
     local imageSize = compact and 32 or 48
@@ -10201,6 +10216,12 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             label.Position, label.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, valueHeight)
             details.Position, details.Size =
                 UDim2.fromOffset(textX, y + valueHeight + 4), UDim2.fromOffset(width, detailsHeight)
+        elseif caption and detailsPosition == "Below" then
+            local captionHeight = compact and caption.TextSize or InfoCard.measure(context, caption, width)
+            local y = (height - valueHeight - captionHeight - 4) / 2
+            label.Position, label.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, valueHeight)
+            caption.Position, caption.Size =
+                UDim2.fromOffset(textX, y + valueHeight + 4), UDim2.fromOffset(width, captionHeight)
         elseif caption then
             InfoCard.placeText(
                 caption,

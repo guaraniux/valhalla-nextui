@@ -2,7 +2,17 @@
 local InfoCard = require("rendering.InfoCard")
 local createImageFallback = require("assets.ImageFallback")
 local Card = {}
-function Card.create(context, parent, placeholderIcon, caption, trailingInset, compact, tiles, imageAspectRatio)
+function Card.create(
+    context,
+    parent,
+    placeholderIcon,
+    caption,
+    trailingInset,
+    compact,
+    tiles,
+    imageAspectRatio,
+    detailsPosition
+)
     compact = compact and not tiles
     trailingInset = trailingInset or (caption and 32 or 10)
     local imageSize = compact and 32 or 48
@@ -111,6 +121,12 @@ function Card.create(context, parent, placeholderIcon, caption, trailingInset, c
             label.Position, label.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, valueHeight)
             details.Position, details.Size =
                 UDim2.fromOffset(textX, y + valueHeight + 4), UDim2.fromOffset(width, detailsHeight)
+        elseif caption and detailsPosition == "Below" then
+            local captionHeight = compact and caption.TextSize or InfoCard.measure(context, caption, width)
+            local y = (height - valueHeight - captionHeight - 4) / 2
+            label.Position, label.Size = UDim2.fromOffset(textX, y), UDim2.fromOffset(width, valueHeight)
+            caption.Position, caption.Size =
+                UDim2.fromOffset(textX, y + valueHeight + 4), UDim2.fromOffset(width, captionHeight)
         elseif caption then
             InfoCard.placeText(
                 caption,

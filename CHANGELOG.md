@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.36
+
+- Añade DetailsPosition a las listas para situar detalles debajo del nombre cuando el consumidor lo elija.
+- Conserva el orden previo por defecto, API 4, 45 iconos, paleta, fuentes y centrado.
+- Las 20 suites cubren PC/móvil, selección, perfiles, geometría, temas y cierre.
+
 ## 1.3.5-valhalla.35
 
 - Añade ContentSpacing a secciones; el valor predeterminado sigue siendo 6 y conserva los márgenes nativos.

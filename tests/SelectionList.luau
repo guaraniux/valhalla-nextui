@@ -25,6 +25,7 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     }
     local choice = section:AddChoiceCards({
         Items = items,
+        DetailsPosition = "Below",
         Flag = "selected",
         Default = "a",
         Callback = function()
@@ -42,6 +43,9 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     local second = assert(find(choice.Gui, function(n)
         return n.Name == "SelectionLabel" and n.Text == "Second"
     end)).Parent
+    local title = second:FindFirstChild("SelectionLabel")
+    local details = second:FindFirstChild("SelectionDetails")
+    assert(title.Position.Y.Offset + title.Size.Y.Offset < details.Position.Y.Offset)
     second:FindFirstChild("Select").MouseButton1Click:Fire()
     assert(choice:Get() == "b" and clicks == 1)
     choice:SetLocked(true)

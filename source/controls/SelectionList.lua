@@ -5,6 +5,10 @@ local Geometry = require("rendering.ScrollGeometry")
 return function(context)
     local ui, New = context.NextUI, context.New
     local function create(options, priority)
+        assert(
+            options.DetailsPosition == nil or options.DetailsPosition == "Above" or options.DetailsPosition == "Below",
+            "DetailsPosition must be Above or Below"
+        )
         local root = New("Frame", {
             Name = priority and "PriorityList" or "ChoiceCards",
             Size = UDim2.new(1, 0, 0, 0),
@@ -195,7 +199,8 @@ return function(context)
                             priority and 112 or 10,
                             compact,
                             tiles,
-                            imageAspectRatio
+                            imageAspectRatio,
+                            options.DetailsPosition
                         ),
                     }
                     rows[id] = record
