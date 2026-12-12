@@ -964,7 +964,7 @@ return function(context)
 
         NextUI:_AddPaint(refresh, main)
         task.spawn(function()
-            while not panel._dead and main:IsDescendantOf(game) do
+            while not panel._dead and NextUI:_IsAlive(main) do
                 task.wait(0.25)
                 if panel.Visible then
                     refresh()

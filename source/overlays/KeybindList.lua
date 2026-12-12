@@ -110,7 +110,7 @@ return function(context)
             local list = NextUI._keybinds
             for i = #list, 1, -1 do
                 local e = list[i]
-                if not e.frame:IsDescendantOf(game) then
+                if not NextUI:_IsAlive(e.frame) then
                     local r = rows[e]
                     if r then
                         r.frame:Destroy()

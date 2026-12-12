@@ -1,13 +1,17 @@
 -- Propósito: Retira referencias a instancias visuales destruidas.
 return function(context)
     local NextUI = context.NextUI
+    function NextUI:_IsAlive(inst)
+        -- Nota: gethui puede alojar una GUI viva fuera del DataModel; Destroy deja sus instancias sin padre.
+        return inst ~= nil and inst.Parent ~= nil
+    end
     function NextUI:_Prune()
         local function keep(list, get)
             local w = 0
             for i = 1, #list do
                 local e = list[i]
                 local inst = get(e)
-                if inst and inst:IsDescendantOf(game) then
+                if self:_IsAlive(inst) then
                     w = w + 1
                     list[w] = e
                 end
@@ -37,7 +41,7 @@ return function(context)
         local ps, pw = self._paints, 0
         for i = 1, #ps do
             local p = ps[i]
-            if not p[2] or p[2]:IsDescendantOf(game) then
+            if not p[2] or self:_IsAlive(p[2]) then
                 pw = pw + 1
                 ps[pw] = p
             end

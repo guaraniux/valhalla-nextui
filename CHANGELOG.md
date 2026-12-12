@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.38
+
+- Corrige la pérdida de enlaces de tema, vidrio y búsqueda cuando `gethui()` devuelve un contenedor fuera de `game`.
+- Comparte la comprobación de instancias vivas con la lista de teclas y el refresco de ventanas auxiliares.
+- Mantiene API 4, iconos, paletas, contraste y geometría originales.
+- La nueva regresión recorre los temas con y sin animación en PC y móvil, incluye cambios rápidos, ventanas ocultas, vidrio, teclas, paneles y limpieza.
+
 ## 1.3.5-valhalla.37
 
 - Añade Badge por elemento de listas con tono Success y espacio reservado para el texto; actualiza y retira la insignia sin afectar selección.

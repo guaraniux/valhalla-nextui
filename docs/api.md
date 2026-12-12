@@ -42,6 +42,8 @@ disconnect()
 
 `GetAppearance()` devuelve `{ theme, glass, glassBlur }`. Los setters `SetTheme`, `SetGlass` y `SetGlassBlur` emiten `AppearanceChanged`. El nombre de tema conserva su ID interno aunque se traduzca la etiqueta.
 
+Los cambios de tema conservan enlaces visuales bajo `CoreGui`, `PlayerGui` y contenedores externos de `gethui()`. Las paletas originales y el barrido animado se mantienen; la purga periódica retira instancias sin padre.
+
 `BindAppearanceFlags()` registra `nextui.theme`, `nextui.glass` y `nextui.glassBlur`. Acepta opcionalmente `{ theme = "...", glass = "...", glassBlur = "..." }` para elegir las claves. Los valores siguen los setters nativos y se incluyen en `ExportConfig()`.
 
 La visibilidad de la lista de atajos usa `nextui.keybindList.visible`. La aplicación debe migrar la clave anterior `valhalla.keybindList.visible` si ya guardó perfiles con ella.

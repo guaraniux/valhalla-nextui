@@ -52,6 +52,7 @@ return function(width, height, touch)
     end
     function methods:IsA(name)
         return name == self.ClassName
+            or (name == "GuiBase2d" and (self:IsA("GuiObject") or self.ClassName == "ScreenGui"))
             or (name == "GuiObject" and self.ClassName:match("Frame$"))
             or (
                 name == "GuiObject"

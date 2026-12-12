@@ -627,7 +627,7 @@ return function(context)
         local gl, gw = self._glass, 0
         for i = 1, #gl do
             local g = gl[i]
-            if g[1]:IsDescendantOf(game) then
+            if self:_IsAlive(g[1]) then
                 gw = gw + 1
                 gl[gw] = g
                 local to = glassAlpha(g[3], g[2])
@@ -643,7 +643,7 @@ return function(context)
         local ly, lw = self._glassLayers, 0
         for i = 1, #ly do
             local l = ly[i]
-            if l[1]:IsDescendantOf(game) then
+            if self:_IsAlive(l[1]) then
                 lw = lw + 1
                 ly[lw] = l
                 l[1].Visible = NextUI._glassEnabled
@@ -932,7 +932,7 @@ return function(context)
         for i = 1, #binds do
             local b = binds[i]
             local inst = b[1]
-            if inst:IsDescendantOf(game) then
+            if self:_IsAlive(inst) then
                 w = w + 1
                 binds[w] = b
                 local prop, to = b[2], T[b[3]]
@@ -955,7 +955,7 @@ return function(context)
         local paints, pw = self._paints, 0
         for i = 1, #paints do
             local p = paints[i]
-            if not p[2] or p[2]:IsDescendantOf(game) then
+            if not p[2] or self:_IsAlive(p[2]) then
                 pw = pw + 1
                 paints[pw] = p
                 if animate and p[2] and isShown(p[2], cache) then
@@ -6706,7 +6706,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.37", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.38", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -6733,13 +6733,17 @@ __modules["core.Registry"] = function(require)
 -- Propósito: Retira referencias a instancias visuales destruidas.
 return function(context)
     local NextUI = context.NextUI
+    function NextUI:_IsAlive(inst)
+        -- Nota: gethui puede alojar una GUI viva fuera del DataModel; Destroy deja sus instancias sin padre.
+        return inst ~= nil and inst.Parent ~= nil
+    end
     function NextUI:_Prune()
         local function keep(list, get)
             local w = 0
             for i = 1, #list do
                 local e = list[i]
                 local inst = get(e)
-                if inst and inst:IsDescendantOf(game) then
+                if self:_IsAlive(inst) then
                     w = w + 1
                     list[w] = e
                 end
@@ -6769,7 +6773,7 @@ return function(context)
         local ps, pw = self._paints, 0
         for i = 1, #ps do
             local p = ps[i]
-            if not p[2] or p[2]:IsDescendantOf(game) then
+            if not p[2] or self:_IsAlive(p[2]) then
                 pw = pw + 1
                 ps[pw] = p
             end
@@ -8926,7 +8930,7 @@ return function(context)
             local list = NextUI._keybinds
             for i = #list, 1, -1 do
                 local e = list[i]
-                if not e.frame:IsDescendantOf(game) then
+                if not NextUI:_IsAlive(e.frame) then
                     local r = rows[e]
                     if r then
                         r.frame:Destroy()
@@ -11905,7 +11909,7 @@ return function(context)
 
         NextUI:_AddPaint(refresh, main)
         task.spawn(function()
-            while not panel._dead and main:IsDescendantOf(game) do
+            while not panel._dead and NextUI:_IsAlive(main) do
                 task.wait(0.25)
                 if panel.Visible then
                     refresh()

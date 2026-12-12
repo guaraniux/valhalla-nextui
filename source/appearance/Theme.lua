@@ -46,7 +46,7 @@ return function(context)
         local gl, gw = self._glass, 0
         for i = 1, #gl do
             local g = gl[i]
-            if g[1]:IsDescendantOf(game) then
+            if self:_IsAlive(g[1]) then
                 gw = gw + 1
                 gl[gw] = g
                 local to = glassAlpha(g[3], g[2])
@@ -62,7 +62,7 @@ return function(context)
         local ly, lw = self._glassLayers, 0
         for i = 1, #ly do
             local l = ly[i]
-            if l[1]:IsDescendantOf(game) then
+            if self:_IsAlive(l[1]) then
                 lw = lw + 1
                 ly[lw] = l
                 l[1].Visible = NextUI._glassEnabled
@@ -351,7 +351,7 @@ return function(context)
         for i = 1, #binds do
             local b = binds[i]
             local inst = b[1]
-            if inst:IsDescendantOf(game) then
+            if self:_IsAlive(inst) then
                 w = w + 1
                 binds[w] = b
                 local prop, to = b[2], T[b[3]]
@@ -374,7 +374,7 @@ return function(context)
         local paints, pw = self._paints, 0
         for i = 1, #paints do
             local p = paints[i]
-            if not p[2] or p[2]:IsDescendantOf(game) then
+            if not p[2] or self:_IsAlive(p[2]) then
                 pw = pw + 1
                 paints[pw] = p
                 if animate and p[2] and isShown(p[2], cache) then
