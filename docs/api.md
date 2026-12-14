@@ -1,5 +1,11 @@
 # API propia de NextUI
 
+## Imágenes Roblox desde .39
+
+Los controles de imagen aceptan IDs numéricos, rbxassetid y URLs conocidas de assetdelivery.roblox.com/v1/asset, roblox.com/asset y miniaturas legacy. La biblioteca normaliza esas URLs al cargador nativo, sin descargar esos assets mediante HttpGet ni crear archivos temporales. Si falla el asset, intenta su miniatura. Las imágenes externas mantienen su transporte HTTP y reserva visual; los hosts que solo contienen roblox.com como parte de otro dominio no se normalizan.
+
+Los esquemas y tamaños de miniatura siguen la [documentación oficial de Roblox](https://create.roblox.com/docs/projects/assets#asset-uris). API 4 permanece y los consumidores pueden entregar el valor original del catálogo.
+
 ## Contenedores condicionales desde .37
 
 AddSection, AddInfoGrid, AddChoiceCards y AddPriorityList aceptan VisibleWhen con el mismo contrato de las filas y exponen SetVisible. La sección también expone Gui. La condición y la visibilidad manual se combinan: ocultar manualmente impide que una flag vuelva a mostrar el contenedor. Ocultar conserva valores, flags, selección y configuración. Los controles bajo un ancestro oculto quedan fuera de búsqueda y favoritos, incluso si esos paneles ya están abiertos; las pestañas inactivas continúan siendo buscables. Los contenedores de columnas sin tarjetas visibles no dejan un hueco en la página. Las suscripciones se liberan al destruir el propietario.

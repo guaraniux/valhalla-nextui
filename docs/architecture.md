@@ -4,7 +4,9 @@
 
 Sections valida ContentSpacing y configura la separación del contenedor; mantiene sus márgenes. Dropdown conserva ValueDetails por ID, resuelve su localización y actualiza ambas presentaciones. SelectionCard posee la etiqueta de detalle opcional y distribuye sus textos con InfoCard. La biblioteca no consulta proveedores de valores, elige monedas ni completa colecciones. Las opciones son aditivas; se conserva el diseño previo al omitirlas.
 
-Versión `1.3.5-valhalla.38`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+Versión `1.3.5-valhalla.39`, contrato público `4`. El punto de entrada obtiene el contexto y ejecuta instaladores; no contiene lógica de paletas, traducción ni construcción de ventanas.
+
+ImageLoader posee la normalización de IDs, URIs y URLs conocidas de Roblox. Los consumidores entregan los datos del catálogo; no deben convertir imágenes de Roblox en descargas HTTP. Las URLs de assetdelivery, asset y miniaturas conocidas usan rbxassetid o rbxthumb, con respaldo por miniatura para IDs de asset. Solo imágenes externas siguen por urlAsset y su caché local. ResolveIcon reutiliza la normalización sin consultar datos del juego.
 
 El registro visual comprueba la existencia del padre de cada instancia. Un contenedor válido de `gethui()` puede estar fuera del DataModel: su ausencia dentro de `game` no indica destrucción. Esta regla se comparte entre purga, temas, vidrio, lista de teclas y refresco de ventanas auxiliares. `Destroy()` sigue liberando registros y recursos de la biblioteca.
 

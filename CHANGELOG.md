@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.39
+
+- Normaliza URLs conocidas de assets Roblox al cargador nativo; evita HttpGet sin autenticación para esos IDs.
+- Extiende la reserva por miniatura a rbxassetid y URLs reconocidas; conserva descargas HTTP para imágenes externas.
+- ResolveIcon comparte esa normalización. No añade iconos ni modifica paletas, contraste, tamaños o geometría.
+- Pasan 23 suites, incluida la regresión RobloxImages. API 4 permanece.
+
 ## 1.3.5-valhalla.38
 
 - Corrige la pérdida de enlaces de tema, vidrio y búsqueda cuando `gethui()` devuelve un contenedor fuera de `game`.

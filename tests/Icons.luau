@@ -22,6 +22,10 @@ for _, icon in ipairs(manifest.icons) do
     assert(nextUI.Icons[icon.name] == uri)
 end
 assert(nextUI:GetIcon("id-badge-2") and nextUI:GetIcon("lucide-home") == nil)
+assert(
+    nextUI:GetIcon("https://assetdelivery.roblox.com/v1/asset/?id=191788694") == "rbxassetid://191788694",
+    "Roblox icon URLs use the native asset URI"
+)
 local function find(node, name)
     if node.Name == name then
         return node

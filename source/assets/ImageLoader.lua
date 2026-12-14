@@ -4,24 +4,55 @@ return function(context)
     local Cache = context.Cache
     local urlAsset = context.urlAsset
     local preloaded = context.preloaded
+    local function assetId(source)
+        if type(source) == "number" then
+            return tostring(source)
+        end
+        if type(source) ~= "string" then
+            return nil
+        end
+        local id = source:match("^(%d+)$") or source:match("^rbxassetid://(%d+)$")
+        if id then
+            return id
+        end
+        local host, path = source:lower():match("^https?://([^/]+)/(.+)$")
+        if not path then
+            return nil
+        end
+        local route = path:match("^([^?]*)")
+        local query = path:gsub("#.*$", "") .. "&"
+        if host == "assetdelivery.roblox.com" and (route == "v1/asset" or route == "v1/asset/") then
+            return query:match("[?&]id=(%d+)&")
+        end
+        if host == "www.roblox.com" or host == "roblox.com" then
+            if route == "asset" or route == "asset/" then
+                return query:match("[?&]id=(%d+)&")
+            end
+            if route == "thumbs/asset.ashx" then
+                return query:match("[?&]assetid=(%d+)&"), true
+            end
+        end
+        return nil
+    end
     local function imageSrc(v)
-        if type(v) == "number" then
-            return "rbxassetid://" .. v
+        local id, thumbnail = assetId(v)
+        if id then
+            return thumbnail and ("rbxthumb://type=Asset&id=" .. id .. "&w=420&h=420") or ("rbxassetid://" .. id)
         end
         if type(v) ~= "string" or v == "" then
             return ""
-        end
-        if v:match("^%d+$") then
-            return "rbxassetid://" .. v
         end
         return v
     end
 
     local function loadIcon(icon, id)
-        local num = (type(id) == "number" or tostring(id):match("^%d+$")) and tostring(id):match("%d+") or nil
+        local num = assetId(id)
         local candidates = { imageSrc(id) }
         if num then
-            table.insert(candidates, "rbxthumb://type=Asset&id=" .. num .. "&w=420&h=420")
+            local thumbnail = "rbxthumb://type=Asset&id=" .. num .. "&w=420&h=420"
+            if thumbnail ~= candidates[1] then
+                table.insert(candidates, thumbnail)
+            end
         end
 
         local function try(img)
@@ -53,7 +84,7 @@ return function(context)
             return false
         end
 
-        if type(id) == "string" and id:match("^https?://") then
+        if not num and type(id) == "string" and id:match("^https?://") then
             local asset, why = urlAsset(id)
             if not asset then
                 warn("[NextUI] Image link failed (" .. id .. "): " .. tostring(why))

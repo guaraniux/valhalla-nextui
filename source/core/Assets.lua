@@ -173,6 +173,10 @@ return function(context)
         if type(name) ~= "string" or name == "" then
             return nil
         end
+        name = context.imageSrc and context.imageSrc(name) or name
+        if name:match("^rbxthumb://") then
+            return name
+        end
         if name:find("^https?://") then
             local a = urlAsset(name)
             if a then
