@@ -49,5 +49,15 @@ return function(context)
         for i = #ps, pw + 1, -1 do
             ps[i] = nil
         end
+        local connections, count = self._conns, 0
+        for _, connection in ipairs(connections) do
+            if connection.Connected then
+                count += 1
+                connections[count] = connection
+            end
+        end
+        for index = #connections, count + 1, -1 do
+            connections[index] = nil
+        end
     end
 end

@@ -106,7 +106,7 @@ return function(context)
             if isPress(i) then
                 gen = gen + 1
             end
-        end)
+        end, f)
         box.Focused:Connect(function()
             box.Text = tostring(value)
         end)

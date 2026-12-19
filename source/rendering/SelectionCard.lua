@@ -195,7 +195,19 @@ function Card.create(
         end
         self:Layout()
     end
+    local lastSelected, lastAccent, lastBorder
     function self:SetSelected(selected)
+        selected = selected == true
+        local desired = selected and context.T.Accent or context.T.Border
+        if
+            selected == lastSelected
+            and lastAccent == context.T.Accent
+            and lastBorder == context.T.Border
+            and border.Color == desired
+        then
+            return
+        end
+        lastSelected, lastAccent, lastBorder = selected, context.T.Accent, context.T.Border
         context.Tween(
             border,
             { Color = selected and context.T.Accent or context.T.Border, Transparency = selected and 0 or 0.3 }

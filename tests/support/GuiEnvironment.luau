@@ -21,6 +21,11 @@ return function(width, height, touch)
                     end
                 end
             end,
+            DisconnectAll = function()
+                for _, entry in ipairs(entries) do
+                    entry:Disconnect()
+                end
+            end,
         }
     end
     local events = {
@@ -123,6 +128,9 @@ return function(width, height, touch)
             child:Destroy()
         end
         self.Parent = nil
+        for _, event in pairs(self._signals) do
+            event:DisconnectAll()
+        end
         self._destroyed = true
     end
     metatable.__index = function(self, key)
@@ -228,6 +236,7 @@ return function(width, height, touch)
         InputBegan = signal(),
         InputChanged = signal(),
         InputEnded = signal(),
+        WindowFocusReleased = signal(),
         GetFocusedTextBox = function()
             return nil
         end,

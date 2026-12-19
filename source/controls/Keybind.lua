@@ -39,6 +39,17 @@ return function(context)
             )
         end
         local obj = {}
+        local function cancelCapture()
+            listening = false
+            if NextUI._cancelKeyCapture == cancelCapture then
+                NextUI._listening = false
+                NextUI._cancelKeyCapture = nil
+                NextUI._keyCaptureOwner = nil
+            end
+            if f.Parent then
+                paint()
+            end
+        end
         function obj:SetTitle(title)
             setTitle(title)
         end
@@ -68,8 +79,7 @@ return function(context)
                 end
             end
             key = k
-            listening = false
-            NextUI._listening = false
+            cancelCapture()
             paint()
             if o.Flag then
                 NextUI:SetFlag(o.Flag, k)
@@ -89,9 +99,23 @@ return function(context)
             return state
         end
         btn.MouseButton1Click:Connect(function()
-            listening = not listening
-            NextUI._listening = listening
-            paint()
+            if listening then
+                cancelCapture()
+            else
+                if NextUI._cancelKeyCapture then
+                    NextUI._cancelKeyCapture()
+                end
+                listening = true
+                NextUI._listening = true
+                NextUI._cancelKeyCapture = cancelCapture
+                NextUI._keyCaptureOwner = f
+                paint()
+            end
+        end)
+        f.Destroying:Connect(function()
+            if listening then
+                cancelCapture()
+            end
         end)
         connect(UIS.InputBegan, function(i, gp)
             if listening then
@@ -119,13 +143,13 @@ return function(context)
             else
                 safe(o.Callback, key)
             end
-        end)
+        end, f)
         connect(UIS.InputEnded, function(i)
             if mode == "Hold" and state and bindMatch(i, key) then
                 state = false
                 safe(o.Callback, false)
             end
-        end)
+        end, f)
         NextUI:_AddPaint(paint, f)
         if not o.MenuKey and o.ShowInList ~= false then
             NextUI._keybinds = NextUI._keybinds or {}

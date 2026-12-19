@@ -4041,6 +4041,17 @@ return function(context)
             )
         end
         local obj = {}
+        local function cancelCapture()
+            listening = false
+            if NextUI._cancelKeyCapture == cancelCapture then
+                NextUI._listening = false
+                NextUI._cancelKeyCapture = nil
+                NextUI._keyCaptureOwner = nil
+            end
+            if f.Parent then
+                paint()
+            end
+        end
         function obj:SetTitle(title)
             setTitle(title)
         end
@@ -4070,8 +4081,7 @@ return function(context)
                 end
             end
             key = k
-            listening = false
-            NextUI._listening = false
+            cancelCapture()
             paint()
             if o.Flag then
                 NextUI:SetFlag(o.Flag, k)
@@ -4091,9 +4101,23 @@ return function(context)
             return state
         end
         btn.MouseButton1Click:Connect(function()
-            listening = not listening
-            NextUI._listening = listening
-            paint()
+            if listening then
+                cancelCapture()
+            else
+                if NextUI._cancelKeyCapture then
+                    NextUI._cancelKeyCapture()
+                end
+                listening = true
+                NextUI._listening = true
+                NextUI._cancelKeyCapture = cancelCapture
+                NextUI._keyCaptureOwner = f
+                paint()
+            end
+        end)
+        f.Destroying:Connect(function()
+            if listening then
+                cancelCapture()
+            end
         end)
         connect(UIS.InputBegan, function(i, gp)
             if listening then
@@ -4121,13 +4145,13 @@ return function(context)
             else
                 safe(o.Callback, key)
             end
-        end)
+        end, f)
         connect(UIS.InputEnded, function(i)
             if mode == "Hold" and state and bindMatch(i, key) then
                 state = false
                 safe(o.Callback, false)
             end
-        end)
+        end, f)
         NextUI:_AddPaint(paint, f)
         if not o.MenuKey and o.ShowInList ~= false then
             NextUI._keybinds = NextUI._keybinds or {}
@@ -4590,7 +4614,7 @@ return function(context)
             if isPress(i) then
                 gen = gen + 1
             end
-        end)
+        end, f)
         box.Focused:Connect(function()
             box.Text = tostring(value)
         end)
@@ -6672,6 +6696,10 @@ return function(context)
             return true
         end
         self._destroying = true
+        if self._cancelKeyCapture then
+            self._cancelKeyCapture()
+        end
+        self._listening = false
         if not self._destroyNotified then
             self._destroyNotified = true
             self:_Emit("Destroying")
@@ -6741,7 +6769,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.39", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.40", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -6816,6 +6844,16 @@ return function(context)
         for i = #ps, pw + 1, -1 do
             ps[i] = nil
         end
+        local connections, count = self._conns, 0
+        for _, connection in ipairs(connections) do
+            if connection.Connected then
+                count += 1
+                connections[count] = connection
+            end
+        end
+        for index = #connections, count + 1, -1 do
+            connections[index] = nil
+        end
     end
 end
 end
@@ -6849,9 +6887,14 @@ __modules["input.Connections"] = function(require)
 -- Propósito: Registra conexiones para su liberación al cerrar.
 return function(context)
     local NextUI = context.NextUI
-    local function connect(signal, fn)
+    local function connect(signal, fn, owner)
         local c = signal:Connect(fn)
         table.insert(NextUI._conns, c)
+        if owner then
+            owner.Destroying:Connect(function()
+                c:Disconnect()
+            end)
+        end
         return c
     end
 
@@ -10345,7 +10388,19 @@ function Card.create(
         end
         self:Layout()
     end
+    local lastSelected, lastAccent, lastBorder
     function self:SetSelected(selected)
+        selected = selected == true
+        local desired = selected and context.T.Accent or context.T.Border
+        if
+            selected == lastSelected
+            and lastAccent == context.T.Accent
+            and lastBorder == context.T.Border
+            and border.Color == desired
+        then
+            return
+        end
+        lastSelected, lastAccent, lastBorder = selected, context.T.Accent, context.T.Border
         context.Tween(
             border,
             { Color = selected and context.T.Accent or context.T.Border, Transparency = selected and 0 or 0.3 }
@@ -15289,6 +15344,15 @@ return function(context)
         local snapMain = scope.snapMain
         local popup = scope.popup
         local closePicker = popup.close
+        local function releaseInput()
+            local focused = UIS:GetFocusedTextBox()
+            if focused and focused:IsDescendantOf(win.Gui) then
+                focused:ReleaseFocus()
+            end
+            if NextUI._cancelKeyCapture then
+                NextUI._cancelKeyCapture()
+            end
+        end
         function win:Toggle(state)
             if self._intro then
                 if state ~= nil then
@@ -15299,6 +15363,9 @@ return function(context)
             if state == nil then
                 state = not self.Visible
             end
+            if state == self.Visible then
+                return
+            end
             self.Visible = state
             updateBlur()
             if state then
@@ -15307,6 +15374,7 @@ return function(context)
                 Tween(scale, { Scale = 1 }, 0.18)
                 task.delay(0.2, snapMain)
             else
+                releaseInput()
                 NextUI._toggleDrop(nil)
                 closePicker()
                 Tween(scale, { Scale = 0.94 }, 0.12)
@@ -15317,17 +15385,55 @@ return function(context)
                 end)
             end
         end
+        local function visible(object)
+            if not object.Parent then
+                return false
+            end
+            while object do
+                if object:IsA("GuiObject") and not object.Visible then
+                    return false
+                end
+                if object:IsA("ScreenGui") and not object.Enabled then
+                    return false
+                end
+                object = object.Parent
+            end
+            return true
+        end
         connect(UIS.InputBegan, function(i)
-            if NextUI._listening or UIS:GetFocusedTextBox() then
+            if NextUI._destroying or NextUI._destroyed then
                 return
             end
             for _, k in ipairs(NextUI.ToggleKeys) do
                 if i.KeyCode == k then
+                    local focused = UIS:GetFocusedTextBox()
+                    if focused then
+                        if focused:IsDescendantOf(win.Gui) and not visible(focused) then
+                            focused:ReleaseFocus()
+                        else
+                            return
+                        end
+                    end
+                    if NextUI._listening then
+                        local owner = NextUI._keyCaptureOwner
+                        if owner and not visible(owner) and NextUI._cancelKeyCapture then
+                            NextUI._cancelKeyCapture()
+                        else
+                            return
+                        end
+                    end
                     win:Toggle()
                     return
                 end
             end
         end)
+        if UIS.WindowFocusReleased then
+            connect(UIS.WindowFocusReleased, function()
+                if NextUI._cancelKeyCapture then
+                    NextUI._cancelKeyCapture()
+                end
+            end)
+        end
     end
 end
 end

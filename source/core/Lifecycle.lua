@@ -6,6 +6,10 @@ return function(context)
             return true
         end
         self._destroying = true
+        if self._cancelKeyCapture then
+            self._cancelKeyCapture()
+        end
+        self._listening = false
         if not self._destroyNotified then
             self._destroyNotified = true
             self:_Emit("Destroying")

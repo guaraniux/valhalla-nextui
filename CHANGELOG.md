@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.40
+
+- Libera el foco al ocultar la ventana y permite recuperar el acceso ante un TextBox propio oculto.
+- Cancela la captura de teclas al perder foco, ocultar su propietario o destruirlo; conserva el atajo guardado al recrear la UI.
+- Las conexiones globales de Keybind y NumberInput terminan con su control; el registro depura conexiones desconectadas.
+- Evita repetir animaciones de selección idénticas sin perder el color de los temas.
+- Regresión de 1000 cambios de visibilidad, perfil con tecla personalizada y 150 controles temporales. API 4 permanece.
+
 ## 1.3.5-valhalla.39
 
 - Normaliza URLs conocidas de assets Roblox al cargador nativo; evita HttpGet sin autenticación para esos IDs.
