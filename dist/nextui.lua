@@ -5358,6 +5358,8 @@ return function(context)
         local height = tiles and 136 or compact and 48 or 80
         local items, byId, rows = {}, {}, {}
         local selected, preferences = "", { order = {}, excluded = {} }
+        local displayOrder
+        local reorderable = options.Reorderable ~= false
         local object, alive, busy = { Gui = root }, true, false
         local setVisible = context.bindVisibility(root, options.VisibleWhen)
         function object:SetVisible(visible)
@@ -5402,7 +5404,7 @@ return function(context)
                 return
             end
             busy = true
-            local order = priority and preferences.order or {}
+            local order = priority and (displayOrder or preferences.order) or {}
             if not priority then
                 for _, item in ipairs(items) do
                     table.insert(order, item.Id)
@@ -5430,6 +5432,12 @@ return function(context)
                     record.caption.Text = priority
                             and (excluded and ui:Localize("excluded", "Excluded") or tostring(index))
                         or ui:ResolveText(context.optionText(item, "Details", ""))
+                    if priority and options.ShowDetails then
+                        local details = ui:ResolveText(context.optionText(item, "Details", ""))
+                        if details ~= "" then
+                            record.caption.Text ..= " · " .. details
+                        end
+                    end
                     record.card.Label.TextColor3 = excluded and priority and context.T.Sub or context.T.Text
                     record.card:SetImage(item.Image)
                     record.card:SetBadge(item.Badge)
@@ -5473,6 +5481,31 @@ return function(context)
             end
             layout()
             fire(silent)
+        end
+        function object:SetDisplayOrder(value)
+            if not alive or not priority then
+                return false
+            end
+            if value == nil then
+                displayOrder = nil
+            else
+                local nextOrder, seen = {}, {}
+                for _, id in ipairs(value) do
+                    if type(id) == "string" and byId[id] and not seen[id] then
+                        table.insert(nextOrder, id)
+                        seen[id] = true
+                    end
+                end
+                for _, id in ipairs(preferences.order) do
+                    if byId[id] and not seen[id] then
+                        table.insert(nextOrder, id)
+                        seen[id] = true
+                    end
+                end
+                displayOrder = nextOrder
+            end
+            layout()
+            return true
         end
         local function button(record, id, name, offset, icon, callback)
             local control = New("TextButton", {
@@ -5524,7 +5557,7 @@ return function(context)
                             root,
                             options.PlaceholderIcon,
                             caption,
-                            priority and 112 or 10,
+                            priority and (reorderable and 112 or 48) or 10,
                             compact,
                             tiles,
                             imageAspectRatio,
@@ -5542,12 +5575,14 @@ return function(context)
                                 object:Set(nextValue)
                             end
                         end
-                        button(record, id, "MoveUp", 74, "chevron-down", function()
-                            move(-1)
-                        end)
-                        button(record, id, "MoveDown", 42, "chevron-down", function()
-                            move(1)
-                        end)
+                        if reorderable then
+                            button(record, id, "MoveUp", 74, "chevron-down", function()
+                                move(-1)
+                            end)
+                            button(record, id, "MoveDown", 42, "chevron-down", function()
+                                move(1)
+                            end)
+                        end
                         record.mark = button(record, id, "Include", 10, "check", function()
                             local nextValue = object:Get()
                             nextValue.excluded[id] = not nextValue.excluded[id] or nil
@@ -6774,7 +6809,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.42", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.43", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"

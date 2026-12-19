@@ -92,6 +92,29 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     row:FindFirstChild("Include").MouseButton1Click:Fire()
     assert(priorities:Get().excluded.a == true)
     local saved = ui:ExportConfig()
+    local automatic = section:AddPriorityList({
+        Items = items,
+        Default = { order = { "a", "b" }, excluded = {} },
+        Flag = "automatic",
+        Reorderable = false,
+        ShowDetails = true,
+    })
+    local automaticRow = find(automatic.Gui, function(n)
+        return n.Name == "SelectionLabel" and n.Text == "First"
+    end).Parent
+    assert(not automaticRow:FindFirstChild("MoveUp") and not automaticRow:FindFirstChild("MoveDown"))
+    automatic:SetDisplayOrder({ "b", "a" })
+    local secondRow = find(automatic.Gui, function(n)
+        return n.Name == "SelectionLabel" and n.Text == "Second"
+    end).Parent
+    assert(secondRow.Position.Y.Offset < automaticRow.Position.Y.Offset)
+    assert(
+        automatic:Get().order[1] == "a" and ui:ExportConfig().automatic.order[1] == "a",
+        "Computed order never overwrites saved fallback"
+    )
+    automaticRow:FindFirstChild("Include").MouseButton1Click:Fire()
+    assert(automatic:Get().excluded.a and automatic:Get().order[1] == "a")
+    automatic:Destroy()
     local display = section:AddChoiceCards({
         ReadOnly = true,
         Items = {

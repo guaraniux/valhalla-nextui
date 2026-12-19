@@ -1,5 +1,9 @@
 # Listas de selección
 
+## Orden visual calculado desde .43
+
+PriorityList admite Reorderable=false: oculta las flechas y conserva el botón de inclusión/exclusión. ShowDetails=true añade Details o DetailsKey junto al puesto o a la marca de exclusión. SetDisplayOrder(ids) establece un orden visual independiente: copia IDs únicos conocidos, completa los restantes con el respaldo y no modifica Get(), flags o perfil. SetDisplayOrder(nil) vuelve al orden guardado. La aplicación calcula el orden; la biblioteca conserva geometría, traducciones e interacción. El espacio derecho se ajusta al único botón restante.
+
 ## Insignias y visibilidad desde .37
 
 Cada Item puede proporcionar Badge={Text="2",Tone="Success"}. SelectionCard comparte el constructor de insignias, reserva ancho para evitar solapar el nombre y la coloca a 10 píxeles del borde superior/derecho en ChoiceCards. PriorityList reserva además sus botones. Se conserva la cifra sin abreviarla. Cambiar el metadato actualiza la insignia; retirarlo destruye su frame y observador de tamaño. Los estados Dimmed/Highlighted, imágenes y selección son independientes. La aplicación decide qué cantidad mostrar; la biblioteca no interpreta inventarios.

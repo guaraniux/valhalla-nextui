@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.43
+
+- PriorityList admite `Reorderable = false` para conservar exclusiones sin botones de orden manual.
+- `SetDisplayOrder(ids)` aplica un orden visual sin modificar el orden guardado ni emitir cambios de perfil.
+- `ShowDetails = true` presenta detalles traducibles junto al puesto o a la marca de exclusión.
+- Regresiones PC/móvil comprueban orden visual, ausencia de flechas y persistencia independiente. API 4 permanece.
+
 ## 1.3.5-valhalla.42
 
 - Dropdown expone `IsOpen()` y el callback opcional `OnClose` para coordinar actualizaciones sin interrumpir la navegación.
