@@ -2874,6 +2874,7 @@ return function(context)
                 end)
             end
             paint()
+            safe(o.OnClose)
         end
         local function choose(v)
             if obj:IsLocked() or not open then
@@ -3173,6 +3174,10 @@ return function(context)
             return open
         end
         NextUI._drops[f] = toggle
+
+        function obj:IsOpen()
+            return open
+        end
 
         function obj:Set(v, silent)
             sel, cur = {}, nil
@@ -6769,7 +6774,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.41", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.42", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"

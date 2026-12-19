@@ -161,6 +161,7 @@ return function(context)
                 end)
             end
             paint()
+            safe(o.OnClose)
         end
         local function choose(v)
             if obj:IsLocked() or not open then
@@ -460,6 +461,10 @@ return function(context)
             return open
         end
         NextUI._drops[f] = toggle
+
+        function obj:IsOpen()
+            return open
+        end
 
         function obj:Set(v, silent)
             sel, cur = {}, nil

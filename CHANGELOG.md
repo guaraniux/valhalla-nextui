@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.3.5-valhalla.42
+
+- Dropdown expone `IsOpen()` y el callback opcional `OnClose` para coordinar actualizaciones sin interrumpir la navegación.
+- Conserva el comportamiento de los setters existentes; cada aplicación decide qué actualizaciones diferir.
+
 ## 1.3.5-valhalla.41
 
 - Corrige el foco nativo huérfano: Roblox puede devolver un TextBox sin padre después de destruir una GUI. Ese foco no bloquea el atajo.
