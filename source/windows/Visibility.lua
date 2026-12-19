@@ -76,7 +76,7 @@ return function(context)
                 if i.KeyCode == k then
                     local focused = UIS:GetFocusedTextBox()
                     if focused then
-                        if focused:IsDescendantOf(win.Gui) and not visible(focused) then
+                        if not focused.Parent or (focused:IsDescendantOf(win.Gui) and not visible(focused)) then
                             focused:ReleaseFocus()
                         else
                             return

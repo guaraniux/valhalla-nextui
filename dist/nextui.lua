@@ -6769,7 +6769,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.40", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.41", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
@@ -15408,7 +15408,7 @@ return function(context)
                 if i.KeyCode == k then
                     local focused = UIS:GetFocusedTextBox()
                     if focused then
-                        if focused:IsDescendantOf(win.Gui) and not visible(focused) then
+                        if not focused.Parent or (focused:IsDescendantOf(win.Gui) and not visible(focused)) then
                             focused:ReleaseFocus()
                         else
                             return

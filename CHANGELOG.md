@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.3.5-valhalla.41
+
+- Corrige el foco nativo huérfano: Roblox puede devolver un TextBox sin padre después de destruir una GUI. Ese foco no bloquea el atajo.
+- Conserva la protección del chat y de campos visibles; incluye regresión del caso observado en Madium.
+
 ## 1.3.5-valhalla.40
 
 - Libera el foco al ocultar la ventana y permite recuperar el acceso ante un TextBox propio oculto.

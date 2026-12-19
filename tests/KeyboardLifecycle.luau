@@ -44,6 +44,14 @@ window._main.Visible = false
 focused = box
 press()
 assert(window.Visible and focused == nil, "Stale focus in hidden UI cannot block the menu key")
+local orphan = environment.Instance.new("TextBox")
+orphan.FocusLost:Connect(function()
+    focused = nil
+end)
+focused = orphan
+press()
+assert(not window.Visible and focused == nil, "Native orphaned TextBox focus cannot trap the menu key")
+press()
 local row
 for _, entry in ipairs(ui._index) do
     if entry.title == "Menu" then
