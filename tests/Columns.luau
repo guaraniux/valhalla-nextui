@@ -27,6 +27,22 @@ for _, size in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
         end
     end
     assert(slider and not slider.Visible and group:Get() == "one")
+    local function findLabel(node)
+        if node.ClassName == "TextLabel" and node.Text:lower() == "one" then
+            return node
+        end
+        for _, child in ipairs(node:GetChildren()) do
+            local found = findLabel(child)
+            if found then
+                return found
+            end
+        end
+    end
+    local first = assert(findLabel(group.Gui))
+    local inactiveColor = first.TextColor3
+    first.Parent.MouseEnter:Fire()
+    first.Parent.MouseLeave:Fire()
+    assert(first.TextColor3 == inactiveColor, "Hover cannot activate the stored method when selection is suppressed")
     ui:SetFlag("active", true)
     assert(slider.Visible)
     group:Set("two")

@@ -83,6 +83,9 @@ return function(context)
         })
         local entries = {}
         local obj, selected = { Gui = holder }, nil
+        local function isActive(value)
+            return value == selected and (o.SelectionWhen == nil or NextUI.Flags[o.SelectionWhen] == true)
+        end
         local function paint(instant)
             local selectedIndex = valueIndexes[selected]
             if not selectedIndex then
@@ -97,7 +100,7 @@ return function(context)
                 Tween(slider, { Position = position }, 0.16)
             end
             for _, entry in ipairs(entries) do
-                local active = showSelection and entry.value == selected
+                local active = isActive(entry.value)
                 entry.icon.Visible = active and entry.icon.Image ~= ""
                 entry.label.TextColor3 = active and T.Accent or (entry.hovered and T.Text or T.Sub)
             end
@@ -130,11 +133,11 @@ return function(context)
             table.insert(entries, entry)
             button.MouseEnter:Connect(function()
                 entry.hovered = true
-                label.TextColor3 = entry.value == selected and T.Accent or T.Text
+                label.TextColor3 = isActive(entry.value) and T.Accent or T.Text
             end)
             button.MouseLeave:Connect(function()
                 entry.hovered = false
-                label.TextColor3 = entry.value == selected and T.Accent or T.Sub
+                label.TextColor3 = isActive(entry.value) and T.Accent or T.Sub
             end)
             button.MouseButton1Click:Connect(function()
                 obj:Set(item.Value)

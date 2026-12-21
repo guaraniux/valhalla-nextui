@@ -239,3 +239,6 @@ AddColumns({ Name, Columns=2, Gap=8, Spacing=6, VisibleWhen }) devuelve Gui, Col
 AddButtonGroup({ SelectionWhen="feature.enabled", ... }) conserva el valor de Get, la flag y el callback aunque no lo resalte mientras esa flag sea distinta de true. Los botones siguen disponibles. Omitir SelectionWhen conserva el comportamiento anterior. Gui identifica el contenedor del selector.
 
 AddToggleRow({ Cards=false, Items={ { Card=true, Icon="user", ... } } }) presenta el formato de icono y switch de tarjeta dentro de una columna transparente. Caption sigue disponible arriba del texto de acción. Cards=true conserva las superficies anteriores. NumberInput.Gui expone la fila propietaria para composición e inspección.
+
+
+En .46, SelectionWhen también se respeta al entrar y salir con el cursor. Una opción almacenada conserva color inactivo mientras la flag sea falsa; no se modifica el valor ni el callback.

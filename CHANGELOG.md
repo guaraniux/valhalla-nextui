@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.3.5-valhalla.46
+
+- Corrige el hover de ButtonGroup con SelectionWhen: una opción guardada no queda resaltada tras pasar el cursor si su selección visual está suprimida.
+- Conserva API 4, columnas, controles, paletas y valores guardados. Las 26 suites pasan, incluida la regresión de hover apagado.
+
+
 ## 1.3.5-valhalla.45
 
 - AddColumns: composición genérica de controles arbitrarios en columnas transparentes con alto común y limpieza de observadores.
