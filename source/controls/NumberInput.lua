@@ -58,7 +58,7 @@ return function(context)
             ClipsDescendants = true,
             Parent = frame,
         })
-        local obj, value, gen = {}, min, 0
+        local obj, value, gen = { Gui = f }, min, 0
         function obj:Set(v, silent)
             v = math.clamp(math.floor((tonumber(v) or min) / inc + 0.5) * inc, min, max)
             v = math.floor(v * 10000 + 0.5) / 10000

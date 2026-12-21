@@ -11,6 +11,7 @@ return function(context)
             Name = options.Name or "ToggleRow",
             Size = UDim2.new(1, 0, 0, 58),
             BackgroundTransparency = 1,
+            BorderSizePixel = 0,
             Parent = context.getParent(),
         })
         local object = { Gui = root, Controls = {} }
@@ -26,7 +27,10 @@ return function(context)
         end
         for index, item in ipairs(options.Items) do
             local column = options.Cards and InfoCard.create(context, root, "Column" .. index)
-                or context.New("Frame", { Name = "Column" .. index, BackgroundTransparency = 1, Parent = root })
+                or context.New(
+                    "Frame",
+                    { Name = "Column" .. index, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = root }
+                )
             column.Position = UDim2.new((index - 1) / count, gap * (index - 1) / count, 0, 0)
             column.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
             local container = { _ctx = context.self._ctx }
@@ -35,7 +39,7 @@ return function(context)
             end)
             local toggle = table.clone(item)
             toggle.WrapTitle, toggle.VisibleWhen = true, options.VisibleWhen
-            toggle.Card = options.Cards == true
+            toggle.Card = options.Cards == true or item.Card == true
             object.Controls[index] = container:AddToggle(toggle)
             object.Controls[index].Gui:GetPropertyChangedSignal("Size"):Connect(syncHeight)
         end

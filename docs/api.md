@@ -230,3 +230,12 @@ AddWindow({Resizable=false,AutoHeight=true,FitViewport=true,...}) observa el alt
 ## Columnas y presentación de tarjetas en .34
 
 AddInfoGrid({Columns=1,Fields=...}) apila únicamente los campos de datos junto a la imagen. Columns acepta 1/2; el valor 2 conserva el ajuste responsive. AddChoiceCards y AddPriorityList admiten ReadOnly=true para impedir interacción sin atenuar todo el control. Los elementos pueden declarar Highlighted=true y Dimmed=true de forma independiente; Highlighted se aplica al borde de ChoiceCards y no cambia su selección. No son flags ni datos de negocio. API 4 permanece.
+
+
+## Columnas y selección visual en .45
+
+AddColumns({ Name, Columns=2, Gap=8, Spacing=6, VisibleWhen }) devuelve Gui, Columns y SetVisible. Cada entrada de Columns es un contenedor con los constructores nativos AddToggle, AddNumberInput, AddChoiceCards y los demás. Las columnas son transparentes, de igual ancho y alineadas arriba; el alto del conjunto sigue la columna más alta mediante AutomaticSize y se redondea hacia arriba para evitar recortes. Se admiten de una a seis columnas. Destroy libera observadores propios; no se crea un bucle de renderizado.
+
+AddButtonGroup({ SelectionWhen="feature.enabled", ... }) conserva el valor de Get, la flag y el callback aunque no lo resalte mientras esa flag sea distinta de true. Los botones siguen disponibles. Omitir SelectionWhen conserva el comportamiento anterior. Gui identifica el contenedor del selector.
+
+AddToggleRow({ Cards=false, Items={ { Card=true, Icon="user", ... } } }) presenta el formato de icono y switch de tarjeta dentro de una columna transparente. Caption sigue disponible arriba del texto de acción. Cards=true conserva las superficies anteriores. NumberInput.Gui expone la fila propietaria para composición e inspección.

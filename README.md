@@ -1,6 +1,13 @@
 # Valhalla NextUI
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.44`, contrato público `ApiVersion = 4`.
+## Versión actual .45 / API 4
+
+AddColumns compone controles nativos distintos en columnas transparentes con separación de ocho y altura compartida. AddButtonGroup acepta SelectionWhen para ocultar su selección visual mientras una flag sea falsa, conservando el valor y la posibilidad de pulsar otro botón. ToggleRow permite Card=true por elemento con Cards=false para mantener icono, etiqueta y switch sin superficie exterior. NumberInput expone Gui como los demás controles. No cambian temas ni contratos existentes.
+
+Las 26 suites locales comprueban regresiones, columnas mixtas PC/móvil, altura, selección condicionada y el formato de iconos sin tarjetas. En la simulación se publica explícitamente el resultado de AutomaticSize; la prueba visual real queda en manos del consumidor. La biblioteca no conoce métodos de recolección, roles ni reglas de juego.
+
+
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.45`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 

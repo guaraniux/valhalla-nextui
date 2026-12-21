@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.3.5-valhalla.45
+
+- AddColumns: composición genérica de controles arbitrarios en columnas transparentes con alto común y limpieza de observadores.
+- ButtonGroup.SelectionWhen: controla únicamente el resaltado, sin perder el valor guardado ni bloquear pulsaciones.
+- ToggleRow admite Card por elemento sin requerir una superficie de tarjeta; columnas transparentes sin borde.
+- NumberInput expone Gui. API 4, paletas y controles anteriores conservados.
+- 26 suites locales aprobadas.
+
+
 ## 1.3.5-valhalla.44
 
 - Añade exclusivamente los iconos Tabler id, man y eye-bolt al catálogo mínimo, que contiene 48 recursos.

@@ -82,12 +82,14 @@ return function(context)
             ),
         })
         local entries = {}
-        local obj, selected = {}, nil
+        local obj, selected = { Gui = holder }, nil
         local function paint(instant)
             local selectedIndex = valueIndexes[selected]
             if not selectedIndex then
                 return
             end
+            local showSelection = o.SelectionWhen == nil or NextUI.Flags[o.SelectionWhen] == true
+            slider.Visible = showSelection
             local position = UDim2.new((selectedIndex - 1) / #values, 0, 0, 0)
             if instant then
                 slider.Position = position
@@ -95,7 +97,7 @@ return function(context)
                 Tween(slider, { Position = position }, 0.16)
             end
             for _, entry in ipairs(entries) do
-                local active = entry.value == selected
+                local active = showSelection and entry.value == selected
                 entry.icon.Visible = active and entry.icon.Image ~= ""
                 entry.label.TextColor3 = active and T.Accent or (entry.hovered and T.Text or T.Sub)
             end
@@ -182,6 +184,15 @@ return function(context)
         NextUI:_AddPaint(function()
             paint(true)
         end, f)
+        if o.SelectionWhen then
+            assert(type(o.SelectionWhen) == "string" and o.SelectionWhen ~= "", "SelectionWhen requires a flag")
+            local disconnect = NextUI:On("FlagChanged", function(flag)
+                if flag == o.SelectionWhen then
+                    paint(true)
+                end
+            end)
+            context.connect(holder.Destroying, disconnect)
+        end
         local default = o.Default
         if default == nil then
             default = values[1].Value

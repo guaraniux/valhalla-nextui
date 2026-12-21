@@ -1779,12 +1779,14 @@ return function(context)
             ),
         })
         local entries = {}
-        local obj, selected = {}, nil
+        local obj, selected = { Gui = holder }, nil
         local function paint(instant)
             local selectedIndex = valueIndexes[selected]
             if not selectedIndex then
                 return
             end
+            local showSelection = o.SelectionWhen == nil or NextUI.Flags[o.SelectionWhen] == true
+            slider.Visible = showSelection
             local position = UDim2.new((selectedIndex - 1) / #values, 0, 0, 0)
             if instant then
                 slider.Position = position
@@ -1792,7 +1794,7 @@ return function(context)
                 Tween(slider, { Position = position }, 0.16)
             end
             for _, entry in ipairs(entries) do
-                local active = entry.value == selected
+                local active = showSelection and entry.value == selected
                 entry.icon.Visible = active and entry.icon.Image ~= ""
                 entry.label.TextColor3 = active and T.Accent or (entry.hovered and T.Text or T.Sub)
             end
@@ -1879,6 +1881,15 @@ return function(context)
         NextUI:_AddPaint(function()
             paint(true)
         end, f)
+        if o.SelectionWhen then
+            assert(type(o.SelectionWhen) == "string" and o.SelectionWhen ~= "", "SelectionWhen requires a flag")
+            local disconnect = NextUI:On("FlagChanged", function(flag)
+                if flag == o.SelectionWhen then
+                    paint(true)
+                end
+            end)
+            context.connect(holder.Destroying, disconnect)
+        end
         local default = o.Default
         if default == nil then
             default = values[1].Value
@@ -2558,6 +2569,71 @@ return function(context)
         register(o.Flag, obj, color)
         lockable(f, o, obj)
         return obj
+    end
+end
+end
+
+__modules["controls.Columns"] = function(require)
+-- Propósito: Compone controles nativos arbitrarios en columnas transparentes de alto compartido.
+return function(context)
+    function context.self:AddColumns(options)
+        local count, gap = options.Columns or 2, options.Gap or 8
+        assert(
+            type(count) == "number" and count >= 1 and count <= 6 and count % 1 == 0,
+            "Columns requires 1 to 6 columns"
+        )
+        assert(type(gap) == "number" and gap >= 0 and gap < math.huge, "Columns requires a finite nonnegative gap")
+        local root = context.New("Frame", {
+            Name = options.Name or "Columns",
+            Size = UDim2.new(1, 0, 0, 0),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            Parent = context.getParent(),
+        })
+        local object, connections, alive = { Gui = root, Columns = {} }, {}, true
+        local function layout()
+            if not alive then
+                return
+            end
+            local height = 0
+            for _, column in ipairs(object.Columns) do
+                height = math.max(height, column.Gui.AbsoluteSize.Y / math.max(context.uiScaleOf(root), 0.01))
+            end
+            height = math.ceil(height)
+            if root.Size.Y.Offset ~= height then
+                root.Size = UDim2.new(1, 0, 0, height)
+            end
+        end
+        for index = 1, count do
+            local column = context.New("Frame", {
+                Name = "Column" .. index,
+                Position = UDim2.new((index - 1) / count, gap * (index - 1) / count, 0, 0),
+                Size = UDim2.new(1 / count, -gap * (count - 1) / count, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                Parent = root,
+            }, { context.List(options.Spacing or 6) })
+            local container = { Gui = column, _ctx = context.self._ctx }
+            context.Elements(container, function()
+                return column
+            end)
+            object.Columns[index] = container
+            connections[#connections + 1] = column:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+        end
+        root.Destroying:Connect(function()
+            alive = false
+            for _, connection in ipairs(connections) do
+                connection:Disconnect()
+            end
+            table.clear(connections)
+        end)
+        local setVisible = context.bindVisibility(root, options.VisibleWhen)
+        function object:SetVisible(value)
+            setVisible(value)
+        end
+        layout()
+        return object
     end
 end
 end
@@ -3657,6 +3733,7 @@ return function(context)
         require("controls.Button")(container)
         require("controls.Toggle")(container)
         require("controls.ToggleRow")(container)
+        require("controls.Columns")(container)
         require("controls.Slider")(container)
         require("controls.NumberInput")(container)
         require("controls.Dropdown")(container)
@@ -4591,7 +4668,7 @@ return function(context)
             ClipsDescendants = true,
             Parent = frame,
         })
-        local obj, value, gen = {}, min, 0
+        local obj, value, gen = { Gui = f }, min, 0
         function obj:Set(v, silent)
             v = math.clamp(math.floor((tonumber(v) or min) / inc + 0.5) * inc, min, max)
             v = math.floor(v * 10000 + 0.5) / 10000
@@ -6317,6 +6394,7 @@ return function(context)
             Name = options.Name or "ToggleRow",
             Size = UDim2.new(1, 0, 0, 58),
             BackgroundTransparency = 1,
+            BorderSizePixel = 0,
             Parent = context.getParent(),
         })
         local object = { Gui = root, Controls = {} }
@@ -6332,7 +6410,10 @@ return function(context)
         end
         for index, item in ipairs(options.Items) do
             local column = options.Cards and InfoCard.create(context, root, "Column" .. index)
-                or context.New("Frame", { Name = "Column" .. index, BackgroundTransparency = 1, Parent = root })
+                or context.New(
+                    "Frame",
+                    { Name = "Column" .. index, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = root }
+                )
             column.Position = UDim2.new((index - 1) / count, gap * (index - 1) / count, 0, 0)
             column.Size = UDim2.new(1 / count, -gap * (count - 1) / count, 1, 0)
             local container = { _ctx = context.self._ctx }
@@ -6341,7 +6422,7 @@ return function(context)
             end)
             local toggle = table.clone(item)
             toggle.WrapTitle, toggle.VisibleWhen = true, options.VisibleWhen
-            toggle.Card = options.Cards == true
+            toggle.Card = options.Cards == true or item.Card == true
             object.Controls[index] = container:AddToggle(toggle)
             object.Controls[index].Gui:GetPropertyChangedSignal("Size"):Connect(syncHeight)
         end
@@ -6832,7 +6913,7 @@ end
 __modules["core.Metadata"] = function(require)
 -- Propósito: Centraliza la versión, contrato y presentación de la biblioteca.
 return function(context)
-    context.metadata = { version = "1.3.5-valhalla.44", apiVersion = 4 }
+    context.metadata = { version = "1.3.5-valhalla.45", apiVersion = 4 }
     context.INTRO_ICON = false
     context.INTRO_TITLE = "Next Development"
     context.INTRO_SUBTITLE = "UI by diser.me/nextui/"
