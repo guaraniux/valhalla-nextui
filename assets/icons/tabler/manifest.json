@@ -112,6 +112,12 @@
       "pngSha256": "1146297c60448aceffc7f541330491f8ece82676746f7eb5a94281952153c43d"
     },
     {
+      "name": "eye-bolt",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/eye-bolt.svg",
+      "svgSha256": "cf2147432cd55bd88682c3ab6928476eefd450b29fd7de3ffc28e4f7119f8874",
+      "pngSha256": "180504528bcc90d46b7d3aca3fda1a08b3060bb5aceeac9693acbfaa143e0782"
+    },
+    {
       "name": "fingerprint",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/fingerprint.svg",
       "svgSha256": "cd1ff19081e56af42bd183a98eec4ba68d7a7affbfc37775b10604824489a96b",
@@ -128,6 +134,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/home.svg",
       "svgSha256": "069600f461f3e967685765723a851af7b35f24b715e03d41a2928152cf75644c",
       "pngSha256": "d2579a9d7a67b3e9572b6fd4aa309bd33ccdc3414d908fa095f5db43391e1705"
+    },
+    {
+      "name": "id",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/id.svg",
+      "svgSha256": "e76a88444e79afcdcfdf527dcf2a25e38f7dfb209191b6c05c2a1ff01585a46b",
+      "pngSha256": "72582b6fece0ace4809574b7e11acf28b4238236f29396b78cc35e071c693ba6"
     },
     {
       "name": "id-badge-2",
@@ -158,6 +170,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/layout-sidebar-left-collapse.svg",
       "svgSha256": "f8058a4540ca374e0c0ae15ab4a4ffc1b0e5e0369ae4eea3363bb8e53aec75da",
       "pngSha256": "a8fad92a608a39382786685244cb6280f04e75b86a7f880eee7fac8ebb0e9b8f"
+    },
+    {
+      "name": "man",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/man.svg",
+      "svgSha256": "0e3738c33c8dcb71ca0bd443f2d746a84d6e775c59af6ce6f3ee7f37c22f3274",
+      "pngSha256": "9f2e9ce1cb7774fdc9d694736fa0b11652c4b406cdb3934951ca3f964e755429"
     },
     {
       "name": "map",

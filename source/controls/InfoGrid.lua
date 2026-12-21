@@ -22,7 +22,7 @@ return function(context)
             assert(type(field.Id) == "string" and not ids[field.Id], "InfoGrid requires unique field IDs")
             ids[field.Id] = true
         end
-        local root = New("Frame", {
+        local root = New(options.Dimmable == true and "CanvasGroup" or "Frame", {
             Name = options.Name or "InfoGrid",
             Size = UDim2.new(1, 0, 0, 124),
             BackgroundTransparency = 1,
@@ -81,25 +81,29 @@ return function(context)
                 return
             end
             busy = true
-            local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01)
-            local geometry = InfoGridLayout.compute(width, #records, nil, showImage, options.Columns)
+            -- Nota: CanvasGroup recorta sus hijos; reserva un píxel para conservar los bordes completos.
+            local inset = options.Dimmable == true and 1 or 0
+            local width = root.AbsoluteSize.X / math.max(context.uiScaleOf(root), 0.01) - inset * 2
+            local geometry =
+                InfoGridLayout.compute(width, #records, nil, showImage, options.Columns, options.Compact == true)
             local textWidth = math.max(1, geometry.fieldWidth - 62)
-            local height = 58
+            local height = options.Compact == true and 64 or 58
             for _, record in ipairs(records) do
                 record.labelHeight = InfoCard.measure(context, record.label, textWidth)
                 record.valueHeight = InfoCard.measure(context, record.value, textWidth)
                 height = math.max(height, record.labelHeight + 4 + record.valueHeight + 20)
             end
-            geometry = InfoGridLayout.compute(width, #records, height, showImage, options.Columns)
+            geometry =
+                InfoGridLayout.compute(width, #records, height, showImage, options.Columns, options.Compact == true)
             if photo then
-                photo.Position = UDim2.fromOffset(0, 0)
+                photo.Position = UDim2.fromOffset(inset, inset)
                 photo.Size = UDim2.fromOffset(geometry.photoWidth, geometry.photoHeight)
                 image.Size = UDim2.fromOffset(geometry.imageSize, geometry.imageSize)
             end
             for index, record in ipairs(records) do
                 record.frame.Position = UDim2.fromOffset(
-                    geometry.gridX + ((index - 1) % geometry.columns) * (geometry.fieldWidth + geometry.gap),
-                    geometry.gridY + math.floor((index - 1) / geometry.columns) * (height + geometry.gap)
+                    inset + geometry.gridX + ((index - 1) % geometry.columns) * (geometry.fieldWidth + geometry.gap),
+                    inset + geometry.gridY + math.floor((index - 1) / geometry.columns) * (height + geometry.gap)
                 )
                 record.frame.Size = UDim2.fromOffset(geometry.fieldWidth, height)
                 record.icon.Position = UDim2.fromOffset(10, (height - 32) / 2)
@@ -112,8 +116,8 @@ return function(context)
                     record.valueHeight
                 )
             end
-            if root.Size.Y.Offset ~= geometry.height then
-                root.Size = UDim2.new(1, 0, 0, geometry.height)
+            if root.Size.Y.Offset ~= geometry.height + inset * 2 then
+                root.Size = UDim2.new(1, 0, 0, geometry.height + inset * 2)
             end
             busy = false
         end
@@ -136,6 +140,22 @@ return function(context)
             end
             record.rawValue = value
             refresh()
+            return true
+        end
+        function object:SetFieldTitle(id, value)
+            local record = byId[id]
+            if not alive or not record then
+                return false
+            end
+            record.title = value
+            refresh()
+            return true
+        end
+        function object:SetDimmed(value)
+            if not alive or options.Dimmable ~= true then
+                return false
+            end
+            root.GroupTransparency = value == true and 0.5 or 0
             return true
         end
         function object:SetValues(values)

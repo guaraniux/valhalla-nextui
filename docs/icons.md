@@ -1,5 +1,7 @@
 # Iconos desde API 4
 
+En .44 el catálogo contiene 48 recursos: se añaden id, man y eye-bolt solicitados por el consumidor. Proceden del mismo commit Tabler fijado y renderer resvg 2.6.2. Se conservan los tamaños nativos, trazo y paleta; no se añade el catálogo completo. Los recuentos de las secciones siguientes describen versiones históricas.
+
 NextUI `1.3.5-valhalla.25` utiliza un catálogo mínimo de 45 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.
 
 `NextUI:GetIcon(name)` conserva el resultado URI o nil. `NextUI.IconNames` expone la lista registrada y `NextUI.Icons[name]` resuelve una URI bajo demanda. Ambas superficies del catálogo son de solo lectura; para añadir iconos se modifica el manifiesto y se compila una versión nueva. `PreloadAllIcons()` prepara únicamente los iconos registrados.

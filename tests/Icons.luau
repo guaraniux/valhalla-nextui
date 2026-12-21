@@ -5,10 +5,10 @@ local serde = require("@lune/serde")
 local createEnvironment = require("./support/GuiEnvironment")
 local source = fs.readFile("dist/nextui.lua")
 local manifest = serde.decode("json", fs.readFile("assets/icons/tabler/manifest.json"))
-assert(#manifest.icons == 45)
+assert(#manifest.icons == 48)
 local environment, services = createEnvironment(1280, 720, false)
 local nextUI = luau.load(source, { environment = environment, injectGlobals = true })()
-assert(next(services.IconFiles) == nil and #nextUI.IconNames == 45)
+assert(next(services.IconFiles) == nil and #nextUI.IconNames == 48)
 for _, name in ipairs({ "magnet", "gauge", "chart-line", "crosshair" }) do
     assert(nextUI:GetIcon(name) == nil, "The selected catalog retires replaced icons")
 end

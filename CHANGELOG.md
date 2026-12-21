@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.5-valhalla.44
+
+- Añade exclusivamente los iconos Tabler id, man y eye-bolt al catálogo mínimo, que contiene 48 recursos.
+- InfoGrid admite Compact para mantener imagen y datos en contenedores independientes, con imagen de 48 píxeles dentro de una tarjeta de 64 y separación de 8.
+- SetFieldTitle actualiza etiquetas localizables sin reconstruir tarjetas. Dimmable habilita SetDimmed para atenuar el conjunto mediante CanvasGroup, reservando los bordes.
+- Conserva valores predeterminados, temas, perfiles y API 4. Veinticinco suites locales verifican los contratos y el nuevo formato.
+
 ## 1.3.5-valhalla.43
 
 - PriorityList admite `Reorderable = false` para conservar exclusiones sin botones de orden manual.

@@ -1,5 +1,13 @@
 # API propia de NextUI
 
+## Tarjetas de identidad compactas desde .44
+
+AddInfoGrid({Compact=true,Columns=1,Fields=...}) mantiene el contenedor de imagen a la izquierda, también con poco ancho. La tarjeta de imagen mide 64 píxeles de ancho; la imagen interior mide 48. El intervalo entre imagen y datos es 8; ambos contenedores comparten el alto necesario desde 64 píxeles. El comportamiento predeterminado y los otros modos no cambian.
+
+SetFieldTitle(id,value) actualiza una etiqueta existente, aceptando texto o Message, y vuelve a medirla; devuelve false para IDs desconocidos o controles destruidos. No altera valores ni preferencias.
+
+Dimmable=true construye una superficie CanvasGroup. SetDimmed(true) aplica GroupTransparency=0.5 al conjunto; false lo restaura a cero. Reserva un píxel alrededor de las tarjetas para evitar recortar sus trazos. Sin Dimmable, SetDimmed devuelve false. La biblioteca no decide si una identidad está activa, muerta o ausente: la aplicación entrega esa condición. API 4 permanece.
+
 ## Imágenes Roblox desde .39
 
 Los controles de imagen aceptan IDs numéricos, rbxassetid y URLs conocidas de assetdelivery.roblox.com/v1/asset, roblox.com/asset y miniaturas legacy. La biblioteca normaliza esas URLs al cargador nativo, sin descargar esos assets mediante HttpGet ni crear archivos temporales. Si falla el asset, intenta su miniatura. Las imágenes externas mantienen su transporte HTTP y reserva visual; los hosts que solo contienen roblox.com como parte de otro dominio no se normalizan.
