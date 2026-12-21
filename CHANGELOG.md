@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.5-valhalla.47
+
+- SetFooterStatus(texto/Message/nil): espacio genérico de texto dinámico entre el crédito y el ejecutor, localizado y sin iconos. Nil oculta el espacio y devuelve su ancho.
+- Conserva geometría anterior cuando el espacio no se utiliza y evita solapamientos con textos largos en anchos reducidos.
+- Añade keyframes y cloud-data-connection desde el commit Tabler fijado. Se reutiliza clock y permanecen idénticos los otros 48 recursos.
+- API 4, 50 iconos, 26 suites locales aprobadas.
+
+
 ## 1.3.5-valhalla.46
 
 - Corrige el hover de ButtonGroup con SelectionWhen: una opción guardada no queda resaltada tras pasar el cursor si su selección visual está suprimida.

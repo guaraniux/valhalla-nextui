@@ -82,6 +82,12 @@
       "pngSha256": "53a28905cb883a83d22524697340bca760d812ea3c8db8960949d2f14ecc8369"
     },
     {
+      "name": "cloud-data-connection",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/cloud-data-connection.svg",
+      "svgSha256": "720022ddc8b2235f1f8a7d64fff8ec5c25a2b2a9f581c3fb8ac2231b6b544b29",
+      "pngSha256": "0df1ea91a19f8e1a543935b6a247ddc730792ff8953872fd3d824dd62e8a75be"
+    },
+    {
       "name": "coins",
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/coins.svg",
       "svgSha256": "be086092d708837fdbb732e5a4341d082ed57dc246749ef6b163c8ca06f9f9d8",
@@ -158,6 +164,12 @@
       "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/keyboard.svg",
       "svgSha256": "9e290c3ff26878fad5fcf338eb5c8dc203651a20cc1806fd6d6f40625668c90b",
       "pngSha256": "d0300b893f8cc45113cdd96ed8a4be9531c009d7b8e552087cd19e4a8f822737"
+    },
+    {
+      "name": "keyframes",
+      "url": "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/keyframes.svg",
+      "svgSha256": "11caafccbb92dd9dbea2d81925201a6bccdfac2d387a7758af5f55a5fd449a47",
+      "pngSha256": "a12c3205d42129079de8d15f71664f64760e274b98272d6bdfe75457bfc6c09b"
     },
     {
       "name": "layers-intersect",

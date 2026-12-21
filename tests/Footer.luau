@@ -42,23 +42,36 @@ for _, resolution in ipairs({ { 1280, 720, false }, { 390, 844, true } }) do
     assert(credit.Size.Y.Offset == -1 and executor.Size.Y.Offset == -1)
     assert(executor.Position.X.Scale == 1 and executor.Position.X.Offset == -18)
     local footer = credit.Parent
+    window:SetFooterStatus("Online users: 123456")
+    local status = find(window.Gui, function(node)
+        return node.Name == "FooterStatus"
+    end)
+    assert(status and status.Visible and status.Text == "Online users: 123456")
     for _, width in ipairs({ 280, 390, 820 }) do
         footer.Parent.Size = environment.UDim2.fromOffset(width, 520)
         footer:GetPropertyChangedSignal("AbsoluteSize"):Fire()
-        assert(credit.AbsolutePosition.X + credit.AbsoluteSize.X <= executor.AbsolutePosition.X - 1)
+        assert(credit.AbsolutePosition.X + credit.AbsoluteSize.X <= status.AbsolutePosition.X - 1)
+        assert(status.AbsolutePosition.X + status.AbsoluteSize.X <= executor.AbsolutePosition.X - 1)
+        assert(status.AbsoluteSize.Y == credit.AbsoluteSize.Y and status.Position.Y.Offset == 1)
         assert(credit.AbsoluteSize.Y == executor.AbsoluteSize.Y)
     end
+    window:SetFooterStatus(nil)
+    assert(not status.Visible)
     window:SetFooterExecutorVisible(false)
     assert(not executor.Visible and credit.Size.X.Offset == -36)
     window:SetFooterExecutorVisible(true)
-    nextUI:SetLocalizer(function(key, fallback)
+    window:SetFooterStatus(nextUI:Message("ui.example.online", "Users: {count}", { count = 42 }))
+    nextUI:SetLocalizer(function(key, fallback, values)
         if key == "executor" then
             return "Ejecutor"
+        elseif key == "example.online" then
+            return "Usuarios: " .. tostring(values.count)
         end
         return fallback
     end)
     nextUI:RefreshLocalization()
     assert(executor.Text == "Ejecutor: Example · 1")
+    assert(status.Text == "Usuarios: 42")
     window:SetSubTitle("Updated credit")
     assert(credit.Text == "Updated credit")
     assert(nextUI:Destroy())

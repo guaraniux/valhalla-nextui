@@ -1,5 +1,8 @@
 # Iconos desde API 4
 
+En .47 el catálogo mínimo contiene 50 iconos. Se añaden keyframes y cloud-data-connection para el consumidor; clock se reutiliza. Los dos SVG outline proceden del mismo commit fijado en el manifiesto y se renderizan a PNG de 48×48 con resvg 2.6.2. Los hashes de los 48 recursos anteriores no cambian. En controles se mantienen iconos de 16 dentro de contenedores de 32; no se modifica ninguna paleta. Las secciones siguientes son históricas.
+
+
 En .44 el catálogo contiene 48 recursos: se añaden id, man y eye-bolt solicitados por el consumidor. Proceden del mismo commit Tabler fijado y renderer resvg 2.6.2. Se conservan los tamaños nativos, trazo y paleta; no se añade el catálogo completo. Los recuentos de las secciones siguientes describen versiones históricas.
 
 NextUI `1.3.5-valhalla.25` utiliza un catálogo mínimo de 45 iconos Tabler outline. Se retiraron los registros y alias anteriores. Los consumidores deben usar nombres Tabler: por ejemplo, `device-gamepad-2`, `device-floppy`, `at`, `info-circle`, `photo` e `id-badge-2`.

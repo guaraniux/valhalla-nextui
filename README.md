@@ -1,13 +1,15 @@
 # Valhalla NextUI
 
-## Versión actual .46 / API 4
+## Versión actual .47 / API 4
+
+.47 incorpora SetFooterStatus para texto dinámico explícito, sin icono y con espacio propio entre crédito y ejecutor. Mantiene el centrado vertical, los márgenes y la localización sin solapamientos en anchos reducidos. Añade exclusivamente keyframes y cloud-data-connection; clock ya estaba registrado. El catálogo contiene 50 iconos y conserva los hashes de los 48 anteriores. Las 26 suites locales pasan.
 
 AddColumns compone controles nativos distintos en columnas transparentes con separación de ocho y altura compartida. AddButtonGroup acepta SelectionWhen para ocultar su selección visual mientras una flag sea falsa, conservando el valor y la posibilidad de pulsar otro botón. ToggleRow permite Card=true por elemento con Cards=false para mantener icono, etiqueta y switch sin superficie exterior. NumberInput expone Gui como los demás controles. No cambian temas ni contratos existentes.
 
 Las 26 suites locales comprueban regresiones, columnas mixtas PC/móvil, altura, selección condicionada y el formato de iconos sin tarjetas. En la simulación se publica explícitamente el resultado de AutomaticSize; la prueba visual real queda en manos del consumidor. La biblioteca no conoce métodos de recolección, roles ni reglas de juego.
 
 
-Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.46`, contrato público `ApiVersion = 4`.
+Fork de NextUI basado en `1.3.5`. Versión propia `1.3.5-valhalla.47`, contrato público `ApiVersion = 4`.
 
 Este repositorio es la única fuente editable de la biblioteca. Contiene UI, iconos, NextNotify, herramientas y pruebas de contratos.
 

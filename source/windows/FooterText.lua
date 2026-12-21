@@ -20,16 +20,23 @@ return function(context)
             TextTruncate = Enum.TextTruncate.AtEnd,
             RichText = false,
         })
-        local executor
+        local executor, status, statusValue
         local function layout()
             local reserved = 0
+            local width = footer.AbsoluteSize.X / math.max(context.uiScaleOf(footer), 0.01)
+            local available = math.max(0, width - 2 * padding - (status and status.Visible and 24 or 12))
             if executor and executor.Visible then
-                local width = footer.AbsoluteSize.X / math.max(context.uiScaleOf(footer), 0.01)
-                local available = math.max(0, width - 2 * padding - 12)
                 local desired = math.ceil(context.textWidth(executor.Text, context.fs(12), context.T.Font))
-                local executorWidth = math.min(desired, available * 0.5)
+                local executorWidth = math.min(desired, available * (status and status.Visible and 0.35 or 0.5))
                 executor.Size = UDim2.new(0, executorWidth, 1, -1)
                 reserved = executorWidth + 12
+            end
+            if status and status.Visible then
+                local desired = math.ceil(context.textWidth(status.Text, context.fs(12), context.T.Font))
+                local statusWidth = math.min(desired, available * 0.35)
+                status.Position = UDim2.new(1, -padding - reserved, 0, 1)
+                status.Size = UDim2.new(0, statusWidth, 1, -1)
+                reserved += statusWidth + 12
             end
             subtitle.Size = UDim2.new(1, -2 * padding - reserved, 1, -1)
         end
@@ -37,7 +44,27 @@ return function(context)
             if executor then
                 executor.Text = nextUI:Localize("executor", "Executor") .. ": " .. executorText()
             end
+            if status then
+                status.Text = nextUI:ResolveText(statusValue or "")
+                status.Visible = status.Text ~= ""
+            end
             layout()
+        end
+        function window:SetFooterStatus(value)
+            statusValue = value
+            if value ~= nil and not status then
+                status = context.Text(footer, "", {
+                    Name = "FooterStatus",
+                    AnchorPoint = Vector2.new(1, 0),
+                    TextXAlignment = Enum.TextXAlignment.Right,
+                    TextYAlignment = Enum.TextYAlignment.Center,
+                    TextColor3 = "$Sub",
+                    TextSize = 12,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                    RichText = false,
+                })
+            end
+            refresh()
         end
         function window:SetFooterExecutorVisible(visible)
             if visible and not executor then

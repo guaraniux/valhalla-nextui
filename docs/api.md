@@ -242,3 +242,10 @@ AddToggleRow({ Cards=false, Items={ { Card=true, Icon="user", ... } } }) present
 
 
 En .46, SelectionWhen también se respeta al entrar y salir con el cursor. Una opción almacenada conserva color inactivo mientras la flag sea falsa; no se modifica el valor ni el callback.
+
+
+## Texto dinámico de footer en .47
+
+window:SetFooterStatus(value) acepta texto, Message o nil. La biblioteca presenta un TextLabel sin icono, a la izquierda del ejecutor, y reserva un espacio independiente del crédito. No conoce servicios de presencia ni consulta datos. Nil oculta el texto y devuelve su ancho. Las tres zonas comparten el centro vertical y conservan FooterPadding y doce píxeles de separación. Los textos se limitan proporcionalmente y se truncan antes de solaparse. El perfil no contiene este dato efímero.
+
+El footer posee un único enlace de localización y un observador de tamaño por ventana. Cambiar el valor no agrega listeners ni tareas. El cierre de la ventana libera sus recursos. Sin este espacio adicional, se conserva la geometría anterior del ejecutor y del crédito.
